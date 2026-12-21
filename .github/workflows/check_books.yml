@@ -1,0 +1,50 @@
+name: Check New IT Books
+
+on:
+  schedule:
+    # 매일 밤 10시 KST (UTC 13:00)
+    - cron: '0 13 * * *'
+  # Actions 탭에서 수동으로 즉시 실행 테스트 가능
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: check-books
+  cancel-in-progress: false
+
+jobs:
+  check-books:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run book notifier
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python main.py
+
+      - name: Commit updated seen_books.json
+        run: |
+          if git diff --quiet seen_books.json; then
+            echo "No state changes to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add seen_books.json
+          git commit -m "chore: update seen_books.json"
+          git push
