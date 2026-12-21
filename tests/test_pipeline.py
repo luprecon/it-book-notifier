@@ -5,9 +5,16 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from config import MAX_SEEN_KEYS
+from config import MAX_SEEN_KEYS, PublisherFeed
 from notifier import _book_to_embed, send_discord_notifications
-from scrapers import BookItem, PublisherResult, _normalize_url, is_excluded
+from scrapers import (
+    BookItem,
+    PublisherResult,
+    _normalize_url,
+    fetch_easyspub,
+    fetch_onlybook,
+    is_excluded,
+)
 from state import load_seen_keys, save_seen_keys
 
 
@@ -139,6 +146,73 @@ class NotifierTests(unittest.TestCase):
         self.assertIn("헬스체크 경고", payload["content"])
         self.assertEqual(len(payload["embeds"]), 1)
         self.assertIn("위키북스", payload["embeds"][0]["description"])
+
+
+class NewScraperParserTests(unittest.TestCase):
+    def test_fetch_easyspub_parses_card_and_sends_brand_cookie(self) -> None:
+        html = """
+        <div class="book_list_area"><ul>
+          <li>
+            <a href="#view" class="BtnPageView" alt="V928">
+              <div class="brief_info">
+                <p class="title">클로드로 일하는 법</p>
+                <p class="book_info"><span>오정민</span> <span>2026-12-25</span></p>
+              </div>
+            </a>
+          </li>
+        </ul></div>
+        """
+        session = MagicMock()
+        resp = MagicMock()
+        resp.content = html.encode("utf-8")
+        resp.raise_for_status.return_value = None
+        session.get.return_value = resp
+
+        pub = PublisherFeed(
+            name="이지스퍼블리싱",
+            url="https://www.easyspub.co.kr/20_Menu/BookList/PUB",
+            kind="easyspub",
+            color=0xFF6B6B,
+        )
+        items = fetch_easyspub(pub, session)
+
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0].title, "클로드로 일하는 법")
+        self.assertEqual(items[0].published, "2026-12-25")
+        self.assertEqual(
+            items[0].url,
+            "https://www.easyspub.co.kr/20_Menu/BookView/PUB/928/PUB",
+        )
+        cookies = session.get.call_args.kwargs.get("cookies", {})
+        self.assertIn("BrandCode", cookies)
+
+    def test_fetch_onlybook_parses_post_item_and_date(self) -> None:
+        html = """
+        <div class="post-item">
+          <a href="/entry/weird-ai">
+            <span class="title">이상한 AI, 속이는 AI, 위험한 AI</span>
+            <span class="meta"><span class="date">2026. 11. 23.</span></span>
+          </a>
+        </div>
+        """
+        session = MagicMock()
+        resp = MagicMock()
+        resp.content = html.encode("utf-8")
+        resp.raise_for_status.return_value = None
+        session.get.return_value = resp
+
+        pub = PublisherFeed(
+            name="책만",
+            url="https://www.onlybook.co.kr/category/%2B%20%ED%8E%B4%EB%82%B8%20%EC%B1%85",
+            kind="onlybook",
+            color=0x16A085,
+        )
+        items = fetch_onlybook(pub, session)
+
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0].title, "이상한 AI, 속이는 AI, 위험한 AI")
+        self.assertEqual(items[0].published, "2026.11.23")
+        self.assertEqual(items[0].url, "https://www.onlybook.co.kr/entry/weird-ai")
 
 
 if __name__ == "__main__":
