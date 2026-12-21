@@ -14,7 +14,7 @@ class PublisherFeed:
     color: int  # Discord Embed 색상 (16진수)
 
 
-# 모니터링할 IT 출판사 목록 (7개)
+# 모니터링할 IT 출판사 목록 (8개)
 PUBLISHERS: Tuple[PublisherFeed, ...] = (
     PublisherFeed(
         name="제이펍",
@@ -33,6 +33,12 @@ PUBLISHERS: Tuple[PublisherFeed, ...] = (
         url="https://www.hanbit.co.kr/books/it-programming",
         kind="hanbit",
         color=0xE67E22,
+    ),
+    PublisherFeed(
+        name="한빛아카데미",
+        url="https://www.hanbit.co.kr/books/textbooks",
+        kind="hanbit",
+        color=0x5865F2,
     ),
     PublisherFeed(
         name="길벗",
