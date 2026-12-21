@@ -1,10 +1,10 @@
 # IT Book Notifier
 
-주요 IT 출판사 7곳(제이펍, 인사이트, 한빛미디어, 길벗, 위키북스, 프리렉, 에이콘출판)의 신간을 매일 밤 10시(KST)에 확인하고, 새로 올라온 책이 있으면 **디스코드 웹훅**으로 알림을 보내는 GitHub Actions 기반 배치 프로젝트입니다.
+주요 IT 출판사 8곳(제이펍, 인사이트, 한빛미디어, 한빛아카데미, 길벗, 위키북스, 프리렉, 에이콘출판)의 신간을 매일 밤 10시(KST)에 확인하고, 새로 올라온 책이 있으면 **디스코드 웹훅**으로 알림을 보내는 GitHub Actions 기반 배치 프로젝트입니다.
 
 ## 프로젝트 구조
 
-- `config.py`: 모니터링할 7개 출판사 URL, 파서 종류, 강조 키워드(`HIGHLIGHT_KEYWORDS`), 제외 키워드(`EXCLUDE_KEYWORDS`), HTTP 재시도/타임아웃 설정
+- `config.py`: 모니터링할 8개 출판사 URL, 파서 종류, 강조 키워드(`HIGHLIGHT_KEYWORDS`), 제외 키워드(`EXCLUDE_KEYWORDS`), HTTP 재시도/타임아웃 설정
 - `scrapers.py`: 출판사별 RSS 및 웹 페이지 수집기 (재시도 세션, URL percent-encoding 정규화, 키워드 경계 매칭, 제외 필터, 헬스체크 경고 생성)
 - `notifier.py`: 디스코드 Embed 메시지 포맷 및 전송 (관심 키워드 상단 정렬 + `⭐` 표시, 10건 단위 분할 전송, 429 재시도, 수집 실패/0건 경고 전송)
 - `state.py` / `seen_books.json`: 중복 알림 방지용 최신순 상태 관리 (원자적 저장)
