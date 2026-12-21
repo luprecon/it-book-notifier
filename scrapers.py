@@ -34,6 +34,8 @@ _KEYWORD_PATTERNS: Dict[str, re.Pattern[str]] = {
 _KEYWORD_PATTERNS["공지"] = re.compile(r"(?<!인)공지(?!능)")
 
 _DATE_RE = re.compile(r"\d{4}\.\d{2}\.\d{2}")
+_ISO_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+_EASYSPUB_BRAND_COOKIE = quote("pub001A02이지스퍼블리싱")
 
 
 def _clean_text(text: str) -> str:
@@ -154,7 +156,9 @@ def fetch_rss(pub: PublisherFeed, session: requests.Session) -> List[BookItem]:
 def fetch_hanbit(pub: PublisherFeed, session: requests.Session) -> List[BookItem]:
     resp = session.get(pub.url, timeout=REQUEST_TIMEOUT_SECONDS)
     resp.raise_for_status()
-    soup = BeautifulSoup(resp.text, "html.parser")
+    # nginx가 charset 헤더를 생략해 requests가 ISO-8859-1로 오인하는 문제 방지
+    html = resp.content.decode("utf-8", errors="replace")
+    soup = BeautifulSoup(html, "html.parser")
 
     items: List[BookItem] = []
     seen_urls = set()
@@ -187,7 +191,9 @@ def fetch_hanbit(pub: PublisherFeed, session: requests.Session) -> List[BookItem
 def fetch_gilbut(pub: PublisherFeed, session: requests.Session) -> List[BookItem]:
     resp = session.get(pub.url, timeout=REQUEST_TIMEOUT_SECONDS)
     resp.raise_for_status()
-    soup = BeautifulSoup(resp.text, "html.parser")
+    # nginx가 charset 헤더를 생략해 requests가 ISO-8859-1로 오인하는 문제 방지
+    html = resp.content.decode("utf-8", errors="replace")
+    soup = BeautifulSoup(html, "html.parser")
 
     items: List[BookItem] = []
     seen_urls = set()
@@ -232,7 +238,9 @@ def fetch_gilbut(pub: PublisherFeed, session: requests.Session) -> List[BookItem
 def fetch_wikibook(pub: PublisherFeed, session: requests.Session) -> List[BookItem]:
     resp = session.get(pub.url, timeout=REQUEST_TIMEOUT_SECONDS)
     resp.raise_for_status()
-    soup = BeautifulSoup(resp.text, "html.parser")
+    # nginx가 charset 헤더를 생략해 requests가 ISO-8859-1로 오인하는 문제 방지
+    html = resp.content.decode("utf-8", errors="replace")
+    soup = BeautifulSoup(html, "html.parser")
 
     items: List[BookItem] = []
     seen_urls = set()
@@ -264,7 +272,9 @@ def fetch_wikibook(pub: PublisherFeed, session: requests.Session) -> List[BookIt
 def fetch_acorn(pub: PublisherFeed, session: requests.Session) -> List[BookItem]:
     resp = session.get(pub.url, timeout=REQUEST_TIMEOUT_SECONDS)
     resp.raise_for_status()
-    soup = BeautifulSoup(resp.text, "html.parser")
+    # nginx가 charset 헤더를 생략해 requests가 ISO-8859-1로 오인하는 문제 방지
+    html = resp.content.decode("utf-8", errors="replace")
+    soup = BeautifulSoup(html, "html.parser")
 
     items: List[BookItem] = []
     seen_urls = set()
@@ -309,12 +319,106 @@ def fetch_acorn(pub: PublisherFeed, session: requests.Session) -> List[BookItem]
     return items
 
 
+def fetch_easyspub(pub: PublisherFeed, session: requests.Session) -> List[BookItem]:
+    resp = session.get(
+        pub.url,
+        timeout=REQUEST_TIMEOUT_SECONDS,
+        cookies={"BrandCode": _EASYSPUB_BRAND_COOKIE},
+        headers={"Referer": "https://www.easyspub.co.kr/Main/pub"},
+    )
+    resp.raise_for_status()
+    # nginx가 charset 헤더를 생략해 requests가 ISO-8859-1로 오인하는 문제 방지
+    html = resp.content.decode("utf-8", errors="replace")
+    soup = BeautifulSoup(html, "html.parser")
+
+    items: List[BookItem] = []
+    seen_urls = set()
+
+    for card in soup.select(".book_list_area li"):
+        a = card.select_one("a.BtnPageView[alt]")
+        if a is None:
+            continue
+        raw_alt = (a.get("alt") or "").strip()
+        book_id = re.sub(r"^V", "", raw_alt)
+        if not book_id:
+            continue
+        full_url = _normalize_url(
+            f"https://www.easyspub.co.kr/20_Menu/BookView/PUB/{book_id}/PUB"
+        )
+        title_el = card.select_one(".brief_info p.title")
+        title = _clean_text(title_el.get_text(" ", strip=True) if title_el else "")
+        info_el = card.select_one(".brief_info p.book_info")
+        info_text = info_el.get_text(" ", strip=True) if info_el else ""
+        date_match = _ISO_DATE_RE.search(info_text)
+        published = date_match.group(0) if date_match else ""
+
+        if not title or len(title) < 2 or not full_url or full_url in seen_urls:
+            continue
+        seen_urls.add(full_url)
+        items.append(
+            BookItem(
+                publisher=pub.name,
+                title=title,
+                url=full_url,
+                color=pub.color,
+                published=published,
+            )
+        )
+        if len(items) >= MAX_BOOKS_PER_PUBLISHER:
+            break
+    return items
+
+
+def fetch_onlybook(pub: PublisherFeed, session: requests.Session) -> List[BookItem]:
+    resp = session.get(pub.url, timeout=REQUEST_TIMEOUT_SECONDS)
+    resp.raise_for_status()
+    # nginx가 charset 헤더를 생략해 requests가 ISO-8859-1로 오인하는 문제 방지
+    html = resp.content.decode("utf-8", errors="replace")
+    soup = BeautifulSoup(html, "html.parser")
+
+    items: List[BookItem] = []
+    seen_urls = set()
+
+    for card in soup.select("div.post-item"):
+        a = card.select_one("a[href]")
+        if a is None:
+            continue
+        href = a.get("href", "")
+        full_url = _normalize_url(urljoin("https://www.onlybook.co.kr/", href))
+        title_el = card.select_one("span.title")
+        title = _clean_text(title_el.get_text(" ", strip=True) if title_el else "")
+        date_el = card.select_one("span.date")
+        published = (
+            re.sub(r"\s+", "", date_el.get_text(strip=True)).rstrip(".")
+            if date_el
+            else ""
+        )
+
+        if not title or len(title) < 2 or not full_url or full_url in seen_urls:
+            continue
+        seen_urls.add(full_url)
+        items.append(
+            BookItem(
+                publisher=pub.name,
+                title=title,
+                url=full_url,
+                color=pub.color,
+                published=published,
+            )
+        )
+        if len(items) >= MAX_BOOKS_PER_PUBLISHER:
+            break
+    return items
+
+
 FETCHERS: Dict[str, Callable[[PublisherFeed, requests.Session], List[BookItem]]] = {
     "rss": fetch_rss,
     "hanbit": fetch_hanbit,
     "gilbut": fetch_gilbut,
     "wikibook": fetch_wikibook,
     "acorn": fetch_acorn,
+    "easyspub": fetch_easyspub,
+    "onlybook": fetch_onlybook,
 }
 
 

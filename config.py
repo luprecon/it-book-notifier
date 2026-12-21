@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Literal, Tuple
 
-PublisherKind = Literal["rss", "hanbit", "gilbut", "wikibook", "acorn"]
+PublisherKind = Literal["rss", "hanbit", "gilbut", "wikibook", "acorn", "easyspub", "onlybook"]
 
 
 @dataclass(frozen=True)
@@ -14,7 +14,7 @@ class PublisherFeed:
     color: int  # Discord Embed 색상 (16진수)
 
 
-# 모니터링할 IT 출판사 목록 (8개)
+# 모니터링할 IT 출판사 피드 목록 (10개 출판사 / 11개 피드)
 PUBLISHERS: Tuple[PublisherFeed, ...] = (
     PublisherFeed(
         name="제이펍",
@@ -50,6 +50,15 @@ PUBLISHERS: Tuple[PublisherFeed, ...] = (
         color=0x3498DB,
     ),
     PublisherFeed(
+        name="길벗(IT대학교재)",
+        url=(
+            "https://www.gilbut.co.kr/search/search_book_list_result"
+            "?code=041000000&list_size=20&order=date&descending=true&page=1"
+        ),
+        kind="gilbut",
+        color=0x2980B9,
+    ),
+    PublisherFeed(
         name="위키북스",
         url="https://wikibook.co.kr/list/?filter=new",
         kind="wikibook",
@@ -66,6 +75,18 @@ PUBLISHERS: Tuple[PublisherFeed, ...] = (
         url="https://acornpub.co.kr/product/list.html?cate_no=24",
         kind="acorn",
         color=0xF39C12,
+    ),
+    PublisherFeed(
+        name="이지스퍼블리싱",
+        url="https://www.easyspub.co.kr/20_Menu/BookList/PUB",
+        kind="easyspub",
+        color=0xFF6B6B,
+    ),
+    PublisherFeed(
+        name="책만",
+        url="https://www.onlybook.co.kr/category/%2B%20%ED%8E%B4%EB%82%B8%20%EC%B1%85",
+        kind="onlybook",
+        color=0x16A085,
     ),
 )
 
