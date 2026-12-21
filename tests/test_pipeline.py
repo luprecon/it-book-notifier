@@ -11,6 +11,7 @@ from scrapers import (
     BookItem,
     PublisherResult,
     _normalize_url,
+    fetch_aladin,
     fetch_easyspub,
     fetch_onlybook,
     is_excluded,
@@ -213,6 +214,39 @@ class NewScraperParserTests(unittest.TestCase):
         self.assertEqual(items[0].title, "이상한 AI, 속이는 AI, 위험한 AI")
         self.assertEqual(items[0].published, "2026.11.23")
         self.assertEqual(items[0].url, "https://www.onlybook.co.kr/entry/weird-ai")
+
+    def test_fetch_aladin_parses_book_box_and_date(self) -> None:
+        html = """
+        <div class="ss_book_box" itemId="409238013">
+          <div class="ss_book_list"><ul>
+            <li><span class="tit_category">[국내도서]</span>
+              <a href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=409238013" class="bo3">게임 데이터 분석</a>
+            </li>
+            <li>러셀 오번스 (지은이) | 에이콘출판 | 2026년 12월</li>
+          </ul></div>
+        </div>
+        """
+        session = MagicMock()
+        resp = MagicMock()
+        resp.content = html.encode("utf-8")
+        resp.raise_for_status.return_value = None
+        session.get.return_value = resp
+
+        pub = PublisherFeed(
+            name="에이콘출판",
+            url="https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&KeyPublisher=test&SortOrder=5",
+            kind="aladin",
+            color=0xF39C12,
+        )
+        items = fetch_aladin(pub, session)
+
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0].title, "게임 데이터 분석")
+        self.assertEqual(items[0].published, "2026년 12월")
+        self.assertEqual(
+            items[0].url,
+            "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=409238013",
+        )
 
 
 if __name__ == "__main__":
