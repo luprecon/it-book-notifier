@@ -35,6 +35,7 @@ _KEYWORD_PATTERNS["공지"] = re.compile(r"(?<!인)공지(?!능)")
 
 _DATE_RE = re.compile(r"\d{4}\.\d{2}\.\d{2}")
 _ISO_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
+_KR_YEAR_MONTH_RE = re.compile(r"\d{4}년\s*\d{1,2}월")
 _EASYSPUB_BRAND_COOKIE = quote("pub001A02이지스퍼블리싱")
 
 
@@ -269,39 +270,26 @@ def fetch_wikibook(pub: PublisherFeed, session: requests.Session) -> List[BookIt
     return items
 
 
-def fetch_acorn(pub: PublisherFeed, session: requests.Session) -> List[BookItem]:
+def fetch_aladin(pub: PublisherFeed, session: requests.Session) -> List[BookItem]:
     resp = session.get(pub.url, timeout=REQUEST_TIMEOUT_SECONDS)
     resp.raise_for_status()
-    # nginx가 charset 헤더를 생략해 requests가 ISO-8859-1로 오인하는 문제 방지
     html = resp.content.decode("utf-8", errors="replace")
     soup = BeautifulSoup(html, "html.parser")
 
     items: List[BookItem] = []
     seen_urls = set()
 
-    for card in soup.select('li[id^="anchorBoxId_"]'):
-        a = card.select_one(".thumbnail a[href]")
+    for box in soup.select("div.ss_book_box"):
+        a = box.select_one('a.bo3[href*="wproduct.aspx?ItemId="]')
         if a is None:
             continue
         href = a.get("href", "")
-        full_url = _normalize_url(urljoin(pub.url, href))
-
-        title = ""
-        name_el = card.select_one("strong.name")
-        if name_el is not None:
-            parts = []
-            for child in name_el.children:
-                classes = child.get("class", []) if hasattr(child, "get") else []
-                if "displaynone" in classes:
-                    continue
-                if hasattr(child, "get_text"):
-                    parts.append(child.get_text(" ", strip=True))
-            raw_title = _clean_text(" ".join(parts))
-            title = re.sub(r"^:\s*", "", raw_title).strip()
-
-        if not title:
-            img = a.select_one("img[alt]")
-            title = _clean_text(img.get("alt", "") if img else "")
+        full_url = _normalize_url(urljoin("https://www.aladin.co.kr/", href))
+        title = _clean_text(a.get_text(" ", strip=True))
+        list_el = box.select_one("div.ss_book_list")
+        meta_text = list_el.get_text(" ", strip=True) if list_el else ""
+        date_match = _KR_YEAR_MONTH_RE.search(meta_text)
+        published = _clean_text(date_match.group(0)) if date_match else ""
 
         if not title or len(title) < 2 or not full_url or full_url in seen_urls:
             continue
@@ -312,6 +300,7 @@ def fetch_acorn(pub: PublisherFeed, session: requests.Session) -> List[BookItem]
                 title=title,
                 url=full_url,
                 color=pub.color,
+                published=published,
             )
         )
         if len(items) >= MAX_BOOKS_PER_PUBLISHER:
@@ -416,7 +405,7 @@ FETCHERS: Dict[str, Callable[[PublisherFeed, requests.Session], List[BookItem]]]
     "hanbit": fetch_hanbit,
     "gilbut": fetch_gilbut,
     "wikibook": fetch_wikibook,
-    "acorn": fetch_acorn,
+    "aladin": fetch_aladin,
     "easyspub": fetch_easyspub,
     "onlybook": fetch_onlybook,
 }

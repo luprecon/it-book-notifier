@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from typing import Literal, Tuple
 
-PublisherKind = Literal["rss", "hanbit", "gilbut", "wikibook", "acorn", "easyspub", "onlybook"]
+PublisherKind = Literal["rss", "hanbit", "gilbut", "wikibook", "aladin", "easyspub", "onlybook"]
 
 
 @dataclass(frozen=True)
@@ -72,8 +72,12 @@ PUBLISHERS: Tuple[PublisherFeed, ...] = (
     ),
     PublisherFeed(
         name="에이콘출판",
-        url="https://acornpub.co.kr/product/list.html?cate_no=24",
-        kind="acorn",
+        url=(
+            "https://www.aladin.co.kr/search/wsearchresult.aspx"
+            "?SearchTarget=Book&KeyPublisher=%EC%97%90%EC%9D%B4%EC%BD%98%EC%B6%9C%ED%8C%90"
+            "&SortOrder=5"
+        ),
+        kind="aladin",
         color=0xF39C12,
     ),
     PublisherFeed(
