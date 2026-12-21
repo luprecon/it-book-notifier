@@ -14,7 +14,6 @@ from urllib3.util.retry import Retry
 
 from config import (
     EXCLUDE_KEYWORDS,
-    HIGHLIGHT_KEYWORDS,
     HTTP_BACKOFF_FACTOR,
     MAX_BOOKS_PER_PUBLISHER,
     MAX_HTTP_RETRIES,
@@ -28,7 +27,7 @@ logger = logging.getLogger(__name__)
 
 _KEYWORD_PATTERNS: Dict[str, re.Pattern[str]] = {
     kw: re.compile(rf"(?<![a-z0-9]){re.escape(kw)}(?![a-z0-9])")
-    for kw in (*HIGHLIGHT_KEYWORDS, *EXCLUDE_KEYWORDS)
+    for kw in EXCLUDE_KEYWORDS
     if kw.isascii() and len(kw) <= 3
 }
 # '공지'가 '인공지능' 내부 부분 문자열에 오탐 매칭되는 현상 방지
@@ -84,11 +83,6 @@ class BookItem:
             return self.url.strip().rstrip("/")
         norm_title = re.sub(r"\s+", " ", self.title).strip().lower()
         return f"{self.publisher}:{norm_title}"
-
-    @property
-    def matched_keywords(self) -> List[str]:
-        lowered = self.title.lower()
-        return [kw for kw in HIGHLIGHT_KEYWORDS if _matches_keyword(lowered, kw)]
 
 
 @dataclass(frozen=True)

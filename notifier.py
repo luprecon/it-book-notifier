@@ -19,23 +19,14 @@ WARNING_EMBED_COLOR = 0xE74C3C
 
 
 def _book_to_embed(book: BookItem) -> dict:
-    keywords = book.matched_keywords
-    prefix = "⭐ " if keywords else ""
-    description_lines: List[str] = []
-    if keywords:
-        tags = ", ".join(f"`{kw}`" for kw in keywords[:5])
-        description_lines.append(f"관심 키워드: {tags}")
-    if book.published:
-        description_lines.append(f"게시/출간일: {book.published}")
-
     embed = {
-        "title": f"{prefix}{book.title}"[:250],
+        "title": book.title[:250],
         "url": book.url,
         "color": book.color,
         "author": {"name": book.publisher},
     }
-    if description_lines:
-        embed["description"] = "\n".join(description_lines)
+    if book.published:
+        embed["description"] = f"게시/출간일: {book.published}"
     return embed
 
 
@@ -77,10 +68,9 @@ def format_console_preview(
     if books:
         lines.append(f"📚 신규 IT 도서 {len(books)}건 발견")
         for book in books:
-            star = "⭐ " if book.matched_keywords else ""
             date_suffix = f" [{book.published}]" if book.published else ""
             lines.append(
-                f"- [{book.publisher}] {star}{book.title}{date_suffix} ({book.url})"
+                f"- [{book.publisher}] {book.title}{date_suffix} ({book.url})"
             )
     if warnings:
         if lines:
@@ -103,8 +93,7 @@ def send_discord_notifications(
         logger.info("보낼 신간 알림 및 경고가 없습니다.")
         return False
 
-    # 관심 키워드 매칭 도서를 먼저 보여주기
-    ordered = sorted(books, key=lambda b: (0 if b.matched_keywords else 1, b.publisher))
+    ordered = sorted(books, key=lambda b: b.publisher)
 
     if dry_run:
         print(format_console_preview(ordered, warning_list))

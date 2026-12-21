@@ -1,4 +1,4 @@
-"""출판사 목록, 관심/제외 키워드 및 실행 설정."""
+"""출판사 목록, 제외 키워드 및 실행 설정."""
 
 from dataclasses import dataclass
 from typing import Literal, Tuple
@@ -67,32 +67,6 @@ PUBLISHERS: Tuple[PublisherFeed, ...] = (
         kind="acorn",
         color=0xF39C12,
     ),
-)
-
-# 알림에 강조 표시(⭐)할 관심 키워드 (대소문자 무시)
-HIGHLIGHT_KEYWORDS: Tuple[str, ...] = (
-    "ai",
-    "인공지능",
-    "llm",
-    "rag",
-    "에이전트",
-    "agent",
-    "fastapi",
-    "파이썬",
-    "python",
-    "트랜스포머",
-    "파인튜닝",
-    "클로드",
-    "하네스",
-    "mcp",
-    "소프트웨어",
-    "아키텍처",
-    "설계",
-    "리팩터링",
-    "테스트",
-    "엔지니어링",
-    "mlops",
-    "llmops",
 )
 
 # IT 개발서와 무관한 항목을 제외하는 필터 키워드 (대소문자 무시, 제목 및 RSS 태그 검사)
