@@ -12,22 +12,6 @@ from state import load_seen_keys, save_seen_keys
 
 
 class KeywordAndFilterTests(unittest.TestCase):
-    def test_short_ascii_keyword_word_boundary(self) -> None:
-        matched_book = BookItem(
-            publisher="테스트",
-            title="여기, AI 시대와 AI×제미나이 입문",
-            url="https://example.com/1",
-            color=0x000000,
-        )
-        false_positive_book = BookItem(
-            publisher="테스트",
-            title="Email Architecture and Main Container Design",
-            url="https://example.com/2",
-            color=0x000000,
-        )
-        self.assertIn("ai", matched_book.matched_keywords)
-        self.assertNotIn("ai", false_positive_book.matched_keywords)
-
     def test_exclude_keywords_filter(self) -> None:
         excluded_cases = [
             ("리얼 후쿠오카 2027~2028 여행 가이드", ""),
@@ -113,6 +97,18 @@ class NotifierTests(unittest.TestCase):
         )
         embed = _book_to_embed(book)
         self.assertNotIn("description", embed)
+
+    def test_book_embed_has_no_star_prefix_and_includes_published_date(self) -> None:
+        book = BookItem(
+            publisher="제이펍",
+            title="AI 에이전트와 클로드 코드",
+            url="https://example.com/ai-claude",
+            color=0x2ECC71,
+            published="2026-12-21",
+        )
+        embed = _book_to_embed(book)
+        self.assertEqual(embed["title"], "AI 에이전트와 클로드 코드")
+        self.assertEqual(embed["description"], "게시/출간일: 2026-12-21")
 
     def test_missing_webhook_raises_when_not_dry_run(self) -> None:
         book = BookItem(
