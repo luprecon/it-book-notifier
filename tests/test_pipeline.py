@@ -21,9 +21,12 @@ from scrapers import (
 from state import load_seen_keys, save_seen_keys
 from store_links import (
     StoreCatalog,
+    StoreEntry,
+    enrich_missing_store_links,
     parse_aladin_search_html,
     parse_kyobo_search_html,
     parse_yes24_search_html,
+    repair_broken_covers,
 )
 
 
@@ -528,6 +531,72 @@ class StoreLinksTests(unittest.TestCase):
         self.assertEqual(merged[0]["kyobo_id"], "S0001")
         self.assertEqual(merged[0]["yes24_id"], "12345")
         self.assertEqual(merged[0]["aladin_id"], "67890")
+
+    def test_repair_broken_covers_replaces_404_via_aladin_id(self) -> None:
+        records = [
+            {
+                "title": "테스트 책",
+                "publisher": "책만",
+                "url": "https://www.onlybook.co.kr/entry/test",
+                "cover_url": "https://broken.example/404.jpg",
+                "aladin_id": "4093107",
+            }
+        ]
+        sess = MagicMock()
+        head_resp = MagicMock()
+        head_resp.status_code = 404
+        sess.head.return_value = head_resp
+
+        get_resp = MagicMock()
+        get_resp.status_code = 200
+        get_resp.content = (
+            '<img id="CoverMainImage" src="https://image.aladin.co.kr/product/40931/7/cover200/k1.jpg">'
+        ).encode("utf-8")
+        sess.get.return_value = get_resp
+
+        repaired = repair_broken_covers(records, sess, sample_size=1, week_index=0)
+        self.assertEqual(repaired, 1)
+        self.assertEqual(
+            records[0]["cover_url"],
+            "https://image.aladin.co.kr/product/40931/7/cover500/k1.jpg",
+        )
+
+    @patch("store_links.lookup_single_book_entry")
+    @patch("store_links.save_archive")
+    @patch("store_links.load_archive")
+    def test_enrich_missing_store_links_fills_missing_published_date(
+        self,
+        mock_load: MagicMock,
+        mock_save: MagicMock,
+        mock_lookup: MagicMock,
+    ) -> None:
+        mock_load.return_value = [
+            {
+                "title": "출간일 없는 책",
+                "publisher": "위키북스",
+                "url": "https://wikibook.co.kr/test",
+                "cover_url": "https://wikibook.co.kr/c.jpg",
+                "published": "",
+                "sort_date": "2026-12-22",
+                "year": 2026,
+                "kyobo_id": "S0001",
+                "yes24_id": "22222",
+                "aladin_id": "",
+            }
+        ]
+        mock_lookup.return_value = StoreEntry(
+            title="출간일 없는 책",
+            item_id="33333",
+            publisher="위키북스",
+            published="2026년 08월",
+        )
+        changed = enrich_missing_store_links(max_books=5)
+        self.assertTrue(changed)
+        saved_records = mock_save.call_args.args[0]
+        self.assertEqual(saved_records[0]["aladin_id"], "33333")
+        self.assertEqual(saved_records[0]["published"], "2026.08")
+        self.assertEqual(saved_records[0]["sort_date"], "2026-08-01")
+        mock_save.assert_called_once()
 
 
 if __name__ == "__main__":

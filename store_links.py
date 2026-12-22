@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import argparse
 import logging
 import re
 import time
 from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 from urllib.parse import quote
@@ -17,7 +19,7 @@ from urllib3.util.retry import Retry
 
 from archive import DEFAULT_ARCHIVE_PATH, load_archive, parse_published_date, save_archive
 from config import USER_AGENT
-from scrapers import _clean_text, is_excluded
+from scrapers import _clean_text, _normalize_cover_url, is_excluded
 
 logger = logging.getLogger(__name__)
 
@@ -458,20 +460,22 @@ def fetch_aladin_catalog(
     return catalog
 
 
-def _best_entry_match(target_title: str, entries: List[StoreEntry]) -> str:
+def _best_entry_match_obj(target_title: str, entries: List[StoreEntry]) -> Optional[StoreEntry]:
     if not entries:
-        return ""
+        return None
     catalog = StoreCatalog()
+    by_id: Dict[str, StoreEntry] = {}
     for entry in entries:
         catalog.add(entry.title, entry.item_id)
+        by_id.setdefault(entry.item_id, entry)
     hit = catalog.lookup(target_title)
     if hit:
-        return hit
+        return by_id.get(hit)
 
     target_tokens = {t for t in _TOKEN_RE.findall(_base_search_title(target_title).lower()) if t not in _STOP_TOKENS}
     if not target_tokens:
-        return ""
-    best_id = ""
+        return None
+    best_entry: Optional[StoreEntry] = None
     best_score = 0.0
     for entry in entries:
         cand_tokens = {t for t in _TOKEN_RE.findall(_base_search_title(entry.title).lower()) if t not in _STOP_TOKENS}
@@ -481,18 +485,23 @@ def _best_entry_match(target_title: str, entries: List[StoreEntry]) -> str:
         score = overlap / len(target_tokens)
         if overlap >= 1 and score >= 0.5 and score > best_score:
             best_score = score
-            best_id = entry.item_id
-    return best_id
+            best_entry = entry
+    return best_entry
 
 
-def lookup_single_book(
+def _best_entry_match(target_title: str, entries: List[StoreEntry]) -> str:
+    matched = _best_entry_match_obj(target_title, entries)
+    return matched.item_id if matched else ""
+
+
+def lookup_single_book_entry(
     store: str,
     publisher: str,
     title: str,
     session: requests.Session,
     warmed: Optional[Set[int]] = None,
-) -> Optional[str]:
-    """단건 조회. 네트워크 오류 시 None, 정상 응답이지만 미발견 시 '' 반환."""
+) -> Optional[StoreEntry]:
+    """단건 조회. 네트워크 오류 시 None, 미발견 시 빈 StoreEntry, 매칭 시 StoreEntry 반환."""
     query_title = _base_search_title(title)
     q = quote(f"{query_title} {publisher}".strip())
     if store == "kyobo":
@@ -509,7 +518,7 @@ def lookup_single_book(
         url = f"https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord={q}"
         parser = parse_aladin_search_html
     else:
-        return ""
+        return StoreEntry(title="", item_id="", publisher="")
 
     try:
         resp = session.get(url, timeout=_REQUEST_TIMEOUT)
@@ -518,7 +527,22 @@ def lookup_single_book(
     except Exception as exc:
         logger.debug("단건 조회 실패 (%s / %s / %s): %s", store, publisher, title, exc)
         return None
-    return _best_entry_match(title, entries)
+    matched = _best_entry_match_obj(title, entries)
+    return matched if matched is not None else StoreEntry(title="", item_id="", publisher="")
+
+
+def lookup_single_book(
+    store: str,
+    publisher: str,
+    title: str,
+    session: requests.Session,
+    warmed: Optional[Set[int]] = None,
+) -> Optional[str]:
+    """단건 조회. 네트워크 오류 시 None, 정상 응답이지만 미발견 시 '' 반환."""
+    entry = lookup_single_book_entry(store, publisher, title, session, warmed=warmed)
+    if entry is None:
+        return None
+    return entry.item_id
 
 
 def enrich_records_bulk(
@@ -618,17 +642,70 @@ def enrich_records_bulk(
             sess.close()
 
 
+def _fetch_aladin_cover_by_id(aladin_id: str, session: requests.Session) -> str:
+    if not aladin_id:
+        return ""
+    try:
+        resp = session.get(
+            f"https://www.aladin.co.kr/shop/wproduct.aspx?ItemId={aladin_id}",
+            timeout=_REQUEST_TIMEOUT,
+        )
+        if resp.status_code != 200:
+            return ""
+        soup = BeautifulSoup(resp.content.decode("utf-8", errors="replace"), "html.parser")
+        img = soup.select_one("img#CoverMainImage[src]") or soup.select_one("meta[property='og:image']")
+        raw_src = img.get("src", "") if (img and img.name == "img") else (img.get("content", "") if img else "")
+        return _normalize_cover_url(raw_src, "https://www.aladin.co.kr/")
+    except Exception:
+        return ""
+
+
+def repair_broken_covers(
+    records: List[dict],
+    session: requests.Session,
+    sample_size: int = 50,
+    week_index: Optional[int] = None,
+) -> int:
+    """주차별 순환 샘플의 깨진 표지 URL을 HEAD 점검하고, 알라딘 ID로 자동 복구."""
+    if not records or sample_size <= 0:
+        return 0
+    week = week_index if week_index is not None else datetime.now().isocalendar()[1]
+    start = (week * sample_size) % len(records)
+    sample = [records[(start + i) % len(records)] for i in range(min(sample_size, len(records)))]
+
+    repaired = 0
+    for rec in sample:
+        cover_url = (rec.get("cover_url") or "").strip()
+        broken = not cover_url
+        if not broken:
+            try:
+                head = session.head(cover_url, timeout=(5, 8), allow_redirects=True)
+                broken = head.status_code >= 400
+            except Exception:
+                broken = True
+        if not broken:
+            continue
+        new_cover = _fetch_aladin_cover_by_id(rec.get("aladin_id", ""), session)
+        if new_cover and new_cover != cover_url:
+            rec["cover_url"] = new_cover
+            repaired += 1
+            logger.info("깨진 표지 복구: %s -> %s", rec.get("title", ""), new_cover)
+    return repaired
+
+
 def enrich_missing_store_links(
     path: Path = DEFAULT_ARCHIVE_PATH,
     max_books: int = 20,
 ) -> bool:
-    """일일 실행용 경량 보강: 서점 상품 ID가 비어 있는 최신 도서만 조회."""
+    """일일 실행용 경량 보강: 빈 서점 상품 ID 및 누락된 출간월을 점진 보완."""
     records = load_archive(path)
     if not records:
         return False
 
     targets = [
-        r for r in records if any(not r.get(field_name) for _, field_name in STORE_FIELDS)
+        r
+        for r in records
+        if not r.get("published") or any(not r.get(field_name) for _, field_name in STORE_FIELDS)
     ][:max_books]
     if not targets:
         return False
@@ -645,17 +722,27 @@ def enrich_missing_store_links(
                     rec["aladin_id"] = aid
                     changed = True
             for store, field_name in STORE_FIELDS:
-                if rec.get(field_name):
+                needs_id = not rec.get(field_name)
+                needs_date = not rec.get("published")
+                if not needs_id and not needs_date:
                     continue
-                hit = lookup_single_book(store, pub, title, sess, warmed=warmed)
-                if hit:
-                    rec[field_name] = hit
-                    changed = True
+                entry = lookup_single_book_entry(store, pub, title, sess, warmed=warmed)
+                if entry and entry.item_id:
+                    if needs_id:
+                        rec[field_name] = entry.item_id
+                        changed = True
+                    if needs_date and entry.published:
+                        disp, sort_date, year = parse_published_date(entry.published)
+                        if disp:
+                            rec["published"] = disp
+                            rec["sort_date"] = sort_date
+                            rec["year"] = year
+                            changed = True
                 time.sleep(_FALLBACK_DELAY_SECONDS)
 
     if changed:
         save_archive(records, path=path)
-        logger.info("서점 상품 ID 보강 저장 완료 (대상 %d건).", len(targets))
+        logger.info("서점 상품 ID/출간월 보강 저장 완료 (대상 %d건).", len(targets))
     return changed
 
 
@@ -664,6 +751,33 @@ def main() -> None:
         level=logging.INFO,
         format="%(asctime)s [%(levelname)s] %(message)s",
     )
+    parser = argparse.ArgumentParser(description="교보문고·예스24·알라딘 상품 ID 및 자가 치유 점검")
+    parser.add_argument(
+        "--health-check",
+        action="store_true",
+        help="주간 순환 깨진 표지 복구 + 빈 상품 ID/출간월 점진 보완을 수행합니다.",
+    )
+    parser.add_argument(
+        "--max-books",
+        type=int,
+        default=30,
+        help="--health-check 시 메타데이터를 보완할 최대 도서 수 (기본 30).",
+    )
+    args = parser.parse_args()
+
+    if args.health_check:
+        records = load_archive(DEFAULT_ARCHIVE_PATH)
+        if not records:
+            logger.warning("아카이브가 비어 있습니다: %s", DEFAULT_ARCHIVE_PATH)
+            return
+        with _make_fast_session() as sess:
+            repaired = repair_broken_covers(records, sess, sample_size=50)
+        if repaired:
+            save_archive(records, path=DEFAULT_ARCHIVE_PATH)
+        enriched = enrich_missing_store_links(DEFAULT_ARCHIVE_PATH, max_books=args.max_books)
+        print(f"HEALTH_CHECK repaired_covers={repaired} metadata_updated={enriched}")
+        return
+
     records = load_archive(DEFAULT_ARCHIVE_PATH)
     if not records:
         logger.warning("아카이브가 비어 있습니다: %s", DEFAULT_ARCHIVE_PATH)

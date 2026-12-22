@@ -37,6 +37,13 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: python main.py
 
+      - name: Weekly archive self-healing check (Sunday)
+        if: success()
+        run: |
+          if [ "$(date -u +%u)" = "7" ]; then
+            python store_links.py --health-check --max-books 30 || true
+          fi
+
       - name: Commit updated state and archive
         run: |
           if git diff --quiet seen_books.json docs/data/books.json; then
