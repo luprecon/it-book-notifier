@@ -4,7 +4,7 @@ import logging
 import re
 from dataclasses import dataclass
 from typing import Callable, Dict, List, Optional, Tuple
-from urllib.parse import quote, urljoin, urlsplit, urlunsplit
+from urllib.parse import parse_qs, quote, urljoin, urlsplit, urlunsplit
 
 import feedparser
 import requests
@@ -37,6 +37,25 @@ _DATE_RE = re.compile(r"\d{4}\.\d{2}\.\d{2}")
 _ISO_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 _KR_YEAR_MONTH_RE = re.compile(r"\d{4}년\s*\d{1,2}월")
 _EASYSPUB_BRAND_COOKIE = quote("pub001A02이지스퍼블리싱")
+_HTML_IMG_SRC_RE = re.compile(r'<img[^>]+src=["\']([^"\']+)["\']', re.I)
+
+
+def _normalize_cover_url(raw_url: str, base_url: str = "") -> str:
+    """표지 이미지 URL을 직접 접근 가능한 정규화된 HTTPS/ASCII URL로 변환."""
+    raw = (raw_url or "").strip()
+    if not raw or raw.startswith("data:"):
+        return ""
+    if raw.startswith("//"):
+        raw = f"https:{raw}"
+    # 한빛 Next.js 이미지 프록시(/_next/image?url=...)는 원본 CDN URL로 언래핑
+    if raw.startswith("/_next/image") or "/_next/image?" in raw:
+        qs = parse_qs(urlsplit(raw).query)
+        proxied = (qs.get("url") or [""])[0]
+        if proxied:
+            return _normalize_url(proxied)
+    if base_url:
+        raw = urljoin(base_url, raw)
+    return _normalize_url(raw)
 
 
 def _clean_text(text: str) -> str:
@@ -78,6 +97,7 @@ class BookItem:
     color: int
     published: str = ""
     tags: Tuple[str, ...] = ()
+    cover_url: str = ""
 
     @property
     def key(self) -> str:
@@ -139,6 +159,13 @@ def fetch_rss(pub: PublisherFeed, session: requests.Session) -> List[BookItem]:
             for tag in entry.get("tags", [])
             if tag.get("term")
         )
+        raw_html = entry.get("summary", "") or ""
+        if not raw_html:
+            contents = entry.get("content") or []
+            if contents and isinstance(contents[0], dict):
+                raw_html = contents[0].get("value", "") or ""
+        img_match = _HTML_IMG_SRC_RE.search(raw_html)
+        cover_url = _normalize_cover_url(img_match.group(1), link) if img_match else ""
         if not title or not link:
             continue
         items.append(
@@ -149,6 +176,7 @@ def fetch_rss(pub: PublisherFeed, session: requests.Session) -> List[BookItem]:
                 color=pub.color,
                 published=published,
                 tags=tags,
+                cover_url=cover_url,
             )
         )
     return items
@@ -173,6 +201,8 @@ def fetch_hanbit(pub: PublisherFeed, session: requests.Session) -> List[BookItem
         else:
             img = a.select_one("img[alt]")
             title = _clean_text(img.get("alt", "") if img else "")
+        img_el = a.select_one("img[src]")
+        cover_url = _normalize_cover_url(img_el.get("src", "") if img_el else "", pub.url)
         if not title or len(title) < 2 or not full_url or full_url in seen_urls:
             continue
         seen_urls.add(full_url)
@@ -182,6 +212,7 @@ def fetch_hanbit(pub: PublisherFeed, session: requests.Session) -> List[BookItem
                 title=title,
                 url=full_url,
                 color=pub.color,
+                cover_url=cover_url,
             )
         )
         if len(items) >= MAX_BOOKS_PER_PUBLISHER:
@@ -205,11 +236,15 @@ def fetch_gilbut(pub: PublisherFeed, session: requests.Session) -> List[BookItem
         for card in cards:
             a = card.select_one('.info a[href*="/book/view?bookcode="]')
             if a is not None:
-                pairs.append(a)
+                img_el = card.select_one(".book img[src]")
+                pairs.append((a, img_el.get("src", "") if img_el else ""))
     else:
-        pairs = soup.select('.info a[href*="/book/view?bookcode="]')
+        pairs = [
+            (a, "")
+            for a in soup.select('.info a[href*="/book/view?bookcode="]')
+        ]
 
-    for a in pairs:
+    for a, raw_cover in pairs:
         href = a.get("href", "")
         full_url = _normalize_url(urljoin("https://www.gilbut.co.kr/", href))
         title_el = a.select_one("span.title")
@@ -218,6 +253,7 @@ def fetch_gilbut(pub: PublisherFeed, session: requests.Session) -> List[BookItem
         detail_text = detail_el.get_text(" ", strip=True) if detail_el else ""
         date_match = _DATE_RE.search(detail_text)
         published = date_match.group(0) if date_match else ""
+        cover_url = _normalize_cover_url(raw_cover, "https://www.gilbut.co.kr/")
 
         if not title or len(title) < 2 or not full_url or full_url in seen_urls:
             continue
@@ -229,6 +265,7 @@ def fetch_gilbut(pub: PublisherFeed, session: requests.Session) -> List[BookItem
                 url=full_url,
                 color=pub.color,
                 published=published,
+                cover_url=cover_url,
             )
         )
         if len(items) >= MAX_BOOKS_PER_PUBLISHER:
@@ -254,6 +291,8 @@ def fetch_wikibook(pub: PublisherFeed, session: requests.Session) -> List[BookIt
         full_url = _normalize_url(urljoin(pub.url, href))
         title_el = card.select_one(".wb-book-card__title")
         title = _clean_text(title_el.get_text(" ", strip=True) if title_el else "")
+        img_el = card.select_one("img.wb-cover__img[src]")
+        cover_url = _normalize_cover_url(img_el.get("src", "") if img_el else "", pub.url)
         if not title or len(title) < 2 or not full_url or full_url in seen_urls:
             continue
         seen_urls.add(full_url)
@@ -263,6 +302,7 @@ def fetch_wikibook(pub: PublisherFeed, session: requests.Session) -> List[BookIt
                 title=title,
                 url=full_url,
                 color=pub.color,
+                cover_url=cover_url,
             )
         )
         if len(items) >= MAX_BOOKS_PER_PUBLISHER:
@@ -290,6 +330,11 @@ def fetch_aladin(pub: PublisherFeed, session: requests.Session) -> List[BookItem
         meta_text = list_el.get_text(" ", strip=True) if list_el else ""
         date_match = _KR_YEAR_MONTH_RE.search(meta_text)
         published = _clean_text(date_match.group(0)) if date_match else ""
+        img_el = box.select_one("img.front_cover[src]") or box.select_one(".cover_area img[src]")
+        cover_url = _normalize_cover_url(
+            img_el.get("src", "") if img_el else "",
+            "https://www.aladin.co.kr/",
+        )
 
         if not title or len(title) < 2 or not full_url or full_url in seen_urls:
             continue
@@ -301,6 +346,7 @@ def fetch_aladin(pub: PublisherFeed, session: requests.Session) -> List[BookItem
                 url=full_url,
                 color=pub.color,
                 published=published,
+                cover_url=cover_url,
             )
         )
         if len(items) >= MAX_BOOKS_PER_PUBLISHER:
@@ -340,6 +386,11 @@ def fetch_easyspub(pub: PublisherFeed, session: requests.Session) -> List[BookIt
         info_text = info_el.get_text(" ", strip=True) if info_el else ""
         date_match = _ISO_DATE_RE.search(info_text)
         published = date_match.group(0) if date_match else ""
+        img_el = card.select_one(".img_area img[src]")
+        cover_url = _normalize_cover_url(
+            img_el.get("src", "") if img_el else "",
+            "https://www.easyspub.co.kr/",
+        )
 
         if not title or len(title) < 2 or not full_url or full_url in seen_urls:
             continue
@@ -351,6 +402,7 @@ def fetch_easyspub(pub: PublisherFeed, session: requests.Session) -> List[BookIt
                 url=full_url,
                 color=pub.color,
                 published=published,
+                cover_url=cover_url,
             )
         )
         if len(items) >= MAX_BOOKS_PER_PUBLISHER:
@@ -382,6 +434,11 @@ def fetch_onlybook(pub: PublisherFeed, session: requests.Session) -> List[BookIt
             if date_el
             else ""
         )
+        img_el = card.select_one(".thum img[src]")
+        cover_url = _normalize_cover_url(
+            img_el.get("src", "") if img_el else "",
+            "https://www.onlybook.co.kr/",
+        )
 
         if not title or len(title) < 2 or not full_url or full_url in seen_urls:
             continue
@@ -393,6 +450,7 @@ def fetch_onlybook(pub: PublisherFeed, session: requests.Session) -> List[BookIt
                 url=full_url,
                 color=pub.color,
                 published=published,
+                cover_url=cover_url,
             )
         )
         if len(items) >= MAX_BOOKS_PER_PUBLISHER:
