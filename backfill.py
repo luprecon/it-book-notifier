@@ -74,7 +74,7 @@ def _aladin_url(publisher_query: str, page: int, category_id: Optional[str] = "3
             f"?SearchTarget=Book&KeyPublisher={quote(publisher_query)}"
         )
     if category_id:
-        base += f"&CategoryId={category_id}"
+        base += f"&CategorySearch={quote(f'{category_id},0@0')}"
     return f"{base}&SortOrder=5&page={page}"
 
 
@@ -284,23 +284,49 @@ def _fetch_official_cards_no_limit(
 
 
 def _strip_edition_suffix(title: str) -> str:
-    return re.sub(r"\s*[\(\[](?:개정|전면|\d+판|\d+/e).*?[\)\]]|\s+(?:개정\s*)?\d+판$", "", title).strip()
+    return re.sub(
+        r"\s*[\(\[](?:개정|전면|\d+판|\d+/e).*?[\)\]]|\s+(?:개정\s*\d*판|\d+판|\d+/e)$",
+        "",
+        title,
+    ).strip()
+
+
+def _edition_signature(title: str) -> str:
+    """개정판/판수 표기를 정규화해 초판과 개정판이 서로 잘못 매칭되는 현상 방지."""
+    m = re.search(r"개정\s*(\d*)\s*판|(\d+)\s*판|(\d+)\s*/\s*e", title or "", re.I)
+    if not m:
+        return ""
+    if m.group(1) is not None:
+        num = m.group(1) or "1"
+        return f"rev{num}"
+    if m.group(2) is not None:
+        return f"ed{m.group(2)}"
+    return f"ed{m.group(3)}"
 
 
 def _lookup_aladin_meta(
     title: str,
     exact_map: Dict[str, BookItem],
-    prefix_map: Dict[str, BookItem],
+    prefix_map: Dict[str, List[BookItem]],
 ) -> Optional[BookItem]:
     ck = canonical_title(title)
-    if ck in exact_map:
-        return exact_map[ck]
+    sig = _edition_signature(title)
+
+    exact = exact_map.get(ck)
+    if exact and _edition_signature(exact.title) == sig:
+        return exact
+
     stripped = canonical_title(_strip_edition_suffix(title))
     if stripped and stripped in prefix_map:
-        return prefix_map[stripped]
-    # 제목 앞부분(예: 부제 분리) 일치 보조 탐색
+        for cand in prefix_map[stripped]:
+            if _edition_signature(cand.title) == sig:
+                return cand
+
+    # 제목 앞부분(부제 분리) 보조 탐색 시에도 판수(edition)가 일치해야 매칭
     if len(ck) >= 6:
         for key, item in exact_map.items():
+            if _edition_signature(item.title) != sig:
+                continue
             if len(key) >= 6 and (ck.startswith(key) or key.startswith(ck)):
                 return item
     return None
@@ -358,26 +384,27 @@ def _backfill_official_with_aladin_dates(
     aladin_category_id: Optional[str],
     aladin_max_pages: int,
     color: int,
+    aladin_min_year: Optional[int] = None,
 ) -> List[dict]:
     today = datetime.now(KST).strftime("%Y-%m-%d")
     aladin_items = _paginate_aladin(
         publisher_name=publisher_name,
         publisher_query=publisher_name,
         session=session,
-        min_year=min_year - 1,  # 페이지 경계 판별을 위해 min_year-1까지 조회
+        min_year=aladin_min_year if aladin_min_year is not None else min_year - 1,
         max_pages=aladin_max_pages,
         category_id=aladin_category_id,
         color=color,
     )
     exact_map: Dict[str, BookItem] = {}
-    prefix_map: Dict[str, BookItem] = {}
+    prefix_map: Dict[str, List[BookItem]] = {}
     for item in aladin_items:
         ck = canonical_title(item.title)
         if ck and ck not in exact_map:
             exact_map[ck] = item
         pk = canonical_title(_strip_edition_suffix(item.title))
-        if pk and pk not in prefix_map:
-            prefix_map[pk] = item
+        if pk:
+            prefix_map.setdefault(pk, []).append(item)
 
     records: List[dict] = []
     seen_urls = set()
@@ -503,7 +530,7 @@ def run_backfill(min_year: int = 2022) -> None:
             time.sleep(_PAGE_DELAY_SECONDS)
         logger.info("공식 페이지네이션 이지스퍼블리싱: %d건 수집", len(easys_seen))
 
-        # 3. 책만 (+ 펴낸 책 페이지네이션)
+        # 3. 책만 (+ 펴낸 책 페이지네이션 + 알라딘 영구 표지 URL 보강)
         onlybook_items = _backfill_dated_official(
             publisher_name="책만",
             page_url_fn=lambda p: (
@@ -516,18 +543,47 @@ def run_backfill(min_year: int = 2022) -> None:
             max_pages=12,
             color=pub_by_name["책만"].color,
         )
+        onlybook_aladin = _paginate_aladin(
+            publisher_name="책만",
+            publisher_query="책만",
+            session=session,
+            min_year=min_year,
+            max_pages=10,
+            category_id=None,
+            color=pub_by_name["책만"].color,
+        )
+        ob_exact: Dict[str, BookItem] = {}
+        ob_prefix: Dict[str, List[BookItem]] = {}
+        for item in onlybook_aladin:
+            ck = canonical_title(item.title)
+            if ck and ck not in ob_exact:
+                ob_exact[ck] = item
+            pk = canonical_title(_strip_edition_suffix(item.title))
+            if pk:
+                ob_prefix.setdefault(pk, []).append(item)
         for it in onlybook_items:
-            if not is_excluded(it.title):
-                collected_records.append(book_item_to_record(it, discovered_at=today))
+            if is_excluded(it.title):
+                continue
+            hit = _lookup_aladin_meta(it.title, ob_exact, ob_prefix)
+            if hit and hit.cover_url:
+                it = BookItem(
+                    publisher=it.publisher,
+                    title=it.title,
+                    url=it.url,
+                    color=it.color,
+                    published=it.published,
+                    cover_url=hit.cover_url,
+                )
+            collected_records.append(book_item_to_record(it, discovered_at=today))
 
-        # 4. 에이콘출판 (알라딘 기본 소스)
+        # 4. 에이콘출판 (알라딘 IT 카테고리)
         acorn_items = _paginate_aladin(
             publisher_name="에이콘출판",
             publisher_query="에이콘출판",
             session=session,
             min_year=min_year,
             max_pages=25,
-            category_id=None,
+            category_id="351",
             color=pub_by_name["에이콘출판"].color,
         )
         for it in acorn_items:
@@ -570,23 +626,15 @@ def run_backfill(min_year: int = 2022) -> None:
                 min_year=min_year,
                 max_official_pages=15,
                 aladin_category_id="351",
-                aladin_max_pages=20,
+                aladin_max_pages=30,
+                aladin_min_year=2018,
                 color=pub_by_name["위키북스"].color,
             )
         )
 
-        # 6. RSS 3곳 (제이펍, 인사이트, 프리렉): 공식 RSS 우선 + 알라딘 2022~현재 보충
-        for pub_name in ("제이펍", "인사이트", "프리렉"):
+        # 6. 제이펍·인사이트 (알라딘 IT 전용) / 프리렉 (공식 RSS + 알라딘 IT 보충)
+        for pub_name in ("제이펍", "인사이트"):
             pub = pub_by_name[pub_name]
-            try:
-                rss_items = fetch_rss(pub, session)
-                for it in rss_items:
-                    if not is_excluded(it.title, " ".join(it.tags)):
-                        collected_records.append(book_item_to_record(it, discovered_at=today))
-                logger.info("공식 RSS %s: %d건 수집", pub_name, len(rss_items))
-            except Exception as exc:
-                logger.warning("공식 RSS %s 실패 (알라딘으로 계속): %s", pub_name, exc)
-
             aladin_items = _paginate_aladin(
                 publisher_name=pub_name,
                 publisher_query=pub_name,
@@ -599,6 +647,29 @@ def run_backfill(min_year: int = 2022) -> None:
             for it in aladin_items:
                 if not is_excluded(it.title):
                     collected_records.append(book_item_to_record(it, discovered_at=today))
+
+        freelec_pub = pub_by_name["프리렉"]
+        try:
+            rss_items = fetch_rss(freelec_pub, session)
+            for it in rss_items:
+                if not is_excluded(it.title, " ".join(it.tags)):
+                    collected_records.append(book_item_to_record(it, discovered_at=today))
+            logger.info("공식 RSS 프리렉: %d건 수집", len(rss_items))
+        except Exception as exc:
+            logger.warning("공식 RSS 프리렉 실패 (알라딘으로 계속): %s", exc)
+
+        freelec_aladin = _paginate_aladin(
+            publisher_name="프리렉",
+            publisher_query="프리렉",
+            session=session,
+            min_year=min_year,
+            max_pages=25,
+            category_id="351",
+            color=freelec_pub.color,
+        )
+        for it in freelec_aladin:
+            if not is_excluded(it.title):
+                collected_records.append(book_item_to_record(it, discovered_at=today))
 
     existing = load_archive(DEFAULT_ARCHIVE_PATH)
     merged = merge_records(existing, collected_records, min_year=min_year)
