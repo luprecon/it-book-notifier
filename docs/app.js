@@ -683,10 +683,10 @@ function renderModalStores(book) {
   const stores = getBookstoreLinks(book);
   const frag = document.createDocumentFragment();
 
-  if (book.kyobo_id) {
+  if (book.aladin_id) {
     const previewLink = document.createElement("a");
     previewLink.className = "modal-store-btn modal-preview-btn";
-    previewLink.href = `https://product.kyobobook.co.kr/book/preview/${encodeURIComponent(book.kyobo_id)}`;
+    previewLink.href = `https://www.aladin.co.kr/shop/book/wletslookViewer.aspx?ItemId=${encodeURIComponent(book.aladin_id)}`;
     previewLink.target = "_blank";
     previewLink.rel = "noopener noreferrer";
     previewLink.setAttribute("aria-label", `${book.title} 미리보기`);
