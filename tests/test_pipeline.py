@@ -499,6 +499,37 @@ class StoreLinksTests(unittest.TestCase):
         self.assertEqual(cat.lookup("데이터 중심 애플리케이션 설계"), "ED1")
         self.assertEqual(cat.lookup("데이터 중심 애플리케이션 설계 - 개정 2판"), "ED2")
 
+        # 단일 판본만 있을 때는 판수 표기(2/e 등) 생략 제목도 매칭
+        cat.add("데이터 마이닝 개념과 기법", "DM1")
+        self.assertEqual(cat.lookup("데이터 마이닝 개념과 기법 4/e"), "DM1")
+
+        # BIZ CookBook 등 임의 영문 CookBook 시리즈 접두사 제거
+        cat.add("혁신과 가치 창출을 위한 운영관리", "OPS1")
+        self.assertEqual(cat.lookup("BIZ CookBook, 혁신과 가치 창출을 위한 운영관리"), "OPS1")
+
+    def test_imprint_and_publisher_aliases(self) -> None:
+        yes24_html = """
+        <div class="itemUnit">
+          <span class="gd_res">[도서]</span>
+          <a class="gd_name" href="/product/goods/123456">클린 코드</a>
+          <span class="info_pub"><a>인사이트(insight)</a></span>
+          <span class="info_date">2026년 03월</span>
+        </div>
+        """
+        y_entries = parse_yes24_search_html(yes24_html, publisher="인사이트")
+        self.assertEqual(len(y_entries), 1)
+        self.assertEqual(y_entries[0].item_id, "123456")
+
+        kyobo_html = """
+        <ul><li class="prod_item">
+          <a class="prod_info" href="https://product.kyobobook.co.kr/detail/S000222111000">[국내도서] 피지컬 AI</a>
+          <div class="prod_publish"><a>길벗캠퍼스</a><span class="date">2026년 12월 15일</span></div>
+        </li></ul>
+        """
+        k_entries = parse_kyobo_search_html(kyobo_html, publisher="길벗")
+        self.assertEqual(len(k_entries), 1)
+        self.assertEqual(k_entries[0].item_id, "S000222111000")
+
     def test_merge_records_preserves_direct_store_ids(self) -> None:
         existing = [
             {

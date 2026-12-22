@@ -62,12 +62,25 @@ ALADIN_PUBLISHER_IDS: Dict[str, str] = {
     "한빛아카데미": "한빛아카데미(교재)@80548",
 }
 
+KYOBO_CATALOG_SPECS: Dict[str, Tuple[Tuple[str, str], ...]] = {
+    "길벗": (("길벗", "PB00947"), ("길벗캠퍼스", "PB33062")),
+}
+
+ALADIN_CATALOG_SPECS: Dict[str, Tuple[str, ...]] = {
+    "길벗": ("길벗@663", "길벗캠퍼스@459706"),
+}
+
+YES24_PUBLISHER_QUERIES: Dict[str, Tuple[str, ...]] = {
+    "길벗": ("길벗", "길벗캠퍼스"),
+    "인사이트": ("인사이트(insight)",),
+}
+
 PUBLISHER_ALIASES: Dict[str, Set[str]] = {
     "길벗": {"길벗", "길벗캠퍼스"},
     "에이콘출판": {"에이콘출판", "에이콘출판사", "에이콘"},
     "위키북스": {"위키북스"},
     "이지스퍼블리싱": {"이지스퍼블리싱"},
-    "인사이트": {"인사이트"},
+    "인사이트": {"인사이트", "인사이트(insight)"},
     "제이펍": {"제이펍"},
     "책만": {"책만"},
     "프리렉": {"프리렉"},
@@ -76,7 +89,7 @@ PUBLISHER_ALIASES: Dict[str, Set[str]] = {
 }
 
 _LEADING_TAG_RE = re.compile(r"^\s*\[[^\]]+\]\s*")
-_LEADING_SERIES_RE = re.compile(r"^(?:(?:IT|STEM)\s*Cook\s*Book|데이터\s*사이언스\s*스쿨|혼자\s*공부하는\s*시리즈)\s*[,:\-─━]?\s*", re.I)
+_LEADING_SERIES_RE = re.compile(r"^(?:[A-Za-z]+\s*Cook\s*Book|데이터\s*사이언스\s*스쿨|혼자\s*공부하는\s*시리즈)\s*[,:\-─━]?\s*", re.I)
 _EDITION_TAIL_RE = re.compile(
     r"[\s\-─━—:\(\[]*(?:전면\s*개정(?:\s*\d*\s*판)?|개정\s*\d*\s*판|제?\s*\d+\s*판|\d+\s*/\s*e)\s*[\)\]]*$",
     re.I,
@@ -173,6 +186,7 @@ class StoreCatalog:
     exact: Dict[str, str] = field(default_factory=dict)
     base_ed: Dict[Tuple[str, str], str] = field(default_factory=dict)
     base: Dict[str, str] = field(default_factory=dict)
+    editions_by_base: Dict[str, Set[str]] = field(default_factory=dict)
     items: List[Tuple[str, str, str]] = field(default_factory=list)  # (full_key, ed_sig, item_id)
 
     def add(self, title: str, item_id: str) -> None:
@@ -187,6 +201,7 @@ class StoreCatalog:
             self.base_ed[(base_key, ed_sig)] = item_id
         if base_key not in self.base:
             self.base[base_key] = item_id
+        self.editions_by_base.setdefault(base_key, set()).add(ed_sig)
         self.items.append((full_key, ed_sig, item_id))
 
     def lookup(self, title: str) -> str:
@@ -201,6 +216,11 @@ class StoreCatalog:
             return hit
         if not ed_sig:
             hit = self.base.get(base_key)
+            if hit:
+                return hit
+        # 서점 제목에 판수(2/e, 개정판 등) 표기가 생략된 단일 판본 보조 매칭
+        if ed_sig and len(self.editions_by_base.get(base_key, ())) == 1:
+            hit = self.base_ed.get((base_key, ""))
             if hit:
                 return hit
         if len(full_key) >= 8:
@@ -325,42 +345,46 @@ def fetch_kyobo_catalog(
 ) -> StoreCatalog:
     catalog = StoreCatalog()
     seen_ids: Set[str] = set()
-    pbcm_code = KYOBO_PBCM_CODES.get(publisher, "")
-    pbcm_param = f"&pbcmCode={pbcm_code}" if pbcm_code else ""
-    consecutive_errors = 0
+    specs = KYOBO_CATALOG_SPECS.get(
+        publisher,
+        ((publisher, KYOBO_PBCM_CODES.get(publisher, "")),),
+    )
 
-    for page in range(1, max_pages + 1):
-        url = (
-            "https://search.kyobobook.co.kr/search"
-            f"?keyword={quote(publisher)}&gbCode=TOT&target=kyobo{pbcm_param}&ra=date&len=100&page={page}"
-        )
-        try:
-            resp = session.get(url, timeout=_REQUEST_TIMEOUT)
-            resp.raise_for_status()
-            entries = parse_kyobo_search_html(resp.content.decode("utf-8", errors="replace"), publisher=publisher)
-            consecutive_errors = 0
-        except Exception as exc:
-            consecutive_errors += 1
-            logger.warning("교보문고 카탈로그 조회 실패 (%s p%d, 연속 %d회): %s", publisher, page, consecutive_errors, exc)
-            if consecutive_errors >= _MAX_CONSECUTIVE_ERRORS:
-                break
-            continue
-        if not entries:
-            break
-        new_cnt = 0
-        years: List[int] = []
-        for entry in entries:
-            if entry.item_id in seen_ids:
+    for keyword, pbcm_code in specs:
+        pbcm_param = f"&pbcmCode={pbcm_code}" if pbcm_code else ""
+        consecutive_errors = 0
+        for page in range(1, max_pages + 1):
+            url = (
+                "https://search.kyobobook.co.kr/search"
+                f"?keyword={quote(keyword)}&gbCode=TOT&target=kyobo{pbcm_param}&ra=date&len=100&page={page}"
+            )
+            try:
+                resp = session.get(url, timeout=_REQUEST_TIMEOUT)
+                resp.raise_for_status()
+                entries = parse_kyobo_search_html(resp.content.decode("utf-8", errors="replace"), publisher=publisher)
+                consecutive_errors = 0
+            except Exception as exc:
+                consecutive_errors += 1
+                logger.warning("교보문고 카탈로그 조회 실패 (%s p%d, 연속 %d회): %s", keyword, page, consecutive_errors, exc)
+                if consecutive_errors >= _MAX_CONSECUTIVE_ERRORS:
+                    break
                 continue
-            seen_ids.add(entry.item_id)
-            new_cnt += 1
-            catalog.add(entry.title, entry.item_id)
-            _, _, y = parse_published_date(entry.published)
-            if y is not None:
-                years.append(y)
-        if new_cnt == 0 or (years and max(years) < min_year - 1):
-            break
-        time.sleep(_KYOBO_PAGE_DELAY_SECONDS)
+            if not entries:
+                break
+            new_cnt = 0
+            years: List[int] = []
+            for entry in entries:
+                if entry.item_id in seen_ids:
+                    continue
+                seen_ids.add(entry.item_id)
+                new_cnt += 1
+                catalog.add(entry.title, entry.item_id)
+                _, _, y = parse_published_date(entry.published)
+                if y is not None:
+                    years.append(y)
+            if new_cnt == 0 or (years and max(years) < min_year - 1):
+                break
+            time.sleep(_KYOBO_PAGE_DELAY_SECONDS)
     return catalog
 
 
@@ -375,40 +399,42 @@ def fetch_yes24_catalog(
         _warmup_yes24(session, warmed)
     catalog = StoreCatalog()
     seen_ids: Set[str] = set()
-    consecutive_errors = 0
+    queries = YES24_PUBLISHER_QUERIES.get(publisher, (publisher,))
 
-    for page in range(1, max_pages + 1):
-        url = (
-            "https://www.yes24.com/Product/Search"
-            f"?domain=BOOK&query={quote(publisher)}&order=RECENT&size=120&page={page}"
-        )
-        try:
-            resp = session.get(url, timeout=_REQUEST_TIMEOUT)
-            resp.raise_for_status()
-            entries = parse_yes24_search_html(resp.content.decode("utf-8", errors="replace"), publisher=publisher)
-            consecutive_errors = 0
-        except Exception as exc:
-            consecutive_errors += 1
-            logger.warning("예스24 카탈로그 조회 실패 (%s p%d, 연속 %d회): %s", publisher, page, consecutive_errors, exc)
-            if consecutive_errors >= _MAX_CONSECUTIVE_ERRORS:
-                break
-            continue
-        if not entries:
-            break
-        new_cnt = 0
-        years: List[int] = []
-        for entry in entries:
-            if entry.item_id in seen_ids:
+    for query in queries:
+        consecutive_errors = 0
+        for page in range(1, max_pages + 1):
+            url = (
+                "https://www.yes24.com/Product/Search"
+                f"?domain=BOOK&query={quote(query)}&order=RECENT&size=120&page={page}"
+            )
+            try:
+                resp = session.get(url, timeout=_REQUEST_TIMEOUT)
+                resp.raise_for_status()
+                entries = parse_yes24_search_html(resp.content.decode("utf-8", errors="replace"), publisher=publisher)
+                consecutive_errors = 0
+            except Exception as exc:
+                consecutive_errors += 1
+                logger.warning("예스24 카탈로그 조회 실패 (%s p%d, 연속 %d회): %s", query, page, consecutive_errors, exc)
+                if consecutive_errors >= _MAX_CONSECUTIVE_ERRORS:
+                    break
                 continue
-            seen_ids.add(entry.item_id)
-            new_cnt += 1
-            catalog.add(entry.title, entry.item_id)
-            _, _, y = parse_published_date(entry.published)
-            if y is not None:
-                years.append(y)
-        if new_cnt == 0 or (years and max(years) < min_year - 1):
-            break
-        time.sleep(_PAGE_DELAY_SECONDS)
+            if not entries:
+                break
+            new_cnt = 0
+            years: List[int] = []
+            for entry in entries:
+                if entry.item_id in seen_ids:
+                    continue
+                seen_ids.add(entry.item_id)
+                new_cnt += 1
+                catalog.add(entry.title, entry.item_id)
+                _, _, y = parse_published_date(entry.published)
+                if y is not None:
+                    years.append(y)
+            if new_cnt == 0 or (years and max(years) < min_year - 1):
+                break
+            time.sleep(_PAGE_DELAY_SECONDS)
     return catalog
 
 
@@ -419,44 +445,48 @@ def fetch_aladin_catalog(
     max_pages: int = 25,
 ) -> StoreCatalog:
     catalog = StoreCatalog()
-    pub_id = ALADIN_PUBLISHER_IDS.get(publisher)
-    if not pub_id:
+    pub_ids = ALADIN_CATALOG_SPECS.get(
+        publisher,
+        (ALADIN_PUBLISHER_IDS[publisher],) if publisher in ALADIN_PUBLISHER_IDS else (),
+    )
+    if not pub_ids:
         return catalog
     seen_ids: Set[str] = set()
-    consecutive_errors = 0
 
-    for page in range(1, max_pages + 1):
-        url = (
-            "https://www.aladin.co.kr/search/wsearchresult.aspx"
-            f"?PublisherSearch={quote(pub_id)}&BranchType=1&SortOrder=5&page={page}"
-        )
-        try:
-            resp = session.get(url, timeout=_REQUEST_TIMEOUT)
-            resp.raise_for_status()
-            entries = parse_aladin_search_html(resp.content.decode("utf-8", errors="replace"), publisher=publisher)
-            consecutive_errors = 0
-        except Exception as exc:
-            consecutive_errors += 1
-            logger.warning("알라딘 카탈로그 조회 실패 (%s p%d, 연속 %d회): %s", publisher, page, consecutive_errors, exc)
-            if consecutive_errors >= _MAX_CONSECUTIVE_ERRORS:
-                break
-            continue
-        if not entries:
-            break
-        new_cnt = 0
-        years: List[int] = []
-        for entry in entries:
-            if entry.item_id in seen_ids:
+    for pub_id in pub_ids:
+        consecutive_errors = 0
+        for page in range(1, max_pages + 1):
+            url = (
+                "https://www.aladin.co.kr/search/wsearchresult.aspx"
+                f"?PublisherSearch={quote(pub_id)}&BranchType=1&SortOrder=5&page={page}"
+            )
+            try:
+                resp = session.get(url, timeout=_REQUEST_TIMEOUT)
+                resp.raise_for_status()
+                entries = parse_aladin_search_html(resp.content.decode("utf-8", errors="replace"), publisher=publisher)
+                consecutive_errors = 0
+            except Exception as exc:
+                consecutive_errors += 1
+                logger.warning("알라딘 카탈로그 조회 실패 (%s p%d, 연속 %d회): %s", pub_id, page, consecutive_errors, exc)
+                if consecutive_errors >= _MAX_CONSECUTIVE_ERRORS:
+                    break
                 continue
-            seen_ids.add(entry.item_id)
-            new_cnt += 1
-            catalog.add(entry.title, entry.item_id)
-            _, _, y = parse_published_date(entry.published)
-            if y is not None:
-                years.append(y)
-        if new_cnt == 0 or (years and max(years) < min_year - 1):
-            break
-        time.sleep(_PAGE_DELAY_SECONDS)
+            if not entries:
+                break
+            new_cnt = 0
+            years: List[int] = []
+            for entry in entries:
+                if entry.item_id in seen_ids:
+                    continue
+                seen_ids.add(entry.item_id)
+                new_cnt += 1
+                catalog.add(entry.title, entry.item_id)
+                _, _, y = parse_published_date(entry.published)
+                if y is not None:
+                    years.append(y)
+            if new_cnt == 0 or (years and max(years) < min_year - 1):
+                break
+            time.sleep(_PAGE_DELAY_SECONDS)
     return catalog
 
 
@@ -505,7 +535,8 @@ def lookup_single_book_entry(
     query_title = _base_search_title(title)
     q = quote(f"{query_title} {publisher}".strip())
     if store == "kyobo":
-        pbcm_code = KYOBO_PBCM_CODES.get(publisher, "")
+        # 길벗은 길벗캠퍼스 임프린트까지 단건 조회되도록 pbcmCode 제외
+        pbcm_code = "" if publisher in KYOBO_CATALOG_SPECS else KYOBO_PBCM_CODES.get(publisher, "")
         pbcm_param = f"&pbcmCode={pbcm_code}" if pbcm_code else ""
         url = f"https://search.kyobobook.co.kr/search?keyword={q}&gbCode=TOT&target=kyobo{pbcm_param}"
         parser = parse_kyobo_search_html
