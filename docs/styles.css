@@ -1942,15 +1942,23 @@ body.modal-open {
 }
 
 .lightbox-img {
-  max-width: min(92vw, 680px);
-  max-height: 88dvh;
-  width: auto;
+  width: min(86vw, 420px);
   height: auto;
+  max-height: 82dvh;
   display: block;
   border-radius: var(--radius-cover);
   box-shadow: 0 28px 80px rgba(0, 0, 0, 0.55);
   transform: scale(0.95);
   transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 641px) {
+  .lightbox-img {
+    width: auto;
+    height: min(80dvh, 720px);
+    max-width: min(90vw, 640px);
+    max-height: 84dvh;
+  }
 }
 
 .cover-lightbox.is-open .lightbox-img {
