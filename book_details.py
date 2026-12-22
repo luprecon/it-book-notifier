@@ -43,7 +43,7 @@ _DATE_YMD_RE = re.compile(r"(\d{4})[.\-/]\s*(\d{1,2})[.\-/]\s*(\d{1,2})")
 _ORIGINAL_TITLE_RE = re.compile(r"(?:원서명|원제)\s*[:：]\s*(.+)")
 _ALADIN_ITEM_ID_RE = re.compile(r"ItemId=(\d+)", re.I)
 _EDITION_NOTE_RE = re.compile(
-    r"([^\n<>]{0,40}(?:개정판이\s*있|개정판\s*출간|개정\s*\d+판|전면\s*개정판|개정\s*증보판|최신\s*개정판)[^\n<>]{0,40})"
+    r"((?:이\s*책의\s*)?개정판이\s*있\S*|개정판이\s*출간\S*|새\s*개정판\S*)"
 )
 _GET_CONTENTS_PATH_RE = re.compile(
     r"""["'](/shop/product/getContents\.aspx\?[^"'<>]+)["']""",
@@ -274,16 +274,15 @@ def _extract_ebook_info(soup: BeautifulSoup, current_aladin_id: str = "") -> dic
 
 
 def _extract_edition_note(soup: BeautifulSoup) -> str:
-    """일반 판매 상태는 제외하고 개정판·판본 안내 문구만 추출."""
-    for node in soup.select(
-        ".Ere_prod_topwrap li, .info_list li, .Ere_prod_titlewrap, .Ere_prod_mconts_box"
-    ):
+    """일반 판매 상태·시리즈 목록·제목 부제는 제외하고 실제 개정판 안내 문구만 추출."""
+    for node in soup.select(".Ere_prod_topwrap li, .info_list li"):
         text = _clean_text(node.get_text(" ", strip=True))
-        m = _EDITION_NOTE_RE.search(text)
-        if m:
-            note = m.group(1).strip(" |·-")
-            if 2 <= len(note) <= 120:
-                return note
+        if not text or len(text) > 100:
+            continue
+        if any(noise in text for noise in ("무료배송", "소득공제", "공유하기", "샘플북")):
+            continue
+        if _EDITION_NOTE_RE.search(text):
+            return text.strip(" |·-")
     return ""
 
 

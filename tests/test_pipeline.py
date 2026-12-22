@@ -497,6 +497,22 @@ class AladinScraperAndDetailsTests(unittest.TestCase):
                 # kyobo 2회 + yes24 2회 연속 오류 후 즉시 중단되어야 함 (총 4회)
                 self.assertEqual(mock_lookup.call_count, 4)
 
+    def test_extract_edition_note_ignores_series_and_banner_noise(self) -> None:
+        html = """
+        <html><body>
+          <div class="Ere_prod_titlewrap">무료배송 소득공제 MySQL로 배우는 데이터베이스 - 개정 2판 공유하기</div>
+          <div class="Ere_prod_mconts_box">
+            <div class="Ere_prod_mconts_LL">시리즈</div>
+            <div class="Ere_prod_mconts_R">MySQL로 배우는 데이터베이스 - 2판 전기전자공학개론 - 개정 7판</div>
+          </div>
+          <div class="info_list"><ul>
+            <li>최신 개정판 샘플북 증정 이벤트</li>
+          </ul></div>
+        </body></html>
+        """
+        detail = parse_aladin_detail_html(html, aladin_id="12345")
+        self.assertNotIn("edition_note", detail)
+
 
 class ArchiveAndCoverTests(unittest.TestCase):
     def test_normalize_cover_url_unwraps_nextjs_proxy_and_protocol_relative(self) -> None:
