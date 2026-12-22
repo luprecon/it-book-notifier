@@ -426,7 +426,6 @@ function render() {
 
   elResultMeta.hidden = !hasActiveFilter;
   elResultCount.textContent = `${formatNumber(filtered.length)}권`;
-  elResetFilters.hidden = !hasActiveFilter;
 
   const visible = filtered.slice(0, state.visibleLimit);
   const remaining = filtered.length - visible.length;
@@ -504,11 +503,11 @@ window.addEventListener("storage", (e) => {
 
 /* Scrolled header separation & scroll-to-top button */
 function getScrollY() {
-  return elMainScroll ? Math.max(elMainScroll.scrollTop, window.scrollY) : window.scrollY;
+  return Math.max(elMainScroll.scrollTop, window.scrollY);
 }
 
 function scrollToTopInstant() {
-  if (elMainScroll && elMainScroll.scrollTop > 0) {
+  if (elMainScroll.scrollTop > 0) {
     elMainScroll.scrollTop = 0;
   }
   if (window.scrollY > 0) {
@@ -523,14 +522,12 @@ function handleScroll() {
 }
 
 window.addEventListener("scroll", handleScroll, { passive: true });
-if (elMainScroll) {
-  elMainScroll.addEventListener("scroll", handleScroll, { passive: true });
-}
+elMainScroll.addEventListener("scroll", handleScroll, { passive: true });
 
 elScrollTop.addEventListener("click", () => {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const behavior = reduceMotion ? "auto" : "smooth";
-  if (elMainScroll && elMainScroll.scrollTop > 0) {
+  if (elMainScroll.scrollTop > 0) {
     elMainScroll.scrollTo({ top: 0, behavior });
   }
   if (window.scrollY > 0) {

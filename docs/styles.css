@@ -1,13 +1,5 @@
 @font-face {
   font-family: "LG EI Headline";
-  src: local("LG EI Headline TTF Regular"), local("LG EI Headline Regular");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "LG EI Headline";
   src: local("LG EI Headline TTF Semibold"), local("LG EI Headline Semibold");
   font-weight: 600;
   font-style: normal;
@@ -18,14 +10,6 @@
   font-family: "LG EI Headline";
   src: local("LG EI Headline TTF Bold"), local("LG EI Headline Bold");
   font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "LG EI Text";
-  src: local("LG EI Text TTF Light"), local("LG EI Text Light");
-  font-weight: 300;
   font-style: normal;
   font-display: swap;
 }
@@ -46,20 +30,12 @@
   font-display: swap;
 }
 
-@font-face {
-  font-family: "LG EI Text";
-  src: local("LG EI Text TTF Bold"), local("LG EI Text Bold");
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
   color-scheme: light;
 
   /* 2-font editorial pairing + tabular numerals */
-  --font-display: "LG EI Headline", "LG EI Headline TTF", "Plus Jakarta Sans", "Noto Sans KR", sans-serif;
-  --font-body: "LG EI Text", "LG EI Text TTF", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "LG EI Headline", "Plus Jakarta Sans", "Noto Sans KR", sans-serif;
+  --font-body: "LG EI Text", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   /* 16px web base 3-size scale */
   --text-body: 1rem;        /* 16px */
@@ -67,7 +43,6 @@
   --text-xs: 0.875rem;      /* 14px */
 
   /* Spacing rhythm */
-  --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
@@ -116,53 +91,6 @@
 
   &:has(> head > meta[name="color-scheme"][content="dark"]) {
     color-scheme: dark;
-  }
-  &:has(> head > meta[name="color-scheme"][content="light"]) {
-    color-scheme: light;
-  }
-}
-
-/* Fallback colors for older engines without light-dark() */
-@supports not (color: light-dark(#000, #fff)) {
-  :root {
-    --bg: #FAF9FC;
-    --surface: #FFFFFF;
-    --surface-subtle: #F4F3F7;
-    --surface-hover: #EFEDF1;
-    --ink-primary: #032448;
-    --ink-on-primary: #FFFFFF;
-    --ink-secondary-bg: #D7E0F4;
-    --ink-secondary-text: #1F3A5F;
-    --text: #1A1C1E;
-    --text-muted: #43474E;
-    --border: #C4C6CF;
-    --border-subtle: #E3E2E5;
-    --cover-mat: #F1F1F5;
-    --cover-ring: rgba(15, 23, 42, 0.08);
-    --cover-shadow-a: rgba(3, 36, 72, 0.12);
-    --cover-shadow-b: rgba(3, 36, 72, 0.07);
-    --cover-shadow-hover: rgba(3, 36, 72, 0.18);
-    --header-shadow-color: rgba(3, 36, 72, 0.06);
-  }
-  :root:has(> head > meta[name="color-scheme"][content="dark"]) {
-    --bg: #121316;
-    --surface: #1A1C1E;
-    --surface-subtle: #1E2022;
-    --surface-hover: #292A2D;
-    --ink-primary: #AEC8F4;
-    --ink-on-primary: #143155;
-    --ink-secondary-bg: #2B3442;
-    --ink-secondary-text: #DCE6F7;
-    --text: #E3E2E5;
-    --text-muted: #B7BBC4;
-    --border: #3B3F46;
-    --border-subtle: #2C2F35;
-    --cover-mat: #1B1D21;
-    --cover-ring: rgba(255, 255, 255, 0.1);
-    --cover-shadow-a: rgba(0, 0, 0, 0.45);
-    --cover-shadow-b: rgba(0, 0, 0, 0.28);
-    --cover-shadow-hover: rgba(0, 0, 0, 0.58);
-    --header-shadow-color: rgba(0, 0, 0, 0.35);
   }
 }
 
@@ -264,15 +192,6 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  flex-wrap: nowrap;
-}
-
-.brand-group {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-4);
-  min-width: 0;
-  flex-wrap: nowrap;
 }
 
 .brand-title {
@@ -573,8 +492,6 @@ body {
 .cover-img {
   max-width: 100%;
   max-height: 100%;
-  width: auto;
-  height: auto;
   display: block;
   border-radius: var(--radius-cover);
   box-shadow: 0 0 0 1px var(--cover-ring),
@@ -654,9 +571,10 @@ body {
 }
 
 .card-meta {
+  flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -666,6 +584,7 @@ body {
   font-size: var(--text-body);
   font-weight: 600;
   line-height: 1.38;
+  min-height: calc(2 * 1.38em);
   letter-spacing: -0.015em;
   color: var(--text);
   display: -webkit-box;
@@ -681,6 +600,7 @@ body {
 }
 
 .card-sub {
+  margin-top: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1005,11 +925,6 @@ body {
   .masthead-row {
     flex-wrap: wrap;
     gap: var(--space-2);
-  }
-  .brand-group {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 2px;
   }
   .view-btn span {
     display: none;
