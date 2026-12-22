@@ -13,7 +13,7 @@
 - `config.py`: 출판사 목록, 제외 키워드(`EXCLUDE_KEYWORDS`), 요청 설정
 - `scrapers.py`: 출판사별 신간 및 표지 이미지 수집·필터링
 - `archive.py` / `docs/data/books.json`: 아카이브 중복 제거·병합 및 저장소
-- `backfill.py`: 2022년~현재 과거 도서 1회 백필 스크립트
+- `backfill.py`: 2022년~현재 과거 목록 일괄 수집 스크립트
 - `notifier.py`: 디스코드 알림 및 수집 실패 경고 전송
 - `state.py` / `seen_books.json`: 중복 알림 방지 상태 저장
 - `main.py`: 실행 진입점 (`--dry-run`, `--init-state`, `--limit`)
@@ -29,7 +29,7 @@ pip install -r requirements.txt
 
 python main.py --dry-run    # 전송 없이 확인
 python main.py --init-state # 현재 목록 기준선 저장
-python backfill.py          # 2022년~현재 아카이브 백필
+python backfill.py          # 2022년~현재 과거 목록 일괄 수집
 ```
 
 GitHub Repository Secrets에 `DISCORD_WEBHOOK_URL`을 등록하면 Actions가 자동으로 실행됩니다.

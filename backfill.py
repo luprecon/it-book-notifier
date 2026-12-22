@@ -1,4 +1,4 @@
-"""2022년~현재 IT 도서 아카이브(docs/data/books.json) 1회 백필 스크립트."""
+"""2022년~현재 IT 도서 아카이브(docs/data/books.json) 과거 목록 일괄 수집 스크립트."""
 
 import argparse
 import logging
@@ -727,7 +727,7 @@ def run_backfill(min_year: int = 2022) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="2022년~현재 IT 도서 아카이브 백필")
+    parser = argparse.ArgumentParser(description="2022년~현재 IT 도서 아카이브 과거 목록 일괄 수집")
     parser.add_argument("--min-year", type=int, default=2022, help="수집 시작 연도 (기본 2022)")
     args = parser.parse_args()
     run_backfill(min_year=args.min_year)
