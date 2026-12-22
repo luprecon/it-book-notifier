@@ -115,6 +115,10 @@ def _prefer_record(current: dict, candidate: dict) -> dict:
     if not primary.get("cover_url") and secondary.get("cover_url"):
         primary["cover_url"] = secondary["cover_url"]
 
+    for field in ("kyobo_url", "yes24_url", "aladin_url"):
+        if not primary.get(field) and secondary.get(field):
+            primary[field] = secondary[field]
+
     # 실제 출간일이 있는 쪽이 없을 경우보다 우선
     prim_has_pub = bool(primary.get("published"))
     sec_has_pub = bool(secondary.get("published"))
@@ -157,7 +161,7 @@ def book_item_to_record(
             sort_date = discovered_at
             year = int(discovered_at[:4]) if discovered_at[:4].isdigit() else None
 
-    return {
+    record = {
         "id": _make_record_id(publisher, url),
         "title": book.title.strip(),
         "publisher": publisher,
@@ -168,6 +172,11 @@ def book_item_to_record(
         "year": year,
         "discovered_at": discovered_at,
     }
+    if _is_aladin_url(url):
+        m = re.search(r"ItemId=(\d+)", url, re.I)
+        if m:
+            record["aladin_url"] = f"https://www.aladin.co.kr/shop/wproduct.aspx?ItemId={m.group(1)}"
+    return record
 
 
 def load_archive(path: Path = DEFAULT_ARCHIVE_PATH) -> List[dict]:
@@ -213,6 +222,10 @@ def merge_records(
             "year": raw.get("year"),
             "discovered_at": (raw.get("discovered_at") or "").strip(),
         }
+        for field in ("kyobo_url", "yes24_url", "aladin_url"):
+            val = (raw.get(field) or "").strip()
+            if val:
+                rec[field] = val
         ctitle = canonical_title(title)
         dedup_key = (publisher, ctitle)
 

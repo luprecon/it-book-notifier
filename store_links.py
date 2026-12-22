@@ -1,0 +1,620 @@
+"""교보문고·예스24·알라딘 도서 상세 페이지 직접 링크 수집 및 매칭기."""
+
+from __future__ import annotations
+
+import logging
+import re
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Dict, List, Optional, Set, Tuple
+from urllib.parse import quote
+
+import requests
+from bs4 import BeautifulSoup
+
+from archive import DEFAULT_ARCHIVE_PATH, load_archive, parse_published_date, save_archive
+from config import REQUEST_TIMEOUT_SECONDS
+from scrapers import _clean_text, _make_session, is_excluded
+
+logger = logging.getLogger(__name__)
+
+_PAGE_DELAY_SECONDS = 0.12
+_FALLBACK_DELAY_SECONDS = 0.15
+
+STORE_FIELDS: Tuple[Tuple[str, str], ...] = (
+    ("kyobo", "kyobo_url"),
+    ("yes24", "yes24_url"),
+    ("aladin", "aladin_url"),
+)
+
+ALADIN_PUBLISHER_IDS: Dict[str, str] = {
+    "길벗": "길벗@663",
+    "에이콘출판": "에이콘출판@7509",
+    "위키북스": "위키북스@20415",
+    "이지스퍼블리싱": "이지스퍼블리싱@48022",
+    "인사이트": "인사이트@10799",
+    "제이펍": "제이펍@33202",
+    "책만": "책만@286290",
+    "프리렉": "프리렉@8202",
+    "한빛미디어": "한빛미디어@6555",
+    "한빛아카데미": "한빛아카데미(교재)@80548",
+}
+
+PUBLISHER_ALIASES: Dict[str, Set[str]] = {
+    "길벗": {"길벗", "길벗캠퍼스"},
+    "에이콘출판": {"에이콘출판", "에이콘출판사", "에이콘"},
+    "위키북스": {"위키북스"},
+    "이지스퍼블리싱": {"이지스퍼블리싱"},
+    "인사이트": {"인사이트"},
+    "제이펍": {"제이펍"},
+    "책만": {"책만"},
+    "프리렉": {"프리렉"},
+    "한빛미디어": {"한빛미디어"},
+    "한빛아카데미": {"한빛아카데미", "한빛아카데미(교재)"},
+}
+
+_LEADING_TAG_RE = re.compile(r"^\s*\[[^\]]+\]\s*")
+_EDITION_TAIL_RE = re.compile(
+    r"[\s\-─━—:\(\[]*(?:전면\s*개정(?:\s*\d*\s*판)?|개정\s*\d*\s*판|제?\s*\d+\s*판|\d+\s*/\s*e)\s*[\)\]]*$",
+    re.I,
+)
+_EDITION_SIG_RE = re.compile(r"개정\s*(\d*)\s*판|(\d+)\s*판|(\d+)\s*/\s*e", re.I)
+_NON_KEY_RE = re.compile(r"[^0-9a-z가-힣]+")
+_TOKEN_RE = re.compile(r"[0-9a-z가-힣]{2,}")
+_KYOBO_DETAIL_RE = re.compile(r"https://product\.kyobobook\.co\.kr/detail/S\d+")
+_YES24_GOODS_RE = re.compile(r"/product/goods/(\d+)", re.I)
+_ALADIN_ITEM_RE = re.compile(r"ItemId=(\d+)", re.I)
+_KR_YM_RE = re.compile(r"\d{4}년\s*\d{1,2}월")
+_STOP_TOKENS = frozenset({"입문", "기초", "실전", "완벽", "가이드", "프로그래밍", "개발", "활용", "위한", "배우는", "만드는", "개정", "개정판", "전면", "with"})
+
+
+def canonical_aladin_url(url: str) -> str:
+    """알라딘 URL에서 ItemId를 추출해 정규 상세 페이지 URL 반환."""
+    m = _ALADIN_ITEM_RE.search(url or "")
+    if not m:
+        return ""
+    return f"https://www.aladin.co.kr/shop/wproduct.aspx?ItemId={m.group(1)}"
+
+
+def _strip_leading_tag(title: str) -> str:
+    return _LEADING_TAG_RE.sub("", _clean_text(title)).strip()
+
+
+def _edition_signature(title: str) -> str:
+    m = _EDITION_SIG_RE.search(title or "")
+    if not m:
+        return ""
+    if m.group(1) is not None:
+        return f"ed{m.group(1) or 'rev'}"
+    if m.group(2) is not None:
+        return f"ed{m.group(2)}"
+    return f"ed{m.group(3)}"
+
+
+def normalize_title_parts(title: str) -> Tuple[str, str, str]:
+    """(전체 정규화 키, 판수 제거 기본 키, 판수 시그니처) 반환."""
+    cleaned = _strip_leading_tag(title)
+    full_key = _NON_KEY_RE.sub("", cleaned.lower())
+    base_title = _EDITION_TAIL_RE.sub("", cleaned).strip()
+    base_key = _NON_KEY_RE.sub("", base_title.lower()) or full_key
+    ed_sig = _edition_signature(cleaned)
+    return full_key, base_key, ed_sig
+
+
+def _base_search_title(title: str) -> str:
+    cleaned = _strip_leading_tag(title)
+    cleaned = re.split(r"\s*[─━—]\s*|\s+-\s+", cleaned)[0]
+    cleaned = _EDITION_TAIL_RE.sub("", cleaned).strip()
+    return cleaned or _strip_leading_tag(title)
+
+
+def _publisher_matches(found_pub: str, target_publisher: str) -> bool:
+    norm_found = _clean_text(found_pub).replace(" ", "")
+    if not norm_found:
+        return False
+    aliases = PUBLISHER_ALIASES.get(target_publisher, {target_publisher})
+    return any(norm_found == a.replace(" ", "") for a in aliases)
+
+
+def _is_ebook_title(raw_title: str, badge_text: str = "") -> bool:
+    head = (raw_title or "").strip().lower()
+    if head.startswith("[ebook") or head.startswith("[sam") or head.startswith("[전자책"):
+        return True
+    badge_lower = (badge_text or "").lower()
+    return "ebook" in badge_lower or "전자책" in badge_lower
+
+
+@dataclass
+class StoreEntry:
+    title: str
+    url: str
+    publisher: str
+    published: str = ""
+
+
+@dataclass
+class StoreCatalog:
+    exact: Dict[str, str] = field(default_factory=dict)
+    base_ed: Dict[Tuple[str, str], str] = field(default_factory=dict)
+    base: Dict[str, str] = field(default_factory=dict)
+    items: List[Tuple[str, str, str]] = field(default_factory=list)  # (full_key, ed_sig, url)
+
+    def add(self, title: str, url: str) -> None:
+        if not title or not url:
+            return
+        full_key, base_key, ed_sig = normalize_title_parts(title)
+        if not full_key:
+            return
+        if full_key not in self.exact:
+            self.exact[full_key] = url
+        if (base_key, ed_sig) not in self.base_ed:
+            self.base_ed[(base_key, ed_sig)] = url
+        if base_key not in self.base:
+            self.base[base_key] = url
+        self.items.append((full_key, ed_sig, url))
+
+    def lookup(self, title: str) -> str:
+        full_key, base_key, ed_sig = normalize_title_parts(title)
+        if not full_key:
+            return ""
+        hit = self.exact.get(full_key)
+        if hit:
+            return hit
+        hit = self.base_ed.get((base_key, ed_sig))
+        if hit:
+            return hit
+        if not ed_sig:
+            hit = self.base.get(base_key)
+            if hit:
+                return hit
+        # 제목 앞부분(부제 분리) 매칭 — 판수 일치 필수
+        if len(full_key) >= 8:
+            for item_key, item_ed, item_url in self.items:
+                if item_ed != ed_sig:
+                    continue
+                if len(item_key) >= 8 and (full_key.startswith(item_key) or item_key.startswith(full_key)):
+                    return item_url
+        return ""
+
+
+def parse_kyobo_search_html(html: str, publisher: Optional[str] = None) -> List[StoreEntry]:
+    soup = BeautifulSoup(html, "html.parser")
+    entries: List[StoreEntry] = []
+    seen_urls: Set[str] = set()
+    for item in soup.select("li.prod_item"):
+        a = item.select_one("a.prod_info[href]")
+        if a is None:
+            continue
+        href = a.get("href", "")
+        m = _KYOBO_DETAIL_RE.search(href)
+        if not m:
+            continue
+        detail_url = m.group(0)
+        if detail_url in seen_urls:
+            continue
+        raw_title = _clean_text(a.get_text(" ", strip=True))
+        if _is_ebook_title(raw_title):
+            continue
+        title = _strip_leading_tag(raw_title)
+        if not title or len(title) < 2 or is_excluded(title):
+            continue
+        pub_el = item.select_one(".prod_publish a")
+        found_pub = _clean_text(pub_el.get_text(" ", strip=True) if pub_el else "")
+        if publisher and not _publisher_matches(found_pub, publisher):
+            continue
+        date_el = item.select_one(".prod_publish .date")
+        published = _clean_text(date_el.get_text(" ", strip=True) if date_el else "")
+        seen_urls.add(detail_url)
+        entries.append(StoreEntry(title=title, url=detail_url, publisher=found_pub, published=published))
+    return entries
+
+
+def parse_yes24_search_html(html: str, publisher: Optional[str] = None) -> List[StoreEntry]:
+    soup = BeautifulSoup(html, "html.parser")
+    entries: List[StoreEntry] = []
+    seen_urls: Set[str] = set()
+    for unit in soup.select("div.itemUnit"):
+        a = unit.select_one("a.gd_name[href]")
+        if a is None:
+            continue
+        href = a.get("href", "")
+        m = _YES24_GOODS_RE.search(href)
+        if not m:
+            continue
+        detail_url = f"https://www.yes24.com/Product/Goods/{m.group(1)}"
+        if detail_url in seen_urls:
+            continue
+        res_el = unit.select_one(".gd_res")
+        badge = _clean_text(res_el.get_text(" ", strip=True) if res_el else "")
+        raw_title = _clean_text(a.get_text(" ", strip=True))
+        if _is_ebook_title(raw_title, badge):
+            continue
+        title = _strip_leading_tag(raw_title)
+        if not title or len(title) < 2 or is_excluded(title):
+            continue
+        pub_el = unit.select_one(".info_pub a")
+        found_pub = _clean_text(pub_el.get_text(" ", strip=True) if pub_el else "")
+        if publisher and not _publisher_matches(found_pub, publisher):
+            continue
+        date_el = unit.select_one(".info_date")
+        published = _clean_text(date_el.get_text(" ", strip=True) if date_el else "")
+        seen_urls.add(detail_url)
+        entries.append(StoreEntry(title=title, url=detail_url, publisher=found_pub, published=published))
+    return entries
+
+
+def parse_aladin_search_html(html: str, publisher: Optional[str] = None) -> List[StoreEntry]:
+    soup = BeautifulSoup(html, "html.parser")
+    entries: List[StoreEntry] = []
+    seen_urls: Set[str] = set()
+    for box in soup.select("div.ss_book_box"):
+        a = box.select_one('a.bo3[href*="wproduct.aspx?ItemId="]')
+        if a is None:
+            continue
+        detail_url = canonical_aladin_url(a.get("href", ""))
+        if not detail_url or detail_url in seen_urls:
+            continue
+        raw_title = _clean_text(a.get_text(" ", strip=True))
+        if _is_ebook_title(raw_title):
+            continue
+        title = _strip_leading_tag(raw_title)
+        if not title or len(title) < 2 or is_excluded(title):
+            continue
+        list_el = box.select_one("div.ss_book_list")
+        meta = _clean_text(list_el.get_text(" ", strip=True) if list_el else "")
+        if publisher:
+            aliases = PUBLISHER_ALIASES.get(publisher, {publisher})
+            if not any(alias in meta for alias in aliases):
+                continue
+        dm = _KR_YM_RE.search(meta)
+        published = _clean_text(dm.group(0)) if dm else ""
+        seen_urls.add(detail_url)
+        entries.append(StoreEntry(title=title, url=detail_url, publisher=publisher or "", published=published))
+    return entries
+
+
+def _warmup_yes24(session: requests.Session, warmed: Set[int]) -> None:
+    sid = id(session)
+    if sid in warmed:
+        return
+    try:
+        session.get("https://www.yes24.com/Main/default.aspx", timeout=REQUEST_TIMEOUT_SECONDS)
+    except Exception as exc:
+        logger.warning("예스24 세션 워밍업 실패: %s", exc)
+    warmed.add(sid)
+
+
+def fetch_kyobo_catalog(
+    publisher: str,
+    session: requests.Session,
+    min_year: int = 2022,
+    max_pages: int = 12,
+) -> StoreCatalog:
+    catalog = StoreCatalog()
+    seen_urls: Set[str] = set()
+    for page in range(1, max_pages + 1):
+        url = (
+            "https://search.kyobobook.co.kr/search"
+            f"?keyword={quote(publisher)}&gbCode=TOT&target=kyobo&ra=date&len=100&page={page}"
+        )
+        try:
+            resp = session.get(url, timeout=REQUEST_TIMEOUT_SECONDS)
+            resp.raise_for_status()
+            entries = parse_kyobo_search_html(resp.content.decode("utf-8", errors="replace"), publisher=publisher)
+        except Exception as exc:
+            logger.warning("교보문고 카탈로그 조회 실패 (%s p%d): %s", publisher, page, exc)
+            break
+        if not entries:
+            break
+        new_cnt = 0
+        years: List[int] = []
+        for entry in entries:
+            if entry.url in seen_urls:
+                continue
+            seen_urls.add(entry.url)
+            new_cnt += 1
+            catalog.add(entry.title, entry.url)
+            _, _, y = parse_published_date(entry.published)
+            if y is not None:
+                years.append(y)
+        if new_cnt == 0 or (years and max(years) < min_year - 1):
+            break
+        time.sleep(_PAGE_DELAY_SECONDS)
+    return catalog
+
+
+def fetch_yes24_catalog(
+    publisher: str,
+    session: requests.Session,
+    min_year: int = 2022,
+    max_pages: int = 10,
+    warmed: Optional[Set[int]] = None,
+) -> StoreCatalog:
+    if warmed is not None:
+        _warmup_yes24(session, warmed)
+    catalog = StoreCatalog()
+    seen_urls: Set[str] = set()
+    for page in range(1, max_pages + 1):
+        url = (
+            "https://www.yes24.com/Product/Search"
+            f"?domain=BOOK&query={quote(publisher)}&order=RECENT&size=120&page={page}"
+        )
+        try:
+            resp = session.get(url, timeout=REQUEST_TIMEOUT_SECONDS)
+            resp.raise_for_status()
+            entries = parse_yes24_search_html(resp.content.decode("utf-8", errors="replace"), publisher=publisher)
+        except Exception as exc:
+            logger.warning("예스24 카탈로그 조회 실패 (%s p%d): %s", publisher, page, exc)
+            break
+        if not entries:
+            break
+        new_cnt = 0
+        years: List[int] = []
+        for entry in entries:
+            if entry.url in seen_urls:
+                continue
+            seen_urls.add(entry.url)
+            new_cnt += 1
+            catalog.add(entry.title, entry.url)
+            _, _, y = parse_published_date(entry.published)
+            if y is not None:
+                years.append(y)
+        if new_cnt == 0 or (years and max(years) < min_year - 1):
+            break
+        time.sleep(_PAGE_DELAY_SECONDS)
+    return catalog
+
+
+def fetch_aladin_catalog(
+    publisher: str,
+    session: requests.Session,
+    min_year: int = 2022,
+    max_pages: int = 25,
+) -> StoreCatalog:
+    catalog = StoreCatalog()
+    pub_id = ALADIN_PUBLISHER_IDS.get(publisher)
+    if not pub_id:
+        return catalog
+    seen_urls: Set[str] = set()
+    for page in range(1, max_pages + 1):
+        url = (
+            "https://www.aladin.co.kr/search/wsearchresult.aspx"
+            f"?PublisherSearch={quote(pub_id)}&BranchType=1&SortOrder=5&page={page}"
+        )
+        try:
+            resp = session.get(url, timeout=REQUEST_TIMEOUT_SECONDS)
+            resp.raise_for_status()
+            entries = parse_aladin_search_html(resp.content.decode("utf-8", errors="replace"), publisher=publisher)
+        except Exception as exc:
+            logger.warning("알라딘 카탈로그 조회 실패 (%s p%d): %s", publisher, page, exc)
+            break
+        if not entries:
+            break
+        new_cnt = 0
+        years: List[int] = []
+        for entry in entries:
+            if entry.url in seen_urls:
+                continue
+            seen_urls.add(entry.url)
+            new_cnt += 1
+            catalog.add(entry.title, entry.url)
+            _, _, y = parse_published_date(entry.published)
+            if y is not None:
+                years.append(y)
+        if new_cnt == 0 or (years and max(years) < min_year - 1):
+            break
+        time.sleep(_PAGE_DELAY_SECONDS)
+    return catalog
+
+
+def _best_entry_match(target_title: str, entries: List[StoreEntry]) -> str:
+    if not entries:
+        return ""
+    catalog = StoreCatalog()
+    for entry in entries:
+        catalog.add(entry.title, entry.url)
+    hit = catalog.lookup(target_title)
+    if hit:
+        return hit
+
+    # 토큰 겹침 보조 매칭 (오매칭 방지를 위해 의미 있는 토큰 50% 이상 일치 필수)
+    target_tokens = {t for t in _TOKEN_RE.findall(_base_search_title(target_title).lower()) if t not in _STOP_TOKENS}
+    if not target_tokens:
+        return ""
+    best_url = ""
+    best_score = 0.0
+    for entry in entries:
+        cand_tokens = {t for t in _TOKEN_RE.findall(_base_search_title(entry.title).lower()) if t not in _STOP_TOKENS}
+        if not cand_tokens:
+            continue
+        overlap = len(target_tokens & cand_tokens)
+        score = overlap / len(target_tokens)
+        if overlap >= 1 and score >= 0.5 and score > best_score:
+            best_score = score
+            best_url = entry.url
+    return best_url
+
+
+def lookup_single_book(
+    store: str,
+    publisher: str,
+    title: str,
+    session: requests.Session,
+    warmed: Optional[Set[int]] = None,
+) -> str:
+    query_title = _base_search_title(title)
+    q = quote(f"{query_title} {publisher}".strip())
+    if store == "kyobo":
+        url = f"https://search.kyobobook.co.kr/search?keyword={q}&gbCode=TOT&target=kyobo"
+        parser = parse_kyobo_search_html
+    elif store == "yes24":
+        if warmed is not None:
+            _warmup_yes24(session, warmed)
+        url = f"https://www.yes24.com/Product/Search?domain=BOOK&query={q}"
+        parser = parse_yes24_search_html
+    elif store == "aladin":
+        url = f"https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord={q}"
+        parser = parse_aladin_search_html
+    else:
+        return ""
+
+    try:
+        resp = session.get(url, timeout=REQUEST_TIMEOUT_SECONDS)
+        resp.raise_for_status()
+        entries = parser(resp.content.decode("utf-8", errors="replace"), publisher=publisher)
+    except Exception as exc:
+        logger.debug("단건 조회 실패 (%s / %s / %s): %s", store, publisher, title, exc)
+        return ""
+    return _best_entry_match(title, entries)
+
+
+def enrich_records_bulk(
+    records: List[dict],
+    session: Optional[requests.Session] = None,
+    min_year: int = 2022,
+    fallback_limit_per_store: int = 250,
+) -> Dict[str, int]:
+    own_session = session is None
+    sess = session or _make_session()
+    warmed: Set[int] = set()
+    updated = 0
+
+    try:
+        # 1) 이미 알라딘 상세 URL을 가진 도서는 즉시 aladin_url 채움
+        for rec in records:
+            if not rec.get("aladin_url") and "aladin.co.kr" in (rec.get("url") or ""):
+                canon = canonical_aladin_url(rec.get("url", ""))
+                if canon:
+                    rec["aladin_url"] = canon
+                    updated += 1
+
+        publishers = sorted({r.get("publisher", "") for r in records if r.get("publisher")})
+
+        # 2) 출판사별 카탈로그 벌크 수집 후 매칭
+        for store, field_name in STORE_FIELDS:
+            fallback_used = 0
+            for pub in publishers:
+                needs = [r for r in records if r.get("publisher") == pub and not r.get(field_name)]
+                if not needs:
+                    continue
+                if store == "kyobo":
+                    catalog = fetch_kyobo_catalog(pub, sess, min_year=min_year)
+                elif store == "yes24":
+                    catalog = fetch_yes24_catalog(pub, sess, min_year=min_year, warmed=warmed)
+                else:
+                    catalog = fetch_aladin_catalog(pub, sess, min_year=min_year)
+
+                matched_pub = 0
+                for rec in needs:
+                    hit = catalog.lookup(rec.get("title", ""))
+                    if hit:
+                        rec[field_name] = hit
+                        matched_pub += 1
+                        updated += 1
+                logger.info("[%s] %s 카탈로그 매칭: %d/%d", store, pub, matched_pub, len(needs))
+
+            # 3) 미매칭 도서 단건 보충 검색
+            still_missing = [r for r in records if not r.get(field_name)]
+            if still_missing and fallback_limit_per_store > 0:
+                fb_matched = 0
+                for rec in still_missing:
+                    if fallback_used >= fallback_limit_per_store:
+                        break
+                    fallback_used += 1
+                    hit = lookup_single_book(
+                        store=store,
+                        publisher=rec.get("publisher", ""),
+                        title=rec.get("title", ""),
+                        session=sess,
+                        warmed=warmed,
+                    )
+                    if hit:
+                        rec[field_name] = hit
+                        fb_matched += 1
+                        updated += 1
+                    time.sleep(_FALLBACK_DELAY_SECONDS)
+                logger.info(
+                    "[%s] 단건 보충 매칭: %d/%d (남은 미매칭 %d건)",
+                    store,
+                    fb_matched,
+                    fallback_used,
+                    max(0, len(still_missing) - fb_matched),
+                )
+
+        return {
+            "total": len(records),
+            "kyobo": sum(1 for r in records if r.get("kyobo_url")),
+            "yes24": sum(1 for r in records if r.get("yes24_url")),
+            "aladin": sum(1 for r in records if r.get("aladin_url")),
+            "updated": updated,
+        }
+    finally:
+        if own_session:
+            sess.close()
+
+
+def enrich_missing_store_links(
+    path: Path = DEFAULT_ARCHIVE_PATH,
+    max_books: int = 20,
+) -> bool:
+    """일일 실행용 경량 보강: 서점 직접 링크가 비어 있는 최신 도서만 조회."""
+    records = load_archive(path)
+    if not records:
+        return False
+
+    targets = [
+        r for r in records if any(not r.get(field_name) for _, field_name in STORE_FIELDS)
+    ][:max_books]
+    if not targets:
+        return False
+
+    changed = False
+    warmed: Set[int] = set()
+    with _make_session() as sess:
+        for rec in targets:
+            pub = rec.get("publisher", "")
+            title = rec.get("title", "")
+            if not rec.get("aladin_url") and "aladin.co.kr" in (rec.get("url") or ""):
+                canon = canonical_aladin_url(rec.get("url", ""))
+                if canon:
+                    rec["aladin_url"] = canon
+                    changed = True
+            for store, field_name in STORE_FIELDS:
+                if rec.get(field_name):
+                    continue
+                hit = lookup_single_book(store, pub, title, sess, warmed=warmed)
+                if hit:
+                    rec[field_name] = hit
+                    changed = True
+                time.sleep(_FALLBACK_DELAY_SECONDS)
+
+    if changed:
+        save_archive(records, path=path)
+        logger.info("서점 직접 링크 보강 저장 완료 (대상 %d건).", len(targets))
+    return changed
+
+
+def main() -> None:
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(levelname)s] %(message)s",
+    )
+    records = load_archive(DEFAULT_ARCHIVE_PATH)
+    if not records:
+        logger.warning("아카이브가 비어 있습니다: %s", DEFAULT_ARCHIVE_PATH)
+        return
+    stats = enrich_records_bulk(records)
+    save_archive(records, path=DEFAULT_ARCHIVE_PATH)
+    total = stats["total"]
+    print(
+        f"DONE total={total} "
+        f"kyobo={stats['kyobo']} ({stats['kyobo']/total*100:.1f}%) "
+        f"yes24={stats['yes24']} ({stats['yes24']/total*100:.1f}%) "
+        f"aladin={stats['aladin']} ({stats['aladin']/total*100:.1f}%) "
+        f"updated={stats['updated']}"
+    )
+
+
+if __name__ == "__main__":
+    main()

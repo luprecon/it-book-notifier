@@ -11,6 +11,7 @@ from archive import update_archive
 from notifier import send_discord_notifications
 from scrapers import BookItem, fetch_all_books
 from state import load_seen_keys, save_seen_keys
+from store_links import enrich_missing_store_links
 
 logging.basicConfig(
     level=logging.INFO,
@@ -67,6 +68,10 @@ def main() -> None:
 
     if not args.dry_run and all_books:
         update_archive(all_books)
+        try:
+            enrich_missing_store_links(max_books=20)
+        except Exception as exc:
+            logger.warning("서점 직접 링크 보강 실패(알림은 계속 진행): %s", exc)
 
     if args.limit > 0:
         new_books = new_books[: args.limit]

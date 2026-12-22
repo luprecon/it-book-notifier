@@ -19,6 +19,12 @@ from scrapers import (
     is_excluded,
 )
 from state import load_seen_keys, save_seen_keys
+from store_links import (
+    StoreCatalog,
+    parse_aladin_search_html,
+    parse_kyobo_search_html,
+    parse_yes24_search_html,
+)
 
 
 class KeywordAndFilterTests(unittest.TestCase):
@@ -394,6 +400,107 @@ class ArchiveAndCoverTests(unittest.TestCase):
             ]
             self.assertTrue(update_archive(sample, path=archive_path, discovered_at="2026-12-22"))
             self.assertFalse(update_archive(sample, path=archive_path, discovered_at="2026-12-23"))
+
+
+class StoreLinksTests(unittest.TestCase):
+    def test_parse_kyobo_yes24_aladin_filters_ebooks_and_wrong_publishers(self) -> None:
+        kyobo_html = """
+        <ul>
+          <li class="prod_item">
+            <a class="prod_info" href="https://product.kyobobook.co.kr/detail/S000221889884">[국내도서] 클로드 잘하는 사람은 이렇게 AI 팀을 만듭니다</a>
+            <div class="prod_publish"><a>한빛미디어</a><span class="date">2026년 11월 12일</span></div>
+          </li>
+          <li class="prod_item">
+            <a class="prod_info" href="https://product.kyobobook.co.kr/detail/S000999999999">[eBook] 클로드 잘하는 사람은 이렇게 AI 팀을 만듭니다</a>
+            <div class="prod_publish"><a>한빛미디어</a><span class="date">2026년 11월 12일</span></div>
+          </li>
+          <li class="prod_item">
+            <a class="prod_info" href="https://product.kyobobook.co.kr/detail/S000888888888">[국내도서] 클로드 잘하는 사람은 이렇게 AI 팀을 만듭니다</a>
+            <div class="prod_publish"><a>비티인사이트</a><span class="date">2026년 11월 12일</span></div>
+          </li>
+        </ul>
+        """
+        k_entries = parse_kyobo_search_html(kyobo_html, publisher="한빛미디어")
+        self.assertEqual(len(k_entries), 1)
+        self.assertEqual(k_entries[0].url, "https://product.kyobobook.co.kr/detail/S000221889884")
+
+        yes24_html = """
+        <div>
+          <div class="itemUnit">
+            <span class="gd_res">[도서]</span>
+            <a class="gd_name" href="/product/goods/207034235">내 일을 아는 AI 비서, 뮤즈 & 피클</a>
+            <span class="info_pub"><a>한빛미디어</a></span>
+            <span class="info_date">2027년 01월</span>
+          </div>
+          <div class="itemUnit">
+            <span class="gd_res">[eBook]</span>
+            <a class="gd_name" href="/product/goods/999999999">내 일을 아는 AI 비서, 뮤즈 & 피클</a>
+            <span class="info_pub"><a>한빛미디어</a></span>
+            <span class="info_date">2027년 01월</span>
+          </div>
+        </div>
+        """
+        y_entries = parse_yes24_search_html(yes24_html, publisher="한빛미디어")
+        self.assertEqual(len(y_entries), 1)
+        self.assertEqual(y_entries[0].url, "https://www.yes24.com/Product/Goods/207034235")
+
+        aladin_html = """
+        <div class="ss_book_box">
+          <div class="ss_book_list"><ul>
+            <li><a class="bo3" href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=409238013&amp;start=wz">게임 데이터 분석</a></li>
+            <li>러셀 오번스 | 에이콘출판 | 2026년 12월</li>
+          </ul></div>
+        </div>
+        <div class="ss_book_box">
+          <div class="ss_book_list"><ul>
+            <li><a class="bo3" href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=111111">게임 데이터 분석</a></li>
+            <li>저자 | 엉뚱한출판 | 2026년 12월</li>
+          </ul></div>
+        </div>
+        """
+        a_entries = parse_aladin_search_html(aladin_html, publisher="에이콘출판")
+        self.assertEqual(len(a_entries), 1)
+        self.assertEqual(a_entries[0].url, "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=409238013")
+
+    def test_store_catalog_edition_aware_lookup(self) -> None:
+        cat = StoreCatalog()
+        cat.add("데이터 중심 애플리케이션 설계 (2판)", "https://example.com/ed2")
+        cat.add("데이터 중심 애플리케이션 설계", "https://example.com/ed1")
+        self.assertEqual(cat.lookup("데이터 중심 애플리케이션 설계"), "https://example.com/ed1")
+        self.assertEqual(cat.lookup("데이터 중심 애플리케이션 설계 - 개정 2판"), "https://example.com/ed2")
+
+    def test_merge_records_preserves_direct_store_urls(self) -> None:
+        existing = [
+            {
+                "title": "파이썬 입문",
+                "publisher": "한빛미디어",
+                "url": "https://www.hanbit.co.kr/books/py",
+                "cover_url": "https://cdn.example/py.jpg",
+                "published": "2026.10",
+                "sort_date": "2026-10-01",
+                "year": 2026,
+                "discovered_at": "2026-12-22",
+                "kyobo_url": "https://product.kyobobook.co.kr/detail/S0001",
+                "yes24_url": "https://www.yes24.com/Product/Goods/1",
+                "aladin_url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=1",
+            }
+        ]
+        incoming = [
+            {
+                "title": "파이썬 입문",
+                "publisher": "한빛미디어",
+                "url": "https://www.hanbit.co.kr/books/py",
+                "cover_url": "https://cdn.example/py.jpg",
+                "published": "2026.10",
+                "sort_date": "2026-10-01",
+                "year": 2026,
+                "discovered_at": "2026-12-23",
+            }
+        ]
+        merged = merge_records(existing, incoming, min_year=2022)
+        self.assertEqual(merged[0]["kyobo_url"], "https://product.kyobobook.co.kr/detail/S0001")
+        self.assertEqual(merged[0]["yes24_url"], "https://www.yes24.com/Product/Goods/1")
+        self.assertEqual(merged[0]["aladin_url"], "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=1")
 
 
 if __name__ == "__main__":
