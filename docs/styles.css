@@ -1219,7 +1219,7 @@ body.modal-open {
   outline-offset: 2px;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 920px) {
   .modal-nav-btn {
     display: none;
   }
@@ -1266,11 +1266,12 @@ body.modal-open {
 }
 
 .modal-hero {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: var(--space-6);
   padding: var(--space-6) 56px var(--space-6) var(--space-6);
-  background-color: var(--surface);
+  background-color: var(--cover-mat);
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -1797,6 +1798,15 @@ body.modal-open {
   .modal-backdrop {
     padding: 12px;
   }
+  .modal-dialog {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .modal-scroll {
+    flex: none;
+    overflow-y: visible;
+    scrollbar-gutter: auto;
+  }
   .modal-hero {
     flex-direction: column;
     align-items: center;
@@ -1820,6 +1830,8 @@ body.modal-open {
   .modal-footer {
     padding: var(--space-3) var(--space-4);
     flex-wrap: wrap;
+    overflow-y: visible;
+    scrollbar-gutter: auto;
   }
   .modal-preview-btn {
     margin-right: 0;
