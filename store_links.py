@@ -44,7 +44,6 @@ KYOBO_PBCM_CODES: Dict[str, str] = {
     "제이펍": "PB25111",
     "책만": "PB39179",
     "프리렉": "PB14984",
-    "한빛미디어": "PB52669",
     "한빛아카데미": "PB07976",
 }
 
@@ -75,6 +74,7 @@ PUBLISHER_ALIASES: Dict[str, Set[str]] = {
 }
 
 _LEADING_TAG_RE = re.compile(r"^\s*\[[^\]]+\]\s*")
+_LEADING_SERIES_RE = re.compile(r"^(?:(?:IT|STEM)\s*Cook\s*Book|데이터\s*사이언스\s*스쿨|혼자\s*공부하는\s*시리즈)\s*[,:\-─━]?\s*", re.I)
 _EDITION_TAIL_RE = re.compile(
     r"[\s\-─━—:\(\[]*(?:전면\s*개정(?:\s*\d*\s*판)?|개정\s*\d*\s*판|제?\s*\d+\s*판|\d+\s*/\s*e)\s*[\)\]]*$",
     re.I,
@@ -110,7 +110,8 @@ def extract_aladin_id(url: str) -> str:
 
 
 def _strip_leading_tag(title: str) -> str:
-    return _LEADING_TAG_RE.sub("", _clean_text(title)).strip()
+    cleaned = _LEADING_TAG_RE.sub("", _clean_text(title)).strip()
+    return _LEADING_SERIES_RE.sub("", cleaned).strip() or cleaned
 
 
 def _edition_signature(title: str) -> str:
