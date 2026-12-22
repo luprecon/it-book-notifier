@@ -91,19 +91,21 @@ function getBookstoreLinks(book) {
     {
       label: "교보",
       name: "교보문고",
-      url: `https://search.kyobobook.co.kr/search?keyword=${encoded}`,
+      url: book.kyobo_url || `https://search.kyobobook.co.kr/search?keyword=${encoded}`,
     },
     {
       label: "예스24",
       name: "예스24",
-      url: `https://www.yes24.com/Product/Search?domain=BOOK&query=${encoded}`,
+      url: book.yes24_url || `https://www.yes24.com/Product/Search?domain=BOOK&query=${encoded}`,
     },
     {
       label: "알라딘",
       name: "알라딘",
-      url: isAladinUrl
-        ? book.url
-        : `https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord=${encoded}`,
+      url:
+        book.aladin_url ||
+        (isAladinUrl
+          ? book.url
+          : `https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord=${encoded}`),
     },
   ];
 }
