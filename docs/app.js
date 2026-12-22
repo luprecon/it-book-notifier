@@ -733,102 +733,65 @@ function closeBookModal() {
   lastFocusedElement = null;
 }
 
-const DESC_BULLET_RE = /^([●○■□◆◇▶▷►▸★☆✓✔☑•‣▪▫◎⊙\-·])\s+(\S.*)$/;
-const DESC_NOTE_RE = /^([※*])\s+(\S.*)$/;
+/* Shared text-structuring helpers (single source of truth for description, bio, and TOC) */
+const PUA_CHAR_RE = /[\uE000-\uF8FF]/;
+const LIST_SPACED_RE = /^([\uE000-\uF8FF●○■□◆◇◈▶▷►▸★☆✓✔☑•‣▪▫◎⊙▣∙˙ㆍ\-·*?※])\s+(\S.*)$/;
+const LIST_NOSPACE_RE = /^([\uE000-\uF8FF●○■□◆◇◈▶▷►▸★☆✓✔☑•‣▪▫◎⊙∙˙ㆍ\-·*])(\S.*)$/;
+const BRACKET_HEAD_RE = /^(?:\[([^\[\]]{2,28})\]|【([^【】]{2,28})】)$/;
+const NOTE_SYMBOLS = new Set(["※", "*"]);
+const TEXT_URL_RE = /(https?:\/\/[^\s,)>\]」』]+|(?:www\.)?(?:youtube\.com|youtu\.be|instagram\.com|threads\.com|threads\.net|blog\.naver\.com|brunch\.co\.kr|github\.com|gitlab\.com|inflearn\.com|linkedin\.com|facebook\.com|medium\.com|tistory\.com|velog\.io|notion\.so|notion\.site|x\.com|twitter\.com)\/[^\s,)>\]」』]+)/gi;
 
-function renderModalDescription(rawDesc) {
-  const container = document.createElement("div");
-  container.className = "desc-blocks";
-
-  const lines = String(rawDesc || "").split(/\r?\n/);
-  let currentList = null;
-  let hasContent = false;
-
-  const closeList = () => {
-    currentList = null;
-  };
-
-  for (const raw of lines) {
-    const trimmed = raw.trim();
-    if (!trimmed) {
-      // 불릿 항목 사이의 단일 빈 줄은 다음 줄이 같은 불릿 목록인지 보고 유지/종료 판단
-      continue;
-    }
-
-    const bulletMatch = trimmed.match(DESC_BULLET_RE);
-    if (bulletMatch) {
-      if (!currentList) {
-        currentList = document.createElement("ul");
-        currentList.className = "desc-bullet-list";
-        container.appendChild(currentList);
-      }
-      const li = document.createElement("li");
-      li.className = "desc-bullet-item";
-
-      const marker = document.createElement("span");
-      marker.className = "desc-bullet-marker";
-      marker.setAttribute("aria-hidden", "true");
-      marker.textContent = bulletMatch[1];
-
-      const body = document.createElement("span");
-      body.className = "desc-bullet-text";
-      body.textContent = bulletMatch[2];
-
-      li.append(marker, body);
-      currentList.appendChild(li);
-      hasContent = true;
-      continue;
-    }
-
-    closeList();
-
-    const noteMatch = trimmed.match(DESC_NOTE_RE);
-    if (noteMatch) {
-      const note = document.createElement("p");
-      note.className = "desc-note";
-
-      const marker = document.createElement("span");
-      marker.className = "desc-note-marker";
-      marker.setAttribute("aria-hidden", "true");
-      marker.textContent = noteMatch[1];
-
-      const body = document.createElement("span");
-      body.className = "desc-bullet-text";
-      body.textContent = noteMatch[2];
-
-      note.append(marker, body);
-      container.appendChild(note);
-      hasContent = true;
-      continue;
-    }
-
-    const para = document.createElement("p");
-    para.className = "desc-para";
-    para.textContent = trimmed;
-    container.appendChild(para);
-    hasContent = true;
-  }
-
-  elModalDesc.replaceChildren(container);
-  return hasContent;
+function normalizeMarker(sym) {
+  if (sym === "?" || PUA_CHAR_RE.test(sym)) return "•";
+  return sym;
 }
 
-const BIO_RECENT_LINE_RE = /^최근작\s*:/;
-const BIO_INLINE_TOGGLE_RE = /\s+(?:접기|더보기|펼쳐보기)\s*$/;
-const BIO_ROLE_HEADER_RE = /\((?:지은이|옮긴이|감수|엮은이|그림|글|역)\)\s*$/;
-const BIO_SUBHEAD_RE = /^(?:지은\s*책들?|옮긴\s*책들?|대표\s*저서|주요\s*저서|저서|역서|주요\s*경력|주요\s*약력|경력|약력|학력|활동|경력\s*및\s*활동|약력\s*및\s*경력|SNS|연락처|홈페이지|블로그|채널|수상\s*경력|수상|강의\s*경력|현재|현)\s*[:：]?\s*$/i;
-const BIO_BRACKET_HEAD_RE = /^\[([^\]]{2,18})\]$/;
-const BIO_BULLET_RE = /^([●○■□◆◇▶▷►▸★☆✓✔☑•‣▪▫◎⊙\-·?])\s+(\S.*)$/;
-const BIO_WORK_LINE_RE = /^《[^》]+》/;
-const BIO_URL_RE = /(https?:\/\/[^\s,)>\]」』]+|(?:www\.)?(?:youtube\.com|youtu\.be|instagram\.com|threads\.com|threads\.net|blog\.naver\.com|brunch\.co\.kr|github\.com|gitlab\.com|inflearn\.com|linkedin\.com|facebook\.com|medium\.com|tistory\.com|velog\.io|notion\.so|notion\.site|x\.com|twitter\.com)\/[^\s,)>\]」』]+)/gi;
+function matchBracketHeading(line) {
+  const m = line.match(BRACKET_HEAD_RE);
+  if (!m) return "";
+  return (m[1] || m[2] || "").trim();
+}
+
+function parseBulletCandidates(lines) {
+  // 공백 없는 기호(-ICT, *경기도교육청 등)는 연속 2줄 이상 같은 기호로 시작할 때만 목록으로 승격
+  const raw = lines.map((line) => {
+    const trimmed = line.trim();
+    if (!trimmed) return null;
+    const spaced = trimmed.match(LIST_SPACED_RE);
+    if (spaced) {
+      return { symbol: spaced[1], text: spaced[2].trim(), spaced: true };
+    }
+    const nospace = trimmed.match(LIST_NOSPACE_RE);
+    if (nospace) {
+      return { symbol: nospace[1], text: nospace[2].trim(), spaced: false };
+    }
+    return null;
+  });
+
+  const nonEmptyIdx = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    if (lines[i].trim()) nonEmptyIdx.push(i);
+  }
+
+  return raw.map((cand, idx) => {
+    if (!cand) return null;
+    if (cand.spaced) return cand;
+    const pos = nonEmptyIdx.indexOf(idx);
+    const prev = pos > 0 ? raw[nonEmptyIdx[pos - 1]] : null;
+    const next = pos >= 0 && pos < nonEmptyIdx.length - 1 ? raw[nonEmptyIdx[pos + 1]] : null;
+    const samePrev = Boolean(prev && prev.symbol === cand.symbol);
+    const sameNext = Boolean(next && next.symbol === cand.symbol);
+    return samePrev || sameNext ? cand : null;
+  });
+}
 
 function appendTextWithLinks(parent, text) {
   const src = String(text || "");
-  BIO_URL_RE.lastIndex = 0;
+  TEXT_URL_RE.lastIndex = 0;
   let lastIndex = 0;
   let match;
 
-  while ((match = BIO_URL_RE.exec(src)) !== null) {
+  while ((match = TEXT_URL_RE.exec(src)) !== null) {
     const start = match.index;
     if (start > 0 && /[@\w]/.test(src[start - 1])) {
       continue;
@@ -867,11 +830,114 @@ function appendTextWithLinks(parent, text) {
   }
 }
 
+function createBulletItem(markerChar, text, extraClass) {
+  const li = document.createElement("li");
+  li.className = extraClass ? `desc-bullet-item ${extraClass}` : "desc-bullet-item";
+
+  const marker = document.createElement("span");
+  marker.className = "desc-bullet-marker";
+  marker.setAttribute("aria-hidden", "true");
+  marker.textContent = normalizeMarker(markerChar);
+
+  const body = document.createElement("span");
+  body.className = "desc-bullet-text";
+  appendTextWithLinks(body, text);
+
+  li.append(marker, body);
+  return li;
+}
+
+function renderModalDescription(rawDesc) {
+  const container = document.createElement("div");
+  container.className = "desc-blocks";
+
+  const lines = String(rawDesc || "").split(/\r?\n/);
+  const bullets = parseBulletCandidates(lines);
+  let currentList = null;
+  let hasContent = false;
+
+  const closeList = () => {
+    currentList = null;
+  };
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const trimmed = lines[i].trim();
+    if (!trimmed) continue;
+
+    const cand = bullets[i];
+    if (cand && NOTE_SYMBOLS.has(cand.symbol) && cand.spaced) {
+      closeList();
+      const note = document.createElement("p");
+      note.className = "desc-note";
+
+      const marker = document.createElement("span");
+      marker.className = "desc-note-marker";
+      marker.setAttribute("aria-hidden", "true");
+      marker.textContent = cand.symbol;
+
+      const body = document.createElement("span");
+      body.className = "desc-bullet-text";
+      appendTextWithLinks(body, cand.text);
+
+      note.append(marker, body);
+      container.appendChild(note);
+      hasContent = true;
+      continue;
+    }
+
+    if (cand) {
+      if (!currentList) {
+        currentList = document.createElement("ul");
+        currentList.className = "desc-bullet-list";
+        container.appendChild(currentList);
+      }
+      currentList.appendChild(createBulletItem(cand.symbol, cand.text));
+      hasContent = true;
+      continue;
+    }
+
+    closeList();
+
+    const bracketHead = matchBracketHeading(trimmed);
+    if (bracketHead) {
+      const sub = document.createElement("p");
+      sub.className = "desc-subheading";
+      sub.textContent = bracketHead;
+      container.appendChild(sub);
+      hasContent = true;
+      continue;
+    }
+
+    const para = document.createElement("p");
+    para.className = "desc-para";
+    appendTextWithLinks(para, trimmed);
+    container.appendChild(para);
+    hasContent = true;
+  }
+
+  elModalDesc.replaceChildren(container);
+  return hasContent;
+}
+
+const BIO_RECENT_LINE_RE = /^최근작\s*:/;
+const BIO_INLINE_TOGGLE_RE = /\s+(?:접기|더보기|펼쳐보기)\s*$/;
+const BIO_ROLE_HEADER_RE = /\((?:지은이|옮긴이|감수|엮은이|그림|글|역)\)\s*$/;
+const BIO_SUBHEAD_RE = /^(?:지은\s*책들?|옮긴\s*책들?|대표\s*저서|주요\s*저서|저서|역서|주요\s*경력|주요\s*약력|경력|약력|학력|활동|경력\s*및\s*활동|약력\s*및\s*경력|SNS|연락처|홈페이지|블로그|채널|수상\s*경력|수상|강의\s*경력|현재|현)\s*[:：]?\s*$/i;
+const BIO_WORK_LINE_RE = /^《[^》]+》/;
+
 function renderModalAuthorBio(rawBio) {
   const container = document.createElement("div");
   container.className = "bio-list";
 
-  const lines = String(rawBio || "").split(/\r?\n/);
+  const lines = String(rawBio || "")
+    .split(/\r?\n/)
+    .map((raw) => raw.trim().replace(BIO_INLINE_TOGGLE_RE, "").trim())
+    .filter((cleaned) => {
+      if (!cleaned || BIO_RECENT_LINE_RE.test(cleaned)) return false;
+      return cleaned !== "접기" && cleaned !== "더보기" && cleaned !== "펼쳐보기";
+    });
+  const bullets = parseBulletCandidates(lines);
+
   let hasContent = false;
   let currentGroup = null;
   let currentBulletList = null;
@@ -891,10 +957,8 @@ function renderModalAuthorBio(rawBio) {
     currentWorkList = null;
   };
 
-  for (const raw of lines) {
-    const cleaned = raw.trim().replace(BIO_INLINE_TOGGLE_RE, "").trim();
-    if (!cleaned || BIO_RECENT_LINE_RE.test(cleaned)) continue;
-    if (cleaned === "접기" || cleaned === "더보기" || cleaned === "펼쳐보기") continue;
+  for (let i = 0; i < lines.length; i += 1) {
+    const cleaned = lines[i];
 
     if (cleaned.length <= 120 && BIO_ROLE_HEADER_RE.test(cleaned)) {
       closeLists();
@@ -909,20 +973,20 @@ function renderModalAuthorBio(rawBio) {
       continue;
     }
 
-    const bracketHead = cleaned.match(BIO_BRACKET_HEAD_RE);
+    const bracketHead = matchBracketHeading(cleaned);
     if (BIO_SUBHEAD_RE.test(cleaned) || bracketHead) {
       closeLists();
       const group = ensureGroup();
       const sub = document.createElement("p");
       sub.className = "bio-subheading";
-      sub.textContent = bracketHead ? bracketHead[1].trim() : cleaned.replace(/\s*[:：]\s*$/, "");
+      sub.textContent = bracketHead || cleaned.replace(/\s*[:：]\s*$/, "");
       group.appendChild(sub);
       hasContent = true;
       continue;
     }
 
-    const bulletMatch = cleaned.match(BIO_BULLET_RE);
-    if (bulletMatch) {
+    const cand = bullets[i];
+    if (cand && cand.symbol !== "※") {
       currentWorkList = null;
       const group = ensureGroup();
       if (!currentBulletList) {
@@ -930,21 +994,7 @@ function renderModalAuthorBio(rawBio) {
         currentBulletList.className = "desc-bullet-list bio-bullet-list";
         group.appendChild(currentBulletList);
       }
-      const li = document.createElement("li");
-      li.className = "desc-bullet-item bio-bullet-item";
-
-      const marker = document.createElement("span");
-      marker.className = "desc-bullet-marker";
-      marker.setAttribute("aria-hidden", "true");
-      // 알라딘 등록 시 깨져 '?'로 저장된 목록 기호는 일반 불릿('•')으로 복원
-      marker.textContent = bulletMatch[1] === "?" ? "•" : bulletMatch[1];
-
-      const body = document.createElement("span");
-      body.className = "desc-bullet-text";
-      appendTextWithLinks(body, bulletMatch[2]);
-
-      li.append(marker, body);
-      currentBulletList.appendChild(li);
+      currentBulletList.appendChild(createBulletItem(cand.symbol, cand.text, "bio-bullet-item"));
       hasContent = true;
       continue;
     }
@@ -979,8 +1029,11 @@ function renderModalAuthorBio(rawBio) {
 }
 
 const TOC_UNDERSCORE_RE = /^(_+)\s*(.*)$/;
-const TOC_SEP_RE = /^[-=_~*·]{3,}$/;
-const TOC_PART_RE = /^(?:\d+\s*부|PART\s*\d+|SECTION\s*\d+|제\s*\d+\s*부|부록(?:\s*[A-Z0-9가-힣])?|APPENDIX\b)/i;
+const TOC_CARET_WRAP_RE = /^\^{2}(.+?)\^{2}$/;
+const TOC_SEP_RE = /^[-=_~*·━─═]{3,}$/;
+const TOC_ARROW_CHILD_RE = /^[ㄴ┗└├]\s*(\S.*)$/;
+const TOC_CHAPTER_GLYPH_RE = /^▣\s*(\S.*)$/;
+const TOC_PART_RE = /^(?:\d+\s*부|PART\s*\d+|SECTION\s*\d+|제\s*\d+\s*부|[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]+\.?\s+\S|부록(?:\s*[A-Z0-9가-힣])?|APPENDIX\b)/i;
 const TOC_CHAPTER_RE = /^(?:\d+\s*장|CHAPTER\s*\d+|Ch\.?\s*\d+|제\s*\d+\s*장|\d+\.(?!\d)\s*\S)/i;
 
 function renderModalToc(rawToc) {
@@ -989,29 +1042,65 @@ function renderModalToc(rawToc) {
 
   const lines = String(rawToc || "").split(/\r?\n/);
   for (const raw of lines) {
-    const trimmed = raw.trim();
+    let trimmed = raw.trim();
     if (!trimmed || TOC_SEP_RE.test(trimmed)) continue;
+
+    const caretMatch = trimmed.match(TOC_CARET_WRAP_RE);
+    if (caretMatch) {
+      trimmed = caretMatch[1].trim();
+      if (!trimmed) continue;
+    }
 
     let level = 0;
     let text = trimmed;
-    const match = trimmed.match(TOC_UNDERSCORE_RE);
-    if (match) {
-      const count = match[1].length;
-      text = match[2].trim();
+    let forcedChapter = false;
+    let bulletSymbol = "";
+
+    const underMatch = trimmed.match(TOC_UNDERSCORE_RE);
+    if (underMatch) {
+      const count = underMatch[1].length;
+      text = underMatch[2].trim();
       if (!text) continue;
       level = count <= 2 ? 1 : count <= 4 ? 2 : 3;
+    } else {
+      const chapterGlyph = trimmed.match(TOC_CHAPTER_GLYPH_RE);
+      const arrowChild = trimmed.match(TOC_ARROW_CHILD_RE);
+      const bulletMatch = trimmed.match(LIST_SPACED_RE);
+      if (chapterGlyph) {
+        text = chapterGlyph[1].trim();
+        forcedChapter = true;
+      } else if (arrowChild) {
+        text = arrowChild[1].trim();
+        level = 1;
+      } else if (bulletMatch && !NOTE_SYMBOLS.has(bulletMatch[1])) {
+        bulletSymbol = bulletMatch[1];
+        text = bulletMatch[2].trim();
+        level = 1;
+      }
     }
 
     const li = document.createElement("li");
-    li.className = `toc-item toc-item--l${level}`;
-    if (level === 0) {
-      if (TOC_PART_RE.test(text)) {
-        li.classList.add("toc-item--part");
-      } else if (TOC_CHAPTER_RE.test(text)) {
-        li.classList.add("toc-item--chapter");
+    if (bulletSymbol) {
+      li.className = `toc-item toc-item--l${level} toc-item--bullet`;
+      const marker = document.createElement("span");
+      marker.className = "desc-bullet-marker";
+      marker.setAttribute("aria-hidden", "true");
+      marker.textContent = normalizeMarker(bulletSymbol);
+      const body = document.createElement("span");
+      body.className = "desc-bullet-text";
+      body.textContent = text;
+      li.append(marker, body);
+    } else {
+      li.className = `toc-item toc-item--l${level}`;
+      if (level === 0) {
+        if (TOC_PART_RE.test(text)) {
+          li.classList.add("toc-item--part");
+        } else if (forcedChapter || TOC_CHAPTER_RE.test(text)) {
+          li.classList.add("toc-item--chapter");
+        }
       }
+      li.textContent = text;
     }
-    li.textContent = text;
     list.appendChild(li);
   }
 

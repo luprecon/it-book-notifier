@@ -1165,6 +1165,20 @@ body.modal-open {
   overflow-wrap: anywhere;
 }
 
+.desc-subheading {
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.desc-blocks > .desc-subheading:first-child {
+  margin-top: 0;
+}
+
 .desc-bullet-list {
   margin: 2px 0;
   padding: 0;
@@ -1380,6 +1394,13 @@ body.modal-open {
 .toc-item--l1 {
   padding-left: 14px;
   color: var(--text-muted);
+}
+
+.toc-item--bullet {
+  display: grid;
+  grid-template-columns: 1.15em minmax(0, 1fr);
+  column-gap: 4px;
+  align-items: start;
 }
 
 .toc-item--l2 {
