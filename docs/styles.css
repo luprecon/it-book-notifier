@@ -1200,6 +1200,48 @@ body.modal-open {
   color: var(--text-muted);
 }
 
+.bio-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  white-space: normal;
+}
+
+.bio-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bio-entry + .bio-entry {
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.bio-author-name {
+  margin: 0 0 2px;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.bio-para {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.68;
+  color: var(--text-muted);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.bio-meta {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 .toc-list {
   margin: 0;
   padding: 0;

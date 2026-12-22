@@ -733,6 +733,56 @@ function closeBookModal() {
   lastFocusedElement = null;
 }
 
+const BIO_RECENT_LINE_RE = /^최근작\s*:/;
+const BIO_INLINE_TOGGLE_RE = /\s+(?:접기|더보기|펼쳐보기)\s*$/;
+const BIO_ROLE_HEADER_RE = /\((?:지은이|옮긴이|감수|엮은이|그림|글|역)\)\s*$/;
+
+function renderModalAuthorBio(rawBio) {
+  const container = document.createElement("div");
+  container.className = "bio-list";
+
+  const lines = String(rawBio || "").split(/\r?\n/);
+  let hasContent = false;
+  let currentGroup = null;
+
+  const ensureGroup = () => {
+    if (!currentGroup) {
+      currentGroup = document.createElement("div");
+      currentGroup.className = "bio-entry";
+      container.appendChild(currentGroup);
+    }
+    return currentGroup;
+  };
+
+  for (const raw of lines) {
+    const cleaned = raw.trim().replace(BIO_INLINE_TOGGLE_RE, "").trim();
+    if (!cleaned || BIO_RECENT_LINE_RE.test(cleaned)) continue;
+    if (cleaned === "접기" || cleaned === "더보기" || cleaned === "펼쳐보기") continue;
+
+    if (cleaned.length <= 120 && BIO_ROLE_HEADER_RE.test(cleaned)) {
+      currentGroup = document.createElement("div");
+      currentGroup.className = "bio-entry";
+      const heading = document.createElement("p");
+      heading.className = "bio-author-name";
+      heading.textContent = cleaned;
+      currentGroup.appendChild(heading);
+      container.appendChild(currentGroup);
+      hasContent = true;
+      continue;
+    }
+
+    const group = ensureGroup();
+    const para = document.createElement("p");
+    para.className = cleaned.startsWith("SNS :") ? "bio-para bio-meta" : "bio-para";
+    para.textContent = cleaned;
+    group.appendChild(para);
+    hasContent = true;
+  }
+
+  elModalAuthorBio.replaceChildren(container);
+  return hasContent;
+}
+
 const TOC_UNDERSCORE_RE = /^(_+)\s*(.*)$/;
 const TOC_SEP_RE = /^[-=_~*·]{3,}$/;
 const TOC_PART_RE = /^(?:\d+\s*부|PART\s*\d+|SECTION\s*\d+|제\s*\d+\s*부|부록(?:\s*[A-Z0-9가-힣])?|APPENDIX\b)/i;
@@ -840,7 +890,7 @@ async function openBookModal(book, triggerEl) {
   renderModalMeta(book, detail);
 
   const hasDesc = Boolean(detail && detail.description);
-  const hasAuthorBio = Boolean(detail && detail.author_bio);
+  const hasAuthorBio = Boolean(detail && detail.author_bio && renderModalAuthorBio(detail.author_bio));
   const hasToc = Boolean(detail && detail.toc);
 
   if (hasDesc) {
@@ -848,7 +898,6 @@ async function openBookModal(book, triggerEl) {
     elModalDescSection.hidden = false;
   }
   if (hasAuthorBio) {
-    elModalAuthorBio.textContent = detail.author_bio;
     elModalAuthorBioDetails.open = false;
     elModalAuthorBioSection.hidden = false;
   }
