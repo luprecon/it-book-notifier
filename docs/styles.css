@@ -1291,6 +1291,9 @@ body.modal-open {
 .modal-cover-wrap {
   width: 144px;
   flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .modal-cover-btn {
@@ -1783,13 +1786,38 @@ body.modal-open {
 }
 
 .modal-preview-btn {
-  margin-right: auto;
+  width: 100%;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background-color: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 140ms ease-out, color 140ms ease-out, background-color 140ms ease-out;
+}
+
+.modal-preview-btn:hover {
+  border-color: var(--ink-primary);
+  color: var(--ink-primary);
   background-color: var(--surface);
 }
 
+.modal-preview-btn:focus-visible {
+  outline: 2px solid var(--ink-primary);
+  outline-offset: 2px;
+}
+
 .modal-preview-icon {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   flex-shrink: 0;
 }
 
@@ -1845,9 +1873,6 @@ body.modal-open {
     flex-wrap: wrap;
     overflow-y: visible;
     scrollbar-gutter: auto;
-  }
-  .modal-preview-btn {
-    margin-right: 0;
   }
   .modal-store-btn {
     flex: 1 1 auto;
@@ -1939,6 +1964,7 @@ body.modal-open {
   .month-jump-toggle,
   .month-jump-btn,
   .modal-close-btn,
+  .modal-preview-btn,
   .modal-store-btn,
   .modal-meta-link,
   .bio-link,
