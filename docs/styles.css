@@ -542,7 +542,8 @@ body {
 .period-tab:focus-visible,
 .pub-pill:focus-visible,
 .load-more-btn:focus-visible,
-.reset-link:focus-visible {
+.reset-link:focus-visible,
+.scroll-top-btn:focus-visible {
   outline: 2px solid var(--ink-primary);
   outline-offset: 3px;
 }
@@ -864,6 +865,82 @@ body {
   font-size: var(--text-body);
 }
 
+/* Month group dividers */
+.month-divider {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.month-divider:first-child {
+  margin-top: 0;
+}
+
+.month-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: var(--border-subtle);
+}
+
+.list-month-divider {
+  padding: 10px 10px 6px;
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+  background-color: var(--bg);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* Scroll-to-top button */
+.scroll-top-btn {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 30;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background-color: var(--surface);
+  color: var(--text);
+  box-shadow: 0 4px 12px var(--cover-shadow-a);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 180ms ease-out,
+              transform 180ms ease-out,
+              background-color 140ms ease-out,
+              border-color 140ms ease-out;
+}
+
+.scroll-top-btn.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.scroll-top-btn:hover {
+  background-color: var(--surface-subtle);
+  border-color: var(--ink-primary);
+  color: var(--ink-primary);
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1180px) {
   .book-grid {
@@ -962,6 +1039,10 @@ body {
   .row-side {
     gap: var(--space-2);
   }
+  .scroll-top-btn {
+    right: 16px;
+    bottom: 16px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -977,6 +1058,7 @@ body {
   .book-row,
   .store-link,
   .load-more-btn,
+  .scroll-top-btn,
   .search-form input[type="search"] {
     transition: none;
   }

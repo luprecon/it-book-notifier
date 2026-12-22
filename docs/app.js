@@ -38,8 +38,71 @@ const elLoadMoreBtn = document.getElementById("load-more-btn");
 const elEmpty = document.getElementById("empty-state");
 const elError = document.getElementById("error-state");
 const elThemeToggle = document.getElementById("theme-toggle");
+const elScrollTop = document.getElementById("scroll-top");
 const viewButtons = Array.from(document.querySelectorAll(".view-btn"));
 const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+
+const CHOSUNG = [
+  "ㄱ", "ㄲ", "ㄴ", "ㄷ", "ㄸ", "ㄹ", "ㅁ", "ㅂ", "ㅃ", "ㅅ",
+  "ㅆ", "ㅇ", "ㅈ", "ㅉ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ",
+];
+const CHOSUNG_ONLY_RE = /^[ㄱ-ㅎ\s]+$/;
+
+function toChosung(str) {
+  let out = "";
+  for (let i = 0; i < str.length; i += 1) {
+    const code = str.charCodeAt(i);
+    if (code >= 0xac00 && code <= 0xd7a3) {
+      out += CHOSUNG[Math.floor((code - 0xac00) / 588)];
+    } else {
+      out += str[i];
+    }
+  }
+  return out;
+}
+
+function isChosungQuery(q) {
+  return q.length > 0 && CHOSUNG_ONLY_RE.test(q);
+}
+
+function getBookMonthGroup(book) {
+  return book.published || (book.year ? String(book.year) : "");
+}
+
+function readStateFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const year = params.get("year");
+  if (year && PERIOD_OPTIONS.includes(year)) {
+    state.period = year;
+  }
+  const pub = params.get("pub");
+  if (pub && state.publishers.includes(pub)) {
+    state.publisher = pub;
+  }
+  const q = params.get("q");
+  if (q) {
+    state.query = q;
+    elSearch.value = q;
+  }
+  const view = params.get("view");
+  if (view === "grid" || view === "list") {
+    state.view = view;
+  }
+}
+
+function syncUrlFromState() {
+  const params = new URLSearchParams();
+  if (state.period !== "전체") params.set("year", state.period);
+  if (state.publisher !== "전체") params.set("pub", state.publisher);
+  const trimmedQ = state.query.trim();
+  if (trimmedQ) params.set("q", trimmedQ);
+  if (state.view !== "grid") params.set("view", state.view);
+  const qs = params.toString();
+  const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+  if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
+    history.replaceState(null, "", nextUrl);
+  }
+}
 
 function formatNumber(n) {
   return Number(n || 0).toLocaleString("ko-KR");
@@ -49,15 +112,16 @@ function getPubColor(publisher) {
   return PUB_COLORS[publisher] || "var(--ink-primary)";
 }
 
-function matchesPeriodAndQuery(book, period, queryLower) {
+function matchesPeriodAndQuery(book, period, queryLower, queryIsCho, queryNoSpace) {
   if (period !== "전체" && String(book.year || "") !== period) {
     return false;
   }
 
   if (queryLower) {
-    const titleHit = (book.title || "").toLowerCase().includes(queryLower);
-    const pubHit = (book.publisher || "").toLowerCase().includes(queryLower);
-    if (!titleHit && !pubHit) return false;
+    if (queryIsCho) {
+      return book._titleChoNoSpace.includes(queryNoSpace) || book._pubChoNoSpace.includes(queryNoSpace);
+    }
+    return book._titleLower.includes(queryLower) || book._pubLower.includes(queryLower);
   }
   return true;
 }
@@ -338,12 +402,15 @@ function syncFilterButtons() {
 
 function render() {
   const queryLower = state.query.trim().toLowerCase();
+  const queryIsCho = isChosungQuery(queryLower);
+  const queryNoSpace = queryIsCho ? queryLower.replace(/\s+/g, "") : "";
 
   const periodMatched = state.books.filter((b) =>
-    matchesPeriodAndQuery(b, state.period, queryLower)
+    matchesPeriodAndQuery(b, state.period, queryLower, queryIsCho, queryNoSpace)
   );
 
   syncFilterButtons();
+  syncUrlFromState();
 
   const filtered =
     state.publisher === "전체"
@@ -366,11 +433,34 @@ function render() {
 
   if (state.view === "grid") {
     const frag = document.createDocumentFragment();
-    visible.forEach((book, idx) => frag.appendChild(createBookCard(book, idx)));
+    let prevGroup = "";
+    visible.forEach((book, idx) => {
+      const group = getBookMonthGroup(book);
+      if (group && group !== prevGroup) {
+        const divider = document.createElement("div");
+        divider.className = "month-divider";
+        divider.textContent = group;
+        frag.appendChild(divider);
+        prevGroup = group;
+      }
+      frag.appendChild(createBookCard(book, idx));
+    });
     elGrid.replaceChildren(frag);
   } else {
     const frag = document.createDocumentFragment();
-    visible.forEach((book) => frag.appendChild(createBookRow(book)));
+    let prevGroup = "";
+    visible.forEach((book) => {
+      const group = getBookMonthGroup(book);
+      if (group && group !== prevGroup) {
+        const divider = document.createElement("li");
+        divider.className = "list-month-divider";
+        divider.setAttribute("aria-hidden", "true");
+        divider.textContent = group;
+        frag.appendChild(divider);
+        prevGroup = group;
+      }
+      frag.appendChild(createBookRow(book));
+    });
     elList.replaceChildren(frag);
   }
 
@@ -408,14 +498,21 @@ window.addEventListener("storage", (e) => {
   }
 });
 
-/* Scrolled header separation */
+/* Scrolled header separation & scroll-to-top button */
 window.addEventListener(
   "scroll",
   () => {
-    elHeader.classList.toggle("is-scrolled", window.scrollY > 4);
+    const y = window.scrollY;
+    elHeader.classList.toggle("is-scrolled", y > 4);
+    elScrollTop.classList.toggle("is-visible", y > 500);
   },
   { passive: true }
 );
+
+elScrollTop.addEventListener("click", () => {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+});
 
 /* Search, view switcher, load more, reset */
 let searchTimer = 0;
@@ -471,10 +568,22 @@ async function init() {
     const resp = await fetch("./data/books.json", { cache: "no-cache" });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const data = await resp.json();
-    state.books = Array.isArray(data.books) ? data.books : [];
+    const rawBooks = Array.isArray(data.books) ? data.books : [];
+    state.books = rawBooks.map((b) => {
+      const titleLower = (b.title || "").toLowerCase();
+      const pubLower = (b.publisher || "").toLowerCase();
+      return {
+        ...b,
+        _titleLower: titleLower,
+        _pubLower: pubLower,
+        _titleChoNoSpace: toChosung(titleLower).replace(/\s+/g, ""),
+        _pubChoNoSpace: toChosung(pubLower).replace(/\s+/g, ""),
+      };
+    });
     state.publishers = Array.isArray(data.publishers)
       ? [...data.publishers].sort((a, b) => a.localeCompare(b, "ko"))
       : [];
+    readStateFromUrl();
     elError.hidden = true;
     renderPeriodTabs();
     renderPublisherBar();
