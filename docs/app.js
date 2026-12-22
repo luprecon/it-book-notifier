@@ -758,7 +758,6 @@ elSortSelect.addEventListener("change", () => {
 /* Book Detail Modal & Lazy Year Details Loader */
 const elModal = document.getElementById("book-modal");
 const elModalClose = document.getElementById("modal-close");
-const elModalPos = document.getElementById("modal-pos");
 const elModalPrev = document.getElementById("modal-prev");
 const elModalNext = document.getElementById("modal-next");
 const elModalHero = elModal.querySelector(".modal-hero");
@@ -1040,12 +1039,6 @@ function syncModalNavButtons() {
   const total = state.filtered.length;
   elModalPrev.disabled = idx <= 0;
   elModalNext.disabled = idx < 0 || idx >= total - 1;
-  if (idx >= 0 && total > 1) {
-    elModalPos.textContent = `${formatNumber(idx + 1)} / ${formatNumber(total)}`;
-    elModalPos.hidden = false;
-  } else {
-    elModalPos.hidden = true;
-  }
 }
 
 function playModalNavMotion(delta) {

@@ -1253,18 +1253,7 @@ body.modal-open {
   z-index: 3;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
   pointer-events: none;
-}
-
-.modal-pos {
-  font-family: ui-monospace, "Cascadia Mono", "SFMono-Regular", "Consolas", monospace;
-  font-size: 0.78rem;
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1;
-  color: var(--text-muted);
-  white-space: nowrap;
-  user-select: none;
 }
 
 .modal-close-btn {
@@ -1303,7 +1292,7 @@ body.modal-open {
   display: flex;
   align-items: flex-start;
   gap: var(--space-6);
-  padding: var(--space-6) 112px var(--space-6) var(--space-6);
+  padding: var(--space-6) 56px var(--space-6) var(--space-6);
   background-color: var(--cover-mat);
   border-bottom: 1px solid var(--border-subtle);
 }
@@ -1879,9 +1868,6 @@ body.modal-open {
     right: auto;
     align-self: flex-end;
     margin: 12px 12px -46px 0;
-  }
-  .modal-pos {
-    display: none;
   }
   .modal-scroll {
     flex: none;
