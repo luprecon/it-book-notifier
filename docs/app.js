@@ -11,9 +11,8 @@ const PUB_COLORS = {
   "책만": "var(--pub-chaekman)",
 };
 
-const PERIOD_OPTIONS = ["전체", "최근 30일", "2026", "2025", "2024", "2023", "2022"];
+const PERIOD_OPTIONS = ["전체", "2026", "2025", "2024", "2023", "2022"];
 const PAGE_BATCH_SIZE = 60;
-const MS_PER_DAY = 86_400_000;
 
 const state = {
   books: [],
@@ -53,26 +52,9 @@ function getPubColor(publisher) {
   return PUB_COLORS[publisher] || "var(--ink-primary)";
 }
 
-function isWithinRecent30Days(book, cutoffIso) {
-  const dateStr = book.sort_date || book.discovered_at || "";
-  if (!dateStr) return false;
-  return dateStr >= cutoffIso;
-}
-
-function getRecentCutoffIso() {
-  const now = new Date();
-  const cutoff = new Date(now.getTime() - 30 * MS_PER_DAY);
-  const y = cutoff.getFullYear();
-  const m = String(cutoff.getMonth() + 1).padStart(2, "0");
-  const d = String(cutoff.getDate()).padStart(2, "0");
-  return `${y}-${m}-${d}`;
-}
-
-function matchesPeriodAndQuery(book, period, queryLower, cutoffIso) {
-  if (period === "최근 30일") {
-    if (!isWithinRecent30Days(book, cutoffIso)) return false;
-  } else if (period !== "전체") {
-    if (String(book.year || "") !== period) return false;
+function matchesPeriodAndQuery(book, period, queryLower) {
+  if (period !== "전체" && String(book.year || "") !== period) {
+    return false;
   }
 
   if (queryLower) {
@@ -317,12 +299,11 @@ function updateSummary() {
 }
 
 function render() {
-  const cutoffIso = getRecentCutoffIso();
   const queryLower = state.query.trim().toLowerCase();
 
   // Compute counts across period + search so publisher chips stay informative
   const periodMatched = state.books.filter((b) =>
-    matchesPeriodAndQuery(b, state.period, queryLower, cutoffIso)
+    matchesPeriodAndQuery(b, state.period, queryLower)
   );
   const countsByPub = new Map();
   for (const b of periodMatched) {
