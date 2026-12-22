@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T16:22:44+09:00",
+  "updated_at": "2026-12-22T16:40:56+09:00",
   "total": 1977,
   "publishers": [
     "제이펍",
@@ -137,7 +137,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "yes24_id": "205102101",
-      "aladin_id": "409603330"
+      "aladin_id": "409603330",
+      "kyobo_id": "S000222191038"
     },
     {
       "id": "466684aed4eb",
@@ -192,7 +193,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "aladin_id": "408755180",
-      "kyobo_id": "S000222132083"
+      "kyobo_id": "S000222132083",
+      "yes24_id": "203251273"
     },
     {
       "id": "6d558c10e05f",
@@ -541,7 +543,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "aladin_id": "404995378",
-      "kyobo_id": "S000221745495"
+      "kyobo_id": "S000221745495",
+      "yes24_id": "199164016"
     },
     {
       "id": "42998a10d1f3",
@@ -764,7 +767,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "yes24_id": "198044071",
-      "aladin_id": "404293660"
+      "aladin_id": "404293660",
+      "kyobo_id": "S000221640794"
     },
     {
       "id": "456641a16acf",
@@ -1015,7 +1019,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "aladin_id": "404759483",
-      "kyobo_id": "S000221698012"
+      "kyobo_id": "S000221698012",
+      "yes24_id": "198925692"
     },
     {
       "id": "c3f8fb9c3111",
@@ -1041,7 +1046,8 @@
       "sort_date": "2026-09-30",
       "year": 2026,
       "discovered_at": "2026-12-22",
-      "yes24_id": "196551222"
+      "yes24_id": "196551222",
+      "kyobo_id": "S000221327569"
     },
     {
       "id": "100ee345806e",
@@ -1222,7 +1228,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "aladin_id": "401752131",
-      "kyobo_id": "S000221234634"
+      "kyobo_id": "S000221234634",
+      "yes24_id": "196209093"
     },
     {
       "id": "1acf9ec8eada",
@@ -1333,7 +1340,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "aladin_id": "402541634",
-      "kyobo_id": "S000221354871"
+      "kyobo_id": "S000221354871",
+      "yes24_id": "196696319"
     },
     {
       "id": "add4bbe215ba",
@@ -1514,7 +1522,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "yes24_id": "195234494",
-      "aladin_id": "400586235"
+      "aladin_id": "400586235",
+      "kyobo_id": "S000220929312"
     },
     {
       "id": "406b47bf12d0",
@@ -1764,7 +1773,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "aladin_id": "399966859",
-      "kyobo_id": "S000220782856"
+      "kyobo_id": "S000220782856",
+      "yes24_id": "194907391"
     },
     {
       "id": "680b87533b33",
@@ -1931,7 +1941,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "aladin_id": "400546252",
-      "kyobo_id": "S000220923097"
+      "kyobo_id": "S000220923097",
+      "yes24_id": "195220905"
     },
     {
       "id": "624a168070f8",
@@ -1986,7 +1997,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "yes24_id": "194502134",
-      "aladin_id": "399380106"
+      "aladin_id": "399380106",
+      "kyobo_id": "S000220693151"
     },
     {
       "id": "3e5bd97d0234",
@@ -2193,7 +2205,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "aladin_id": "398289936",
-      "kyobo_id": "S000220562666"
+      "kyobo_id": "S000220562666",
+      "yes24_id": "193850555"
     },
     {
       "id": "f6ed11c7d08d",
@@ -2220,7 +2233,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "aladin_id": "396375251",
-      "kyobo_id": "S000220307813"
+      "kyobo_id": "S000220307813",
+      "yes24_id": "192470678"
     },
     {
       "id": "91efb54931ac",
@@ -2387,7 +2401,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "yes24_id": "191479561",
-      "aladin_id": "395171032"
+      "aladin_id": "395171032",
+      "kyobo_id": "S000220176852"
     },
     {
       "id": "c6521e6e1f2b",
@@ -2833,7 +2848,8 @@
       "sort_date": "2026-05-29",
       "year": 2026,
       "discovered_at": "2026-12-22",
-      "yes24_id": "189404662"
+      "yes24_id": "189404662",
+      "kyobo_id": "S000219972720"
     },
     {
       "id": "c880e5916ee4",
@@ -3000,7 +3016,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "aladin_id": "392944257",
-      "kyobo_id": "S000219941129"
+      "kyobo_id": "S000219941129",
+      "yes24_id": "189379748"
     },
     {
       "id": "3285e071b747",
@@ -3167,7 +3184,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "yes24_id": "187645465",
-      "aladin_id": "391279984"
+      "aladin_id": "391279984",
+      "kyobo_id": "S000219785877"
     },
     {
       "id": "6f2402ebdcd6",
@@ -3278,7 +3296,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "aladin_id": "391001625",
-      "kyobo_id": "S000219736955"
+      "kyobo_id": "S000219736955",
+      "yes24_id": "187166773"
     },
     {
       "id": "5b129fa90ffb",
@@ -3347,7 +3366,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "aladin_id": "388782170",
-      "kyobo_id": "S000219523103"
+      "kyobo_id": "S000219523103",
+      "yes24_id": "183651449"
     },
     {
       "id": "1b0b7637f860",
@@ -3542,7 +3562,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "aladin_id": "390294306",
-      "kyobo_id": "S000219662553"
+      "kyobo_id": "S000219662553",
+      "yes24_id": "185862675"
     },
     {
       "id": "94f4b08a43d1",
@@ -3821,7 +3842,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "yes24_id": "182629754",
-      "aladin_id": "388322994"
+      "aladin_id": "388322994",
+      "kyobo_id": "S000219469392"
     },
     {
       "id": "4236f4973d0f",
@@ -3960,7 +3982,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "aladin_id": "387585591",
-      "kyobo_id": "S000219386206"
+      "kyobo_id": "S000219386206",
+      "yes24_id": "181114947"
     },
     {
       "id": "0875e6afe777",
@@ -3987,7 +4010,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "aladin_id": "388054972",
-      "kyobo_id": "S000219441762"
+      "kyobo_id": "S000219441762",
+      "yes24_id": "182295904"
     },
     {
       "id": "69f6b5abb14f",
@@ -4054,7 +4078,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "yes24_id": "192533233",
-      "aladin_id": "396506535"
+      "aladin_id": "396506535",
+      "kyobo_id": "S000220340265"
     },
     {
       "id": "cd6c22e4faf9",
@@ -4150,7 +4175,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "aladin_id": "386460731",
-      "kyobo_id": "S000219301278"
+      "kyobo_id": "S000219301278",
+      "yes24_id": "179604283"
     },
     {
       "id": "58873abe6567",
@@ -4289,7 +4315,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "aladin_id": "386590735",
-      "kyobo_id": "S000219305571"
+      "kyobo_id": "S000219305571",
+      "yes24_id": "179717384"
     },
     {
       "id": "4ca83b0087bf",
@@ -4316,7 +4343,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "yes24_id": "177894447",
-      "aladin_id": "385944288"
+      "aladin_id": "385944288",
+      "kyobo_id": "S000219240976"
     },
     {
       "id": "03f1afd4cb54",
@@ -4343,7 +4371,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "aladin_id": "385371320",
-      "kyobo_id": "S000219145821"
+      "kyobo_id": "S000219145821",
+      "yes24_id": "176914164"
     },
     {
       "id": "9f64ec237137",
@@ -4356,7 +4385,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "aladin_id": "384668275",
-      "kyobo_id": "S000219074034"
+      "kyobo_id": "S000219074034",
+      "yes24_id": "175268869"
     },
     {
       "id": "773928ec21e3",
@@ -4425,7 +4455,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "yes24_id": "180162710",
-      "aladin_id": "386947220"
+      "aladin_id": "386947220",
+      "kyobo_id": "S000219311036"
     },
     {
       "id": "ac6f3ca78902",
@@ -4528,12 +4559,13 @@
       "publisher": "위키북스",
       "url": "https://wikibook.co.kr/llm-finetuning-rev",
       "cover_url": "https://wikibook.co.kr/images/cover/s/9791158396596.jpg",
-      "published": "",
-      "sort_date": "2026-01-01",
+      "published": "2026.02",
+      "sort_date": "2026-02-01",
       "year": 2026,
       "discovered_at": "2026-12-22",
       "yes24_id": "176913080",
-      "aladin_id": "385365679"
+      "aladin_id": "385365679",
+      "kyobo_id": "S000219145583"
     },
     {
       "id": "c2f1b6ba43e4",
@@ -4573,7 +4605,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "yes24_id": "201579599",
-      "aladin_id": "407848696"
+      "aladin_id": "407848696",
+      "kyobo_id": "S000222034164"
     },
     {
       "id": "7590f59e627f",
@@ -4586,7 +4619,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "yes24_id": "135800272",
-      "aladin_id": "350483212"
+      "aladin_id": "350483212",
+      "kyobo_id": "S000201096309"
     },
     {
       "id": "ff523c9a0606",
@@ -4599,7 +4633,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "yes24_id": "181177659",
-      "aladin_id": "387656052"
+      "aladin_id": "387656052",
+      "kyobo_id": "S000219391568"
     },
     {
       "id": "5e27700ccd31",
@@ -4682,7 +4717,8 @@
       "year": 2026,
       "discovered_at": "2026-12-22",
       "yes24_id": "201158886",
-      "aladin_id": "407455718"
+      "aladin_id": "407455718",
+      "kyobo_id": "S000222017977"
     },
     {
       "id": "305c2bbd08bf",
@@ -4771,11 +4807,13 @@
       "publisher": "위키북스",
       "url": "https://wikibook.co.kr/ddia-rev",
       "cover_url": "https://wikibook.co.kr/images/cover/s/9791158397166.jpg",
-      "published": "",
-      "sort_date": "2026-01-01",
+      "published": "2026.12",
+      "sort_date": "2026-12-01",
       "year": 2026,
       "discovered_at": "2026-12-22",
-      "aladin_id": "408444308"
+      "aladin_id": "408444308",
+      "kyobo_id": "S000222102656",
+      "yes24_id": "202948892"
     },
     {
       "id": "af3c69dc84bb",
@@ -4829,7 +4867,9 @@
       "sort_date": "2026-01-01",
       "year": 2026,
       "discovered_at": "2026-12-22",
-      "aladin_id": "405054392"
+      "aladin_id": "405054392",
+      "kyobo_id": "S000221751758",
+      "yes24_id": "199206850"
     },
     {
       "id": "2855bd78b056",
@@ -4974,12 +5014,13 @@
       "publisher": "한빛아카데미",
       "url": "https://www.hanbit.co.kr/books/it-cookbook-%EC%BB%B4%ED%93%A8%ED%84%B0-%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC?code=B3187186805",
       "cover_url": "https://cdn-prod.hanbit.co.kr/books/cbc2279d-419f-43b6-b514-4b0ce26a4b8d.png",
-      "published": "",
-      "sort_date": "2026-01-01",
+      "published": "2026.06",
+      "sort_date": "2026-06-01",
       "year": 2026,
       "discovered_at": "2026-12-22",
       "yes24_id": "192667590",
-      "aladin_id": "396656515"
+      "aladin_id": "396656515",
+      "kyobo_id": "S000220350729"
     },
     {
       "id": "50c55f1096d5",
@@ -4991,7 +5032,9 @@
       "sort_date": "2026-01-01",
       "year": 2026,
       "discovered_at": "2026-12-22",
-      "aladin_id": "396819405"
+      "aladin_id": "396819405",
+      "kyobo_id": "S000220357294",
+      "yes24_id": "192735146"
     },
     {
       "id": "656bcfdf6ec3",
@@ -5002,7 +5045,10 @@
       "published": "",
       "sort_date": "2026-01-01",
       "year": 2026,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000220162487",
+      "yes24_id": "191223696",
+      "aladin_id": "394803757"
     },
     {
       "id": "aa602f795a10",
@@ -5013,7 +5059,10 @@
       "published": "",
       "sort_date": "2026-01-01",
       "year": 2026,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000220493056",
+      "yes24_id": "193410210",
+      "aladin_id": "397745878"
     },
     {
       "id": "341e70473a28",
@@ -5052,7 +5101,10 @@
       "published": "",
       "sort_date": "2026-01-01",
       "year": 2026,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000220448256",
+      "yes24_id": "193063563",
+      "aladin_id": "397221925"
     },
     {
       "id": "c91ffd91829a",
@@ -5060,10 +5112,12 @@
       "publisher": "한빛아카데미",
       "url": "https://www.hanbit.co.kr/books/it-cookbook-%EC%8B%A4%EC%8A%B5%EC%9C%BC%EB%A1%9C-%EB%B0%B0%EC%9A%B0%EB%8A%94-%EC%9D%B8%ED%84%B0%EB%84%B7-%ED%95%B4%ED%82%B9%EA%B3%BC-%EB%B3%B4%EC%95%88?code=B9604665526",
       "cover_url": "https://cdn-prod.hanbit.co.kr/books/39cbe45d-96c5-4eb6-abcc-0d4c98eede87.jpg",
-      "published": "",
-      "sort_date": "2026-01-01",
+      "published": "2026.11",
+      "sort_date": "2026-11-01",
       "year": 2026,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000221974961",
+      "yes24_id": "201059237"
     },
     {
       "id": "620e8573e90f",
@@ -5116,7 +5170,10 @@
       "published": "",
       "sort_date": "2026-01-01",
       "year": 2026,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000220511072",
+      "yes24_id": "193589439",
+      "aladin_id": "397912429"
     },
     {
       "id": "74b6d3302a99",
@@ -5127,7 +5184,10 @@
       "published": "",
       "sort_date": "2026-01-01",
       "year": 2026,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000220357327",
+      "yes24_id": "192735147",
+      "aladin_id": "396817956"
     },
     {
       "id": "8a070f95913e",
@@ -5163,12 +5223,13 @@
       "publisher": "한빛아카데미",
       "url": "https://www.hanbit.co.kr/books/it-cookbook-ai-%EC%8B%9C%EB%8C%80%EC%9D%98-%EA%B5%90%EC%96%91?code=B9521577345",
       "cover_url": "https://cdn-prod.hanbit.co.kr/books/0cad0986-7473-4e59-97b8-c80d2dc877b3.png",
-      "published": "",
-      "sort_date": "2026-01-01",
+      "published": "2026.06",
+      "sort_date": "2026-06-01",
       "year": 2026,
       "discovered_at": "2026-12-22",
       "kyobo_id": "S000220178318",
-      "aladin_id": "395198092"
+      "aladin_id": "395198092",
+      "yes24_id": "191485572"
     },
     {
       "id": "663aa8636ddc",
@@ -5179,7 +5240,10 @@
       "published": "",
       "sort_date": "2026-01-01",
       "year": 2026,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000222191674",
+      "yes24_id": "205144250",
+      "aladin_id": "409618760"
     },
     {
       "id": "be66f79a15a9",
@@ -5226,10 +5290,12 @@
       "publisher": "한빛미디어",
       "url": "https://www.hanbit.co.kr/books/ai-%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8-%EC%9B%8C%ED%81%AC%ED%94%8C%EB%A1%9C-%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81?code=B7923983415",
       "cover_url": "https://cdn-prod.hanbit.co.kr/books/5c253102-57ac-482d-80fb-b5309bcb25d4.jpg",
-      "published": "",
+      "published": "2026.01",
       "sort_date": "2026-01-01",
       "year": 2026,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000219002818",
+      "yes24_id": "174018513"
     },
     {
       "id": "2cf6e963ce3a",
@@ -5280,7 +5346,9 @@
       "sort_date": "2026-01-01",
       "year": 2026,
       "discovered_at": "2026-12-22",
-      "yes24_id": "191321951"
+      "yes24_id": "191321951",
+      "kyobo_id": "S000220167604",
+      "aladin_id": "394974009"
     },
     {
       "id": "8ddfdb6f1481",
@@ -5292,7 +5360,9 @@
       "sort_date": "2025-12-31",
       "year": 2025,
       "discovered_at": "2026-12-22",
-      "yes24_id": "168274102"
+      "yes24_id": "168274102",
+      "kyobo_id": "S000218777881",
+      "aladin_id": "379717959"
     },
     {
       "id": "8826964ceb30",
@@ -5319,7 +5389,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "kyobo_id": "S000218777358",
-      "yes24_id": "168263935"
+      "yes24_id": "168263935",
+      "aladin_id": "379717673"
     },
     {
       "id": "50df1f960705",
@@ -5430,7 +5501,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "380798183",
-      "kyobo_id": "S000218796033"
+      "kyobo_id": "S000218796033",
+      "yes24_id": "169102438"
     },
     {
       "id": "45593bfedb13",
@@ -5513,7 +5585,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "380292855",
-      "kyobo_id": "S000218789214"
+      "kyobo_id": "S000218789214",
+      "yes24_id": "102124327"
     },
     {
       "id": "95c9f5d8cb04",
@@ -5526,7 +5599,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "379009863",
-      "yes24_id": "167476896"
+      "yes24_id": "167476896",
+      "kyobo_id": "S000218682118"
     },
     {
       "id": "3f9d7aa4820e",
@@ -5553,7 +5627,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "379963394",
-      "kyobo_id": "S000218783328"
+      "kyobo_id": "S000218783328",
+      "yes24_id": "168561327"
     },
     {
       "id": "485fea0eaa59",
@@ -5580,7 +5655,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "380330806",
-      "yes24_id": "168840773"
+      "yes24_id": "168840773",
+      "kyobo_id": "S000218790660"
     },
     {
       "id": "e7c78c5823d3",
@@ -5719,7 +5795,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "381034779",
-      "kyobo_id": "S000218821249"
+      "kyobo_id": "S000218821249",
+      "yes24_id": "169421035"
     },
     {
       "id": "365f127f0397",
@@ -5732,7 +5809,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "379450599",
-      "yes24_id": "167744277"
+      "yes24_id": "167744277",
+      "kyobo_id": "S000218736052"
     },
     {
       "id": "19a7043b8299",
@@ -5759,7 +5837,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "kyobo_id": "S000218672542",
-      "aladin_id": "378949744"
+      "aladin_id": "378949744",
+      "yes24_id": "167463337"
     },
     {
       "id": "0c6054f5e0da",
@@ -5770,7 +5849,10 @@
       "published": "2025.11",
       "sort_date": "2025-11-28",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000218609263",
+      "yes24_id": "167131962",
+      "aladin_id": "378056108"
     },
     {
       "id": "e8324c32324f",
@@ -5909,7 +5991,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "375574079",
-      "kyobo_id": "S000218309655"
+      "kyobo_id": "S000218309655",
+      "yes24_id": "162001730"
     },
     {
       "id": "2c25a3be2bde",
@@ -5922,7 +6005,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "375158996",
-      "kyobo_id": "S000218299622"
+      "kyobo_id": "S000218299622",
+      "yes24_id": "160780026"
     },
     {
       "id": "927403971500",
@@ -6159,7 +6243,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "374596195",
-      "kyobo_id": "S000217613702"
+      "kyobo_id": "S000217613702",
+      "yes24_id": "159527391"
     },
     {
       "id": "d511b206d351",
@@ -6172,7 +6257,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "374595732",
-      "kyobo_id": "S000217613659"
+      "kyobo_id": "S000217613659",
+      "yes24_id": "159527373"
     },
     {
       "id": "4ab17bef1cc3",
@@ -6227,7 +6313,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "374607994",
-      "kyobo_id": "S000218197579"
+      "kyobo_id": "S000218197579",
+      "yes24_id": "159566780"
     },
     {
       "id": "8d0a2096f6dd",
@@ -6296,7 +6383,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "374608511",
-      "kyobo_id": "S000218197400"
+      "kyobo_id": "S000218197400",
+      "yes24_id": "159566794"
     },
     {
       "id": "4b223a8d124a",
@@ -6363,7 +6451,9 @@
       "sort_date": "2025-09-30",
       "year": 2025,
       "discovered_at": "2026-12-22",
-      "yes24_id": "153620057"
+      "yes24_id": "153620057",
+      "kyobo_id": "S000217513038",
+      "aladin_id": "371791668"
     },
     {
       "id": "4cf0c7b68f0d",
@@ -6472,7 +6562,10 @@
       "published": "2025.09",
       "sort_date": "2025-09-02",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000217333575",
+      "yes24_id": "151761784",
+      "aladin_id": "370213063"
     },
     {
       "id": "9c522ab24385",
@@ -6695,7 +6788,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "370621012",
-      "kyobo_id": "S000217394996"
+      "kyobo_id": "S000217394996",
+      "yes24_id": "152302455"
     },
     {
       "id": "a27e113be7f7",
@@ -6777,7 +6871,9 @@
       "sort_date": "2025-08-29",
       "year": 2025,
       "discovered_at": "2026-12-22",
-      "yes24_id": "150698238"
+      "yes24_id": "150698238",
+      "aladin_id": "369430621",
+      "kyobo_id": "S000217239446"
     },
     {
       "id": "d9ae9c396c5e",
@@ -6830,7 +6926,10 @@
       "published": "2025.08",
       "sort_date": "2025-08-15",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000217191101",
+      "yes24_id": "150240159",
+      "aladin_id": "368984250"
     },
     {
       "id": "d051cbb5f635",
@@ -6843,7 +6942,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "368985110",
-      "kyobo_id": "S000217191723"
+      "kyobo_id": "S000217191723",
+      "yes24_id": "150240157"
     },
     {
       "id": "39527f7b0713",
@@ -6884,7 +6984,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "369848931",
-      "kyobo_id": "S000217294649"
+      "kyobo_id": "S000217294649",
+      "yes24_id": "151253343"
     },
     {
       "id": "5594e06bb2c2",
@@ -7050,7 +7151,9 @@
       "sort_date": "2025-07-31",
       "year": 2025,
       "discovered_at": "2026-12-22",
-      "yes24_id": "150118066"
+      "yes24_id": "150118066",
+      "kyobo_id": "S000217176260",
+      "aladin_id": "369086985"
     },
     {
       "id": "6d9f0c270f0f",
@@ -7089,7 +7192,10 @@
       "published": "2025.07",
       "sort_date": "2025-07-25",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000217061005",
+      "yes24_id": "149224228",
+      "aladin_id": "367959465"
     },
     {
       "id": "40edee7a888a",
@@ -7114,7 +7220,10 @@
       "published": "2025.07",
       "sort_date": "2025-07-22",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000217058328",
+      "yes24_id": "149193207",
+      "aladin_id": "367922975"
     },
     {
       "id": "c37ebb46945f",
@@ -7126,7 +7235,9 @@
       "sort_date": "2025-07-15",
       "year": 2025,
       "discovered_at": "2026-12-22",
-      "yes24_id": "148178374"
+      "yes24_id": "148178374",
+      "aladin_id": "366792009",
+      "kyobo_id": "S000216928650"
     },
     {
       "id": "c8697cc69ee2",
@@ -7137,7 +7248,10 @@
       "published": "2025.07",
       "sort_date": "2025-07-08",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000216868949",
+      "yes24_id": "147871988",
+      "aladin_id": "366414270"
     },
     {
       "id": "b88e8c0e5eaf",
@@ -7150,7 +7264,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "367663409",
-      "kyobo_id": "S000217029819"
+      "kyobo_id": "S000217029819",
+      "yes24_id": "148876430"
     },
     {
       "id": "8aedfa67e481",
@@ -7373,7 +7488,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "367690703",
-      "kyobo_id": "S000217034649"
+      "kyobo_id": "S000217034649",
+      "yes24_id": "148895796"
     },
     {
       "id": "c8eed2722c7b",
@@ -7384,7 +7500,10 @@
       "published": "2025.06",
       "sort_date": "2025-06-30",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000216912322",
+      "yes24_id": "148122935",
+      "aladin_id": "366710465"
     },
     {
       "id": "134c26a7b5a1",
@@ -7438,7 +7557,9 @@
       "sort_date": "2025-06-20",
       "year": 2025,
       "discovered_at": "2026-12-22",
-      "yes24_id": "147561128"
+      "yes24_id": "147561128",
+      "kyobo_id": "S000216810171",
+      "aladin_id": "365819687"
     },
     {
       "id": "e7a495a2cf0c",
@@ -7450,7 +7571,9 @@
       "sort_date": "2025-06-20",
       "year": 2025,
       "discovered_at": "2026-12-22",
-      "aladin_id": "365924458"
+      "aladin_id": "365924458",
+      "kyobo_id": "S000216819747",
+      "yes24_id": "147562377"
     },
     {
       "id": "8ab1697617fa",
@@ -7489,7 +7612,10 @@
       "published": "2025.06",
       "sort_date": "2025-06-04",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000216645088",
+      "yes24_id": "146955725",
+      "aladin_id": "364707148"
     },
     {
       "id": "63835c37bf49",
@@ -7516,7 +7642,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "yes24_id": "146828240",
-      "aladin_id": "364507859"
+      "aladin_id": "364507859",
+      "kyobo_id": "S000216550234"
     },
     {
       "id": "5c067c1cf790",
@@ -7543,7 +7670,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "364986580",
-      "kyobo_id": "S000216681102"
+      "kyobo_id": "S000216681102",
+      "yes24_id": "147079622"
     },
     {
       "id": "e66924404432",
@@ -7807,7 +7935,9 @@
       "sort_date": "2025-05-30",
       "year": 2025,
       "discovered_at": "2026-12-22",
-      "yes24_id": "146504997"
+      "yes24_id": "146504997",
+      "aladin_id": "364033722",
+      "kyobo_id": "S000216485395"
     },
     {
       "id": "1181be7e1286",
@@ -7819,7 +7949,9 @@
       "sort_date": "2025-05-30",
       "year": 2025,
       "discovered_at": "2026-12-22",
-      "yes24_id": "146504995"
+      "yes24_id": "146504995",
+      "aladin_id": "364034662",
+      "kyobo_id": "S000216485400"
     },
     {
       "id": "dde621283029",
@@ -8168,7 +8300,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "362832219",
-      "kyobo_id": "S000216354896"
+      "kyobo_id": "S000216354896",
+      "yes24_id": "145630370"
     },
     {
       "id": "127161432a14",
@@ -8179,7 +8312,10 @@
       "published": "2025.04",
       "sort_date": "2025-04-30",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000216353566",
+      "yes24_id": "145612410",
+      "aladin_id": "362817476"
     },
     {
       "id": "7298e76ea344",
@@ -8360,7 +8496,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "361146971",
-      "kyobo_id": "S000216123020"
+      "kyobo_id": "S000216123020",
+      "yes24_id": "144026018"
     },
     {
       "id": "2e5cf1ab3bdb",
@@ -8527,7 +8664,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "361676319",
-      "kyobo_id": "S000216211590"
+      "kyobo_id": "S000216211590",
+      "yes24_id": "144487860"
     },
     {
       "id": "5d3bdfb5435a",
@@ -8539,7 +8677,9 @@
       "sort_date": "2025-03-31",
       "year": 2025,
       "discovered_at": "2026-12-22",
-      "yes24_id": "143807544"
+      "yes24_id": "143807544",
+      "aladin_id": "360890843",
+      "kyobo_id": "S000216091287"
     },
     {
       "id": "b901edeb49ab",
@@ -8551,7 +8691,9 @@
       "sort_date": "2025-03-31",
       "year": 2025,
       "discovered_at": "2026-12-22",
-      "yes24_id": "143823236"
+      "yes24_id": "143823236",
+      "aladin_id": "360890512",
+      "kyobo_id": "S000216097007"
     },
     {
       "id": "273779a21858",
@@ -8590,7 +8732,10 @@
       "published": "2025.03",
       "sort_date": "2025-03-07",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000215913099",
+      "yes24_id": "143049138",
+      "aladin_id": "359351068"
     },
     {
       "id": "bc5dda245030",
@@ -8925,7 +9070,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "357426633",
-      "yes24_id": "142557036"
+      "yes24_id": "142557036",
+      "kyobo_id": "S000215711424"
     },
     {
       "id": "a7e6e45dd8c0",
@@ -8966,7 +9112,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "yes24_id": "142661976",
-      "aladin_id": "358002604"
+      "aladin_id": "358002604",
+      "kyobo_id": "S000215757427"
     },
     {
       "id": "bdb44c478700",
@@ -8993,7 +9140,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "358407213",
-      "yes24_id": "142788726"
+      "yes24_id": "142788726",
+      "kyobo_id": "S000215817133"
     },
     {
       "id": "41b7071376f6",
@@ -9102,7 +9250,10 @@
       "published": "2025.02",
       "sort_date": "2025-02-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000219545916",
+      "yes24_id": "183757381",
+      "aladin_id": "388885968"
     },
     {
       "id": "ae8d7fa57a89",
@@ -9128,7 +9279,9 @@
       "sort_date": "2025-01-15",
       "year": 2025,
       "discovered_at": "2026-12-22",
-      "yes24_id": "141325050"
+      "yes24_id": "141325050",
+      "kyobo_id": "S000215551887",
+      "aladin_id": "363381347"
     },
     {
       "id": "f435fcd287cd",
@@ -9139,7 +9292,10 @@
       "published": "2025.01",
       "sort_date": "2025-01-10",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000215031171",
+      "yes24_id": "140396422",
+      "aladin_id": "354350098"
     },
     {
       "id": "bd94603764bc",
@@ -9165,7 +9321,9 @@
       "sort_date": "2025-01-02",
       "year": 2025,
       "discovered_at": "2026-12-22",
-      "yes24_id": "140199356"
+      "yes24_id": "140199356",
+      "kyobo_id": "S000215007680",
+      "aladin_id": "353981949"
     },
     {
       "id": "ea2304b9716a",
@@ -9176,7 +9334,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000217334595",
+      "yes24_id": "151780977",
+      "aladin_id": "370221468"
     },
     {
       "id": "a98722f1dd1c",
@@ -9187,7 +9348,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000216111334",
+      "yes24_id": "143912145",
+      "aladin_id": "361140631"
     },
     {
       "id": "6a44c5e572d5",
@@ -9198,7 +9362,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000216858465",
+      "yes24_id": "147738180",
+      "aladin_id": "366271485"
     },
     {
       "id": "e60b2fb594a0",
@@ -9223,7 +9390,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000215621325",
+      "yes24_id": "141892731",
+      "aladin_id": "356527467"
     },
     {
       "id": "212d23c11ede",
@@ -9250,7 +9420,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "356317280",
-      "kyobo_id": "S000215580574"
+      "kyobo_id": "S000215580574",
+      "yes24_id": "141732613"
     },
     {
       "id": "bd173b3642ba",
@@ -9275,7 +9446,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000218676518",
+      "yes24_id": "167469760",
+      "aladin_id": "378984960"
     },
     {
       "id": "7fcf90499a7c",
@@ -9283,10 +9457,13 @@
       "publisher": "위키북스",
       "url": "https://wikibook.co.kr/chatgpt-recipes-rev2",
       "cover_url": "https://wikibook.co.kr/images/cover/s/9791158396039.jpg",
-      "published": "",
-      "sort_date": "2025-01-01",
+      "published": "2025.04",
+      "sort_date": "2025-04-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000216267986",
+      "yes24_id": "145047404",
+      "aladin_id": "362145527"
     },
     {
       "id": "b94e04b26f48",
@@ -9310,7 +9487,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000218582352",
+      "yes24_id": "166437000",
+      "aladin_id": "377878976"
     },
     {
       "id": "b46909545ad0",
@@ -9321,7 +9501,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000213947042",
+      "yes24_id": "129883359",
+      "aladin_id": "343974070"
     },
     {
       "id": "f5358af69474",
@@ -9332,7 +9515,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000001645087",
+      "yes24_id": "132567771",
+      "aladin_id": "345615675"
     },
     {
       "id": "5712c21a91e7",
@@ -9343,7 +9529,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000216550252",
+      "yes24_id": "146693449",
+      "aladin_id": "364304337"
     },
     {
       "id": "7d1ffa8db132",
@@ -9378,7 +9567,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "354985363",
-      "kyobo_id": "S000215103627"
+      "kyobo_id": "S000215103627",
+      "yes24_id": "141133050"
     },
     {
       "id": "786f53c8ef79",
@@ -9386,10 +9576,13 @@
       "publisher": "위키북스",
       "url": "https://wikibook.co.kr/docker-kube-rev2",
       "cover_url": "https://wikibook.co.kr/images/cover/s/9791158396169.jpg",
-      "published": "",
-      "sort_date": "2025-01-01",
+      "published": "2025.07",
+      "sort_date": "2025-07-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000216911094",
+      "yes24_id": "148124010",
+      "aladin_id": "366706705"
     },
     {
       "id": "d9138477746e",
@@ -9397,10 +9590,13 @@
       "publisher": "위키북스",
       "url": "https://wikibook.co.kr/spring-2nd",
       "cover_url": "https://wikibook.co.kr/images/cover/s/9791158395704.jpg",
-      "published": "",
-      "sort_date": "2025-01-01",
+      "published": "2025.02",
+      "sort_date": "2025-02-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000215617843",
+      "yes24_id": "141852771",
+      "aladin_id": "356495060"
     },
     {
       "id": "cba3ec6cb636",
@@ -9411,7 +9607,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000217349483",
+      "yes24_id": "151884453",
+      "aladin_id": "370390936"
     },
     {
       "id": "db3f37325023",
@@ -9422,7 +9621,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000216646713",
+      "yes24_id": "146956661",
+      "aladin_id": "364711490"
     },
     {
       "id": "018fce9866d1",
@@ -9433,7 +9635,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000216144708",
+      "yes24_id": "144087363",
+      "aladin_id": "361227867"
     },
     {
       "id": "fe5b7ef34844",
@@ -9444,7 +9649,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000218641537",
+      "yes24_id": "167431026",
+      "aladin_id": "378773121"
     },
     {
       "id": "9e959ace2649",
@@ -9475,10 +9683,12 @@
       "publisher": "한빛미디어",
       "url": "https://www.hanbit.co.kr/books/%EC%86%8C%EB%AC%B8%EB%82%9C-%EB%AA%85%EA%B0%95%EC%9D%98-%EB%A0%88%ED%8A%B8%EB%A1%9C%EC%9D%98-%EC%9C%A0%EB%8B%88%ED%8B%B0-6-%EA%B2%8C%EC%9E%84-%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D-%EC%97%90%EC%84%BC%EC%8A%A4-3%ED%8C%90?code=B8935295136",
       "cover_url": "https://cdn-prod.hanbit.co.kr/books/B8935295136_l.jpg",
-      "published": "",
-      "sort_date": "2025-01-01",
+      "published": "2025.02",
+      "sort_date": "2025-02-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000215787646",
+      "yes24_id": "142763143"
     },
     {
       "id": "eab9b0697ef3",
@@ -9486,10 +9696,12 @@
       "publisher": "한빛미디어",
       "url": "https://www.hanbit.co.kr/books/%EC%86%8C%EB%AC%B8%EB%82%9C-%EB%AA%85%EA%B0%95%EC%9D%98-%EC%86%8C%ED%94%8C%EC%9D%98-%EC%B2%98%EC%9D%8C-%EB%A7%8C%EB%82%9C-%EB%A6%AC%EC%95%A1%ED%8A%B8-3%ED%8C%90?code=B5062051472",
       "cover_url": "https://cdn-prod.hanbit.co.kr/books/997de102-7c86-4265-b39a-80c2bbceb420.jpg",
-      "published": "",
-      "sort_date": "2025-01-01",
-      "year": 2025,
-      "discovered_at": "2026-12-22"
+      "published": "2026.01",
+      "sort_date": "2026-01-01",
+      "year": 2026,
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000218941506",
+      "yes24_id": "172506733"
     },
     {
       "id": "6ae905c54184",
@@ -9497,11 +9709,13 @@
       "publisher": "한빛미디어",
       "url": "https://www.hanbit.co.kr/books/%EC%86%8C%EB%AC%B8%EB%82%9C-%EB%AA%85%EA%B0%95%EC%9D%98-%ED%81%AC%EB%A6%AC%ED%95%B5%ED%8B%B0%EB%B8%8C%EC%9D%98-%ED%95%9C-%EA%B6%8C%EC%9C%BC%EB%A1%9C-%EB%81%9D%EB%82%B4%EB%8A%94-%EC%9B%B9-%ED%95%B4%ED%82%B9-%EB%B0%94%EC%9D%B4%EB%B8%94?code=B5934346178",
       "cover_url": "https://cdn-prod.hanbit.co.kr/books/23a11b33-c2fa-4e76-bf8c-2371beac29b2.jpg",
-      "published": "",
-      "sort_date": "2025-01-01",
+      "published": "2025.10",
+      "sort_date": "2025-10-01",
       "year": 2025,
       "discovered_at": "2026-12-22",
-      "kyobo_id": "S000217570343"
+      "kyobo_id": "S000217570343",
+      "yes24_id": "154076881",
+      "aladin_id": "372259601"
     },
     {
       "id": "18a15d6d8026",
@@ -9509,11 +9723,13 @@
       "publisher": "한빛미디어",
       "url": "https://www.hanbit.co.kr/books/%EC%86%8C%EB%AC%B8%EB%82%9C-%EB%AA%85%EA%B0%95%EC%9D%98-%EA%B9%80%EA%B8%B8%EC%84%B1%EC%9D%98-%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC-%EB%94%A5%EB%8B%A4%EC%9D%B4%EB%B8%8C?code=B9674813480",
       "cover_url": "https://cdn-prod.hanbit.co.kr/books/B9674813480_l.jpg",
-      "published": "",
-      "sort_date": "2025-01-01",
+      "published": "2025.05",
+      "sort_date": "2025-05-01",
       "year": 2025,
       "discovered_at": "2026-12-22",
-      "kyobo_id": "S000216406148"
+      "kyobo_id": "S000216406148",
+      "yes24_id": "146006313",
+      "aladin_id": "363321595"
     },
     {
       "id": "ce32128a3a71",
@@ -9554,7 +9770,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "355222458",
-      "kyobo_id": "S000215131336"
+      "kyobo_id": "S000215131336",
+      "yes24_id": "141195086"
     },
     {
       "id": "aa339cf95825",
@@ -9581,7 +9798,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "354204781",
-      "kyobo_id": "S000215019751"
+      "kyobo_id": "S000215019751",
+      "yes24_id": "140286790"
     },
     {
       "id": "489934560b57",
@@ -9617,7 +9835,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000214172899",
+      "yes24_id": "132919432",
+      "aladin_id": "345937984"
     },
     {
       "id": "5b93ba1824eb",
@@ -9630,7 +9851,8 @@
       "year": 2025,
       "discovered_at": "2026-12-22",
       "aladin_id": "355858708",
-      "yes24_id": "141377702"
+      "yes24_id": "141377702",
+      "kyobo_id": "S000215554441"
     },
     {
       "id": "b3b36f6be415",
@@ -9641,7 +9863,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000220095109",
+      "yes24_id": "190216677",
+      "aladin_id": "394018518"
     },
     {
       "id": "64b54a2e608c",
@@ -9666,7 +9891,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000218942275",
+      "yes24_id": "172573273",
+      "aladin_id": "297447571"
     },
     {
       "id": "f1c1103cfc3a",
@@ -9688,10 +9916,13 @@
       "publisher": "한빛미디어",
       "url": "https://www.hanbit.co.kr/books/%EA%B0%9C%EB%B0%9C%EC%9E%90-%EA%B8%B0%EC%88%A0-%EB%A9%B4%EC%A0%91-%EB%85%B8%ED%8A%B8-%EA%B0%9C%EC%A0%95%ED%8C%90?code=B6812484331",
       "cover_url": "https://cdn-prod.hanbit.co.kr/books/B6812484331_l.jpg",
-      "published": "",
-      "sort_date": "2025-01-01",
+      "published": "2025.04",
+      "sort_date": "2025-04-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "yes24_id": "144553215",
+      "aladin_id": "361736034",
+      "kyobo_id": "S000216231695"
     },
     {
       "id": "f24834b40adc",
@@ -9702,7 +9933,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000214822209",
+      "yes24_id": "139593821",
+      "aladin_id": "352664144"
     },
     {
       "id": "883e2065090c",
@@ -9741,7 +9975,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000221751758",
+      "yes24_id": "199206850",
+      "aladin_id": "405054392"
     },
     {
       "id": "f2d95f31fa45",
@@ -9752,7 +9989,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000214128514",
+      "yes24_id": "132623731",
+      "aladin_id": "345757219"
     },
     {
       "id": "c327376077d4",
@@ -9763,7 +10003,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000214929778",
+      "yes24_id": "139937129",
+      "aladin_id": "353462455"
     },
     {
       "id": "13630fb8e3db",
@@ -9788,7 +10031,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000215917049",
+      "yes24_id": "143081338",
+      "aladin_id": "359409883"
     },
     {
       "id": "75731d653e43",
@@ -9827,7 +10073,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000218797301",
+      "yes24_id": "169349571",
+      "aladin_id": "380821867"
     },
     {
       "id": "289b03c6253e",
@@ -9852,7 +10101,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000213779881",
+      "yes24_id": "128893096",
+      "aladin_id": "342890372"
     },
     {
       "id": "4d9b23df060d",
@@ -9877,7 +10129,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000217035683",
+      "yes24_id": "148903109",
+      "aladin_id": "367694120"
     },
     {
       "id": "f2dc08b2a8aa",
@@ -9899,12 +10154,13 @@
       "publisher": "한빛아카데미",
       "url": "https://www.hanbit.co.kr/books/k-ifrs-%EC%A4%91%EA%B8%89%ED%9A%8C%EA%B3%84-40-%ED%95%98%EA%B6%8C-41?code=B1251889714",
       "cover_url": "https://cdn-prod.hanbit.co.kr/books/d9f0be1d-9bd8-48f1-84d7-b4ca9fb965c2.jpg",
-      "published": "",
-      "sort_date": "2025-01-01",
+      "published": "2025.05",
+      "sort_date": "2025-05-01",
       "year": 2025,
       "discovered_at": "2026-12-22",
       "kyobo_id": "S000216758521",
-      "yes24_id": "147346107"
+      "yes24_id": "147346107",
+      "aladin_id": "365467177"
     },
     {
       "id": "e4750cd4d875",
@@ -9954,7 +10210,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000214077191",
+      "yes24_id": "132165043",
+      "aladin_id": "345345804"
     },
     {
       "id": "569657fa29e5",
@@ -9990,12 +10249,13 @@
       "publisher": "한빛아카데미",
       "url": "https://www.hanbit.co.kr/books/it-cookbook-%ED%8C%8C%EC%9D%B4%EC%8D%AC-%EB%A7%88%EC%8A%A4%ED%84%B0?code=B4608455176",
       "cover_url": "https://cdn-prod.hanbit.co.kr/books/B4608455176_l.jpg",
-      "published": "",
+      "published": "2025.01",
       "sort_date": "2025-01-01",
       "year": 2025,
       "discovered_at": "2026-12-22",
       "yes24_id": "141390139",
-      "aladin_id": "355902182"
+      "aladin_id": "355902182",
+      "kyobo_id": "S000215579197"
     },
     {
       "id": "0b222dd1fda5",
@@ -10006,7 +10266,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000218331542",
+      "yes24_id": "162993187",
+      "aladin_id": "375962402"
     },
     {
       "id": "bb9cd0fb8526",
@@ -10031,7 +10294,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000216971794",
+      "yes24_id": "148429567",
+      "aladin_id": "367138238"
     },
     {
       "id": "c793d211b739",
@@ -10056,7 +10322,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000215142567",
+      "yes24_id": "141218969",
+      "aladin_id": "355324473"
     },
     {
       "id": "8481e550b69f",
@@ -10067,7 +10336,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000215103105",
+      "yes24_id": "141128412",
+      "aladin_id": "354970796"
     },
     {
       "id": "1adc026b07e5",
@@ -10078,7 +10350,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000214711095",
+      "yes24_id": "137094980",
+      "aladin_id": "351773469"
     },
     {
       "id": "9a3b1cd23e17",
@@ -10089,7 +10364,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000215930998",
+      "yes24_id": "143098396",
+      "aladin_id": "359516284"
     },
     {
       "id": "a0f726b6e751",
@@ -10100,7 +10378,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000216065582",
+      "yes24_id": "143762857",
+      "aladin_id": "360737249"
     },
     {
       "id": "61da4a68fae7",
@@ -10108,11 +10389,13 @@
       "publisher": "한빛아카데미",
       "url": "https://www.hanbit.co.kr/books/it-cookbook-%EC%9E%90%EB%B0%94-%EB%A7%88%EC%8A%A4%ED%84%B0?code=B9339123702",
       "cover_url": "https://cdn-prod.hanbit.co.kr/books/0602e2f0-af98-4e38-8326-fceac210fa8d.png",
-      "published": "",
-      "sort_date": "2025-01-01",
+      "published": "2025.12",
+      "sort_date": "2025-12-01",
       "year": 2025,
       "discovered_at": "2026-12-22",
-      "yes24_id": "168380858"
+      "yes24_id": "168380858",
+      "kyobo_id": "S000218778970",
+      "aladin_id": "379859390"
     },
     {
       "id": "7a66947d83b1",
@@ -10137,7 +10420,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000218933840",
+      "yes24_id": "171538857",
+      "aladin_id": "382683926"
     },
     {
       "id": "f6e1625bbbe3",
@@ -10148,7 +10434,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000217022482",
+      "yes24_id": "148837414",
+      "aladin_id": "367617689"
     },
     {
       "id": "2cbdfe0a2fa4",
@@ -10201,7 +10490,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000217098802",
+      "yes24_id": "149421496",
+      "aladin_id": "368175606"
     },
     {
       "id": "8ff022e3cae0",
@@ -10212,7 +10504,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000218576892",
+      "yes24_id": "166401954",
+      "aladin_id": "377732694"
     },
     {
       "id": "dec844c910af",
@@ -10223,7 +10518,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000215079084",
+      "yes24_id": "140839248",
+      "aladin_id": "354735344"
     },
     {
       "id": "a5f2e1fa008a",
@@ -10315,10 +10613,13 @@
       "publisher": "한빛아카데미",
       "url": "https://www.hanbit.co.kr/books/it-cookbook-%EB%94%94%EC%A7%80%ED%84%B8-%EA%B3%B5%ED%95%99-2%ED%8C%90?code=B1058814662",
       "cover_url": "https://cdn-prod.hanbit.co.kr/books/B1058814662_l.jpg",
-      "published": "",
-      "sort_date": "2025-01-01",
-      "year": 2025,
-      "discovered_at": "2026-12-22"
+      "published": "2024.08",
+      "sort_date": "2024-08-01",
+      "year": 2024,
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000213996145",
+      "yes24_id": "130160405",
+      "aladin_id": "344438061"
     },
     {
       "id": "b0a964a732d7",
@@ -10329,7 +10630,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000215112711",
+      "yes24_id": "141185995",
+      "aladin_id": "355180261"
     },
     {
       "id": "65fab4231498",
@@ -10337,11 +10641,13 @@
       "publisher": "한빛아카데미",
       "url": "https://www.hanbit.co.kr/books/it-cookbook-%EB%8D%B0%EC%9D%B4%ED%84%B0-%EB%AA%A8%EB%8D%B8-%ED%95%99%EC%8A%B5%EC%9D%B4%EB%A1%A0%EC%9C%BC%EB%A1%9C-%EB%B0%B0%EC%9A%B0%EB%8A%94-%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D-%EC%9D%B4%EB%A1%A0%EA%B3%BC-%EC%8B%A4%EC%8A%B5?code=B9235231864",
       "cover_url": "https://cdn-prod.hanbit.co.kr/books/fb88f231-90da-4370-8472-018ad67fc842.png",
-      "published": "",
-      "sort_date": "2025-01-01",
-      "year": 2025,
+      "published": "2024.07",
+      "sort_date": "2024-07-01",
+      "year": 2024,
       "discovered_at": "2026-12-22",
-      "kyobo_id": "S000213816760"
+      "kyobo_id": "S000213816760",
+      "yes24_id": "129053708",
+      "aladin_id": "343139713"
     },
     {
       "id": "b99cfe43ea0b",
@@ -10352,7 +10658,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000214883066",
+      "yes24_id": "139786609",
+      "aladin_id": "353093775"
     },
     {
       "id": "eecc9986fc2a",
@@ -10377,7 +10686,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000214507207",
+      "yes24_id": "134781990",
+      "aladin_id": "349393920"
     },
     {
       "id": "9f3b002da384",
@@ -10388,7 +10700,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000213855410",
+      "yes24_id": "129365934",
+      "aladin_id": "343487119"
     },
     {
       "id": "92c8a29542ee",
@@ -10396,10 +10711,13 @@
       "publisher": "한빛아카데미",
       "url": "https://www.hanbit.co.kr/books/it-cookbook-%EA%B8%B0%EC%B4%88-%EC%A0%84%EA%B8%B0%EC%A0%84%EC%9E%90-%EC%97%90%EC%84%BC%EC%8A%A4-40-2%ED%8C%90-41?code=B4351633227",
       "cover_url": "https://cdn-prod.hanbit.co.kr/books/b10fd96e-0047-4cb2-baef-b9928c124fe9.png",
-      "published": "",
-      "sort_date": "2025-01-01",
+      "published": "2025.12",
+      "sort_date": "2025-12-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "yes24_id": "172121165",
+      "aladin_id": "383045625",
+      "kyobo_id": "S000218939831"
     },
     {
       "id": "030bf911e54f",
@@ -10410,7 +10728,10 @@
       "published": "",
       "sort_date": "2025-01-01",
       "year": 2025,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000215012188",
+      "yes24_id": "140242222",
+      "aladin_id": "354091210"
     },
     {
       "id": "b929c0e68afb",
@@ -10446,12 +10767,13 @@
       "publisher": "한빛아카데미",
       "url": "https://www.hanbit.co.kr/books/it-cookbook-c-%EC%96%B8%EC%96%B4-%EB%A7%88%EC%8A%A4%ED%84%B0?code=B4517780938",
       "cover_url": "https://cdn-prod.hanbit.co.kr/books/B4517780938_l.jpg",
-      "published": "",
+      "published": "2025.01",
       "sort_date": "2025-01-01",
       "year": 2025,
       "discovered_at": "2026-12-22",
       "yes24_id": "141218965",
-      "aladin_id": "355338878"
+      "aladin_id": "355338878",
+      "kyobo_id": "S000215142571"
     },
     {
       "id": "42f1a72790fd",
@@ -10523,11 +10845,13 @@
       "publisher": "한빛아카데미",
       "url": "https://www.hanbit.co.kr/books/%EC%88%98%ED%95%99%EC%9D%84-%EC%9E%8A%EC%9D%80-%EC%82%AC%EB%9E%8C%EB%93%A4%EC%9D%84-%EC%9C%84%ED%95%9C-%EC%B2%AB-%EB%B2%88%EC%A7%B8-%EB%85%BC%EB%AC%B8-%ED%86%B5%EA%B3%84?code=B9838134901",
       "cover_url": "https://cdn-prod.hanbit.co.kr/books/B9838134901_l.jpg",
-      "published": "",
-      "sort_date": "2025-01-01",
+      "published": "2025.03",
+      "sort_date": "2025-03-01",
       "year": 2025,
       "discovered_at": "2026-12-22",
-      "kyobo_id": "S000215971327"
+      "kyobo_id": "S000215971327",
+      "yes24_id": "143311440",
+      "aladin_id": "359908550"
     },
     {
       "id": "9dce1fa2aaf5",
@@ -10539,7 +10863,9 @@
       "sort_date": "2024-12-31",
       "year": 2024,
       "discovered_at": "2026-12-22",
-      "yes24_id": "140939077"
+      "yes24_id": "140939077",
+      "aladin_id": "354910137",
+      "kyobo_id": "S000215101692"
     },
     {
       "id": "a5b6253eb6b7",
@@ -10551,7 +10877,9 @@
       "sort_date": "2024-12-31",
       "year": 2024,
       "discovered_at": "2026-12-22",
-      "yes24_id": "140199363"
+      "yes24_id": "140199363",
+      "aladin_id": "353982291",
+      "kyobo_id": "S000215007725"
     },
     {
       "id": "426642570510",
@@ -10563,7 +10891,9 @@
       "sort_date": "2024-12-31",
       "year": 2024,
       "discovered_at": "2026-12-22",
-      "yes24_id": "140199372"
+      "yes24_id": "140199372",
+      "kyobo_id": "S000215007712",
+      "aladin_id": "353982127"
     },
     {
       "id": "d7c8d5b6a4bd",
@@ -10630,7 +10960,9 @@
       "published": "2024.12",
       "sort_date": "2024-12-12",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "yes24_id": "139913428",
+      "aladin_id": "353419355"
     },
     {
       "id": "091baddba225",
@@ -10768,7 +11100,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "aladin_id": "353023413",
-      "kyobo_id": "S000214875791"
+      "kyobo_id": "S000214875791",
+      "yes24_id": "139756586"
     },
     {
       "id": "1274b4ba95df",
@@ -10823,7 +11156,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "aladin_id": "353634346",
-      "kyobo_id": "S000214961072"
+      "kyobo_id": "S000214961072",
+      "yes24_id": "140042388"
     },
     {
       "id": "1c851ca80c79",
@@ -10864,7 +11198,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "aladin_id": "353305062",
-      "kyobo_id": "S000214913402"
+      "kyobo_id": "S000214913402",
+      "yes24_id": "139880801"
     },
     {
       "id": "a5072d3ff63a",
@@ -10876,7 +11211,8 @@
       "sort_date": "2024-11-29",
       "year": 2024,
       "discovered_at": "2026-12-22",
-      "yes24_id": "138519583"
+      "yes24_id": "138519583",
+      "aladin_id": "352313258"
     },
     {
       "id": "3f01185c9be0",
@@ -10903,7 +11239,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "kyobo_id": "S000214756541",
-      "aladin_id": "352231435"
+      "aladin_id": "352231435",
+      "yes24_id": "138333000"
     },
     {
       "id": "77b193a40f55",
@@ -10916,7 +11253,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "kyobo_id": "S000214625766",
-      "aladin_id": "350848406"
+      "aladin_id": "350848406",
+      "yes24_id": "136263729"
     },
     {
       "id": "6ae02890a96a",
@@ -10943,7 +11281,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "aladin_id": "350703160",
-      "yes24_id": "135969836"
+      "yes24_id": "135969836",
+      "kyobo_id": "S000214615809"
     },
     {
       "id": "71044bbe2a57",
@@ -10970,7 +11309,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "aladin_id": "350862391",
-      "kyobo_id": "S000214626173"
+      "kyobo_id": "S000214626173",
+      "yes24_id": "136265534"
     },
     {
       "id": "32242d24ed6a",
@@ -11081,7 +11421,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "aladin_id": "352415367",
-      "kyobo_id": "S000214781090"
+      "kyobo_id": "S000214781090",
+      "yes24_id": "138929285"
     },
     {
       "id": "282cebce79a1",
@@ -11121,7 +11462,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "kyobo_id": "S000214614738",
-      "aladin_id": "350692273"
+      "aladin_id": "350692273",
+      "yes24_id": "135967948"
     },
     {
       "id": "ada721f07c1c",
@@ -11134,7 +11476,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "kyobo_id": "S000214567357",
-      "aladin_id": "350079487"
+      "aladin_id": "350079487",
+      "yes24_id": "135444334"
     },
     {
       "id": "4902f0b05fdc",
@@ -11161,7 +11504,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "kyobo_id": "S000214428194",
-      "aladin_id": "348551774"
+      "aladin_id": "348551774",
+      "yes24_id": "133976775"
     },
     {
       "id": "e2a1b606cc08",
@@ -11495,7 +11839,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "kyobo_id": "S000214419886",
-      "aladin_id": "348268338"
+      "aladin_id": "348268338",
+      "yes24_id": "133892049"
     },
     {
       "id": "b3901cdfcd7e",
@@ -11536,7 +11881,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "aladin_id": "345777045",
-      "kyobo_id": "S000214145193"
+      "kyobo_id": "S000214145193",
+      "yes24_id": "132756874"
     },
     {
       "id": "721441fa768a",
@@ -11715,7 +12061,10 @@
       "published": "2024.08",
       "sort_date": "2024-08-30",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000214054373",
+      "yes24_id": "131946216",
+      "aladin_id": "345271073"
     },
     {
       "id": "8d661eb39fc8",
@@ -11728,7 +12077,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "kyobo_id": "S000214036165",
-      "aladin_id": "344816454"
+      "aladin_id": "344816454",
+      "yes24_id": "130705168"
     },
     {
       "id": "61ca3c560879",
@@ -11741,7 +12091,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "kyobo_id": "S000214004379",
-      "aladin_id": "344567892"
+      "aladin_id": "344567892",
+      "yes24_id": "130211166"
     },
     {
       "id": "9456875e4a7b",
@@ -11754,7 +12105,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "kyobo_id": "S000213953456",
-      "aladin_id": "344063644"
+      "aladin_id": "344063644",
+      "yes24_id": "130027463"
     },
     {
       "id": "e64bed414508",
@@ -11921,7 +12273,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "aladin_id": "344434758",
-      "yes24_id": "130160248"
+      "yes24_id": "130160248",
+      "kyobo_id": "S000213996094"
     },
     {
       "id": "6533af5b32ff",
@@ -12046,7 +12399,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "aladin_id": "344742247",
-      "yes24_id": "130478971"
+      "yes24_id": "130478971",
+      "kyobo_id": "S000214016400"
     },
     {
       "id": "f446f80bdc2c",
@@ -12114,7 +12468,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "kyobo_id": "S000213854828",
-      "aladin_id": "343361287"
+      "aladin_id": "343361287",
+      "yes24_id": "129160082"
     },
     {
       "id": "3be2166fbf2c",
@@ -12125,7 +12480,9 @@
       "published": "2024.07",
       "sort_date": "2024-07-30",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "yes24_id": "129133723",
+      "aladin_id": "343343674"
     },
     {
       "id": "cacffc6a25ba",
@@ -12151,7 +12508,8 @@
       "sort_date": "2024-07-15",
       "year": 2024,
       "discovered_at": "2026-12-22",
-      "aladin_id": "342912532"
+      "aladin_id": "342912532",
+      "yes24_id": "128897247"
     },
     {
       "id": "4de02bb38c0b",
@@ -12234,7 +12592,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "aladin_id": "342409753",
-      "kyobo_id": "S000213720494"
+      "kyobo_id": "S000213720494",
+      "yes24_id": "128645931"
     },
     {
       "id": "5eb9f8515d4c",
@@ -12261,7 +12620,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "aladin_id": "343123678",
-      "yes24_id": "129048645"
+      "yes24_id": "129048645",
+      "kyobo_id": "S000213816181"
     },
     {
       "id": "6ef725ad47a0",
@@ -12384,7 +12744,9 @@
       "published": "2024.06",
       "sort_date": "2024-06-28",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "yes24_id": "128134081",
+      "aladin_id": "341791341"
     },
     {
       "id": "b7d1915f9254",
@@ -12397,7 +12759,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "kyobo_id": "S000213585471",
-      "aladin_id": "341535883"
+      "aladin_id": "341535883",
+      "yes24_id": "127925147"
     },
     {
       "id": "0a28820d6b35",
@@ -12410,7 +12773,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "kyobo_id": "S000213540335",
-      "aladin_id": "341179250"
+      "aladin_id": "341179250",
+      "yes24_id": "127086566"
     },
     {
       "id": "c4f0698c4fc1",
@@ -12435,7 +12799,9 @@
       "published": "2024.06",
       "sort_date": "2024-06-17",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "yes24_id": "126871758",
+      "aladin_id": "340545043"
     },
     {
       "id": "59a29cf532d8",
@@ -12448,7 +12814,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "kyobo_id": "S000213378433",
-      "aladin_id": "340144461"
+      "aladin_id": "340144461",
+      "yes24_id": "126715267"
     },
     {
       "id": "05418ddb4e49",
@@ -12475,7 +12842,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "aladin_id": "341677507",
-      "yes24_id": "128104868"
+      "yes24_id": "128104868",
+      "kyobo_id": "S000213615987"
     },
     {
       "id": "e0dcfe566319",
@@ -12627,7 +12995,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "aladin_id": "340722334",
-      "kyobo_id": "S000213474520"
+      "kyobo_id": "S000213474520",
+      "yes24_id": "126954019"
     },
     {
       "id": "f7bc331217cb",
@@ -12694,7 +13063,10 @@
       "published": "2024.05",
       "sort_date": "2024-05-31",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000213500672",
+      "yes24_id": "127005375",
+      "aladin_id": "340940532"
     },
     {
       "id": "66930f341f45",
@@ -12707,7 +13079,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "kyobo_id": "S000213355775",
-      "aladin_id": "340021387"
+      "aladin_id": "340021387",
+      "yes24_id": "126680333"
     },
     {
       "id": "7fbf196241dc",
@@ -12734,7 +13107,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "kyobo_id": "S000213378762",
-      "aladin_id": "340143209"
+      "aladin_id": "340143209",
+      "yes24_id": "126715268"
     },
     {
       "id": "e8545f69c1e8",
@@ -12761,7 +13135,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "kyobo_id": "S000213185396",
-      "aladin_id": "339015380"
+      "aladin_id": "339015380",
+      "yes24_id": "126356006"
     },
     {
       "id": "0fb9edd30646",
@@ -13026,7 +13401,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "aladin_id": "339704292",
-      "yes24_id": "126581925"
+      "yes24_id": "126581925",
+      "kyobo_id": "S000213304452"
     },
     {
       "id": "96c6b074a6a1",
@@ -13053,7 +13429,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "aladin_id": "339684077",
-      "kyobo_id": "S000213304122"
+      "kyobo_id": "S000213304122",
+      "yes24_id": "126579542"
     },
     {
       "id": "0502f48678f2",
@@ -13080,7 +13457,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "kyobo_id": "S000213080089",
-      "aladin_id": "338478038"
+      "aladin_id": "338478038",
+      "yes24_id": "126158349"
     },
     {
       "id": "4aac7151acbf",
@@ -13107,7 +13485,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "kyobo_id": "S000213094403",
-      "aladin_id": "338557808"
+      "aladin_id": "338557808",
+      "yes24_id": "126181068"
     },
     {
       "id": "02eff3ba62a4",
@@ -13132,7 +13511,9 @@
       "published": "2024.04",
       "sort_date": "2024-04-22",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "yes24_id": "125692722",
+      "aladin_id": "337049980"
     },
     {
       "id": "05dbaa6891eb",
@@ -13436,7 +13817,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "aladin_id": "338246198",
-      "yes24_id": "126047835"
+      "yes24_id": "126047835",
+      "kyobo_id": "S000213044450"
     },
     {
       "id": "c73e3a0f9f8c",
@@ -13477,7 +13859,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "aladin_id": "338394581",
-      "kyobo_id": "S000213057051"
+      "kyobo_id": "S000213057051",
+      "yes24_id": "126114513"
     },
     {
       "id": "25e0469eb6eb",
@@ -13489,7 +13872,8 @@
       "sort_date": "2024-04-01",
       "year": 2024,
       "discovered_at": "2026-12-22",
-      "aladin_id": "337070599"
+      "aladin_id": "337070599",
+      "kyobo_id": "S000001805029"
     },
     {
       "id": "e50ae355f357",
@@ -13542,7 +13926,8 @@
       "published": "2024.03",
       "sort_date": "2024-03-25",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "aladin_id": "336579613"
     },
     {
       "id": "68fd8d579b6a",
@@ -13567,7 +13952,8 @@
       "published": "2024.03",
       "sort_date": "2024-03-20",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "aladin_id": "335744139"
     },
     {
       "id": "9c4aa565bad5",
@@ -13940,7 +14326,9 @@
       "published": "2024.02",
       "sort_date": "2024-02-29",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "yes24_id": "125028024",
+      "aladin_id": "334197900"
     },
     {
       "id": "b80a06045882",
@@ -13951,7 +14339,9 @@
       "published": "2024.02",
       "sort_date": "2024-02-29",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "yes24_id": "125085603",
+      "aladin_id": "334643558"
     },
     {
       "id": "1a610bc8dded",
@@ -14268,7 +14658,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "aladin_id": "333751539",
-      "kyobo_id": "S000212266758"
+      "kyobo_id": "S000212266758",
+      "yes24_id": "124939147"
     },
     {
       "id": "607539c0c829",
@@ -14321,7 +14712,10 @@
       "published": "2024.01",
       "sort_date": "2024-01-31",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000211930141",
+      "yes24_id": "124574883",
+      "aladin_id": "332270201"
     },
     {
       "id": "d78b208e8dd1",
@@ -14370,7 +14764,8 @@
       "published": "2024.01",
       "sort_date": "2024-01-25",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "aladin_id": "331643324"
     },
     {
       "id": "db90a8d63833",
@@ -14408,7 +14803,9 @@
       "published": "2024.01",
       "sort_date": "2024-01-15",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "yes24_id": "124574885",
+      "aladin_id": "332269149"
     },
     {
       "id": "d393a93bd504",
@@ -14433,7 +14830,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000212853505",
+      "yes24_id": "125709726",
+      "aladin_id": "337111805"
     },
     {
       "id": "d95baf470f8b",
@@ -14444,7 +14844,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000212216152",
+      "yes24_id": "124821050",
+      "aladin_id": "333236426"
     },
     {
       "id": "11d862291322",
@@ -14455,7 +14858,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000213435960",
+      "yes24_id": "126805136",
+      "aladin_id": "340358498"
     },
     {
       "id": "c0c8c8e94e55",
@@ -14466,7 +14872,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000211775988",
+      "yes24_id": "124302881",
+      "aladin_id": "331021617"
     },
     {
       "id": "7a67f31fe01f",
@@ -14477,7 +14886,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000212717136",
+      "yes24_id": "125450896",
+      "aladin_id": "336138740"
     },
     {
       "id": "446149568fae",
@@ -14530,7 +14942,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000214845618",
+      "yes24_id": "139703862",
+      "aladin_id": "352898592"
     },
     {
       "id": "ce2daf902e23",
@@ -14541,7 +14956,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000214212042",
+      "yes24_id": "133218136",
+      "aladin_id": "346369474"
     },
     {
       "id": "d965fcfef8d0",
@@ -14567,7 +14985,9 @@
       "sort_date": "2024-01-01",
       "year": 2024,
       "discovered_at": "2026-12-22",
-      "yes24_id": "134606418"
+      "yes24_id": "134606418",
+      "kyobo_id": "S000214471074",
+      "aladin_id": "349201536"
     },
     {
       "id": "946512b4293d",
@@ -14606,7 +15026,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000214146018",
+      "yes24_id": "132759525",
+      "aladin_id": "345783119"
     },
     {
       "id": "9f9cd1781e65",
@@ -14631,7 +15054,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000214847242",
+      "yes24_id": "139709711",
+      "aladin_id": "352921028"
     },
     {
       "id": "fa2e36e8561f",
@@ -14656,7 +15082,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000214164107",
+      "yes24_id": "132891586",
+      "aladin_id": "345905396"
     },
     {
       "id": "760874065826",
@@ -14667,7 +15096,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000213330265",
+      "yes24_id": "126643792",
+      "aladin_id": "339900675"
     },
     {
       "id": "52b40cea59d8",
@@ -14678,7 +15110,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000212414805",
+      "yes24_id": "125087447",
+      "aladin_id": "334643459"
     },
     {
       "id": "996d4551df44",
@@ -14703,7 +15138,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000212853100",
+      "yes24_id": "125677017",
+      "aladin_id": "300340913"
     },
     {
       "id": "8be41df9ce26",
@@ -14714,7 +15152,9 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000214579758",
+      "aladin_id": "350483212"
     },
     {
       "id": "7493f9a7d970",
@@ -14806,7 +15246,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000212309808",
+      "yes24_id": "124991927",
+      "aladin_id": "333996945"
     },
     {
       "id": "f3ad2007e706",
@@ -14833,7 +15276,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "aladin_id": "330835165",
-      "kyobo_id": "S000211752108"
+      "kyobo_id": "S000211752108",
+      "yes24_id": "124257401"
     },
     {
       "id": "af59ab71367f",
@@ -14900,7 +15344,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000212569890",
+      "yes24_id": "125131637",
+      "aladin_id": "334930074"
     },
     {
       "id": "2e45df3054bf",
@@ -14939,7 +15386,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000212175486",
+      "yes24_id": "124738846",
+      "aladin_id": "332897107"
     },
     {
       "id": "225ecd8b13d6",
@@ -14961,10 +15411,11 @@
       "publisher": "위키북스",
       "url": "https://wikibook.co.kr/edar",
       "cover_url": "https://wikibook.co.kr/images/cover/s/9791158395483.jpg",
-      "published": "",
-      "sort_date": "2024-01-01",
+      "published": "2024.08",
+      "sort_date": "2024-08-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "aladin_id": "345480064"
     },
     {
       "id": "1d0e29778369",
@@ -14977,7 +15428,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "aladin_id": "332457329",
-      "kyobo_id": "S000211970134"
+      "kyobo_id": "S000211970134",
+      "yes24_id": "124613400"
     },
     {
       "id": "a3300e9ed349",
@@ -14999,10 +15451,11 @@
       "publisher": "위키북스",
       "url": "https://wikibook.co.kr/opar",
       "cover_url": "https://wikibook.co.kr/images/cover/s/9791158395520.jpg",
-      "published": "",
-      "sort_date": "2024-01-01",
+      "published": "2024.11",
+      "sort_date": "2024-11-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "aladin_id": "351576819"
     },
     {
       "id": "038b1ed993a5",
@@ -15013,7 +15466,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000212265209",
+      "yes24_id": "124926558",
+      "aladin_id": "333723908"
     },
     {
       "id": "3ddf04ca06ff",
@@ -15038,7 +15494,9 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "yes24_id": "140456813",
+      "aladin_id": "354504023"
     },
     {
       "id": "e8ffc6119671",
@@ -15049,7 +15507,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000213719624",
+      "yes24_id": "128265103",
+      "aladin_id": "342188122"
     },
     {
       "id": "a2f274362e9d",
@@ -15060,7 +15521,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000061776758",
+      "yes24_id": "126644616",
+      "aladin_id": "339892098"
     },
     {
       "id": "2e5fce67779f",
@@ -15071,7 +15535,9 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "yes24_id": "125540914",
+      "aladin_id": "336296193"
     },
     {
       "id": "3ca0918d8b5c",
@@ -15098,7 +15564,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "aladin_id": "330404121",
-      "kyobo_id": "S000211656186"
+      "kyobo_id": "S000211656186",
+      "yes24_id": "124138645"
     },
     {
       "id": "9da52ccdaad2",
@@ -15125,7 +15592,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "aladin_id": "331081225",
-      "kyobo_id": "S000211780665"
+      "kyobo_id": "S000211780665",
+      "yes24_id": "124317588"
     },
     {
       "id": "48559fecd702",
@@ -15149,7 +15617,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000211921323",
+      "yes24_id": "124536002",
+      "aladin_id": "332096961"
     },
     {
       "id": "c97b156f430f",
@@ -15160,7 +15631,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000213669503",
+      "yes24_id": "128219988",
+      "aladin_id": "342086784"
     },
     {
       "id": "5ff07502a7d7",
@@ -15171,7 +15645,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000212414862",
+      "yes24_id": "125087525",
+      "aladin_id": "334651269"
     },
     {
       "id": "bb4e2e277aef",
@@ -15198,7 +15675,8 @@
       "year": 2024,
       "discovered_at": "2026-12-22",
       "aladin_id": "331968772",
-      "yes24_id": "124503175"
+      "yes24_id": "124503175",
+      "kyobo_id": "S000211907900"
     },
     {
       "id": "f53ea6bd097b",
@@ -15235,7 +15713,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000213834501",
+      "yes24_id": "129060594",
+      "aladin_id": "343167207"
     },
     {
       "id": "b26cd0c76468",
@@ -15270,7 +15751,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000213683944",
+      "yes24_id": "128268689",
+      "aladin_id": "342206481"
     },
     {
       "id": "0a1b03352da3",
@@ -15306,7 +15790,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000212260682",
+      "yes24_id": "124923182",
+      "aladin_id": "333716967"
     },
     {
       "id": "92f9bd314dd7",
@@ -15357,7 +15844,9 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000212380714",
+      "yes24_id": "125027721"
     },
     {
       "id": "bad0298a3e71",
@@ -15368,7 +15857,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000211992400",
+      "yes24_id": "124625874",
+      "aladin_id": "332507415"
     },
     {
       "id": "bd23623b119e",
@@ -15379,7 +15871,10 @@
       "published": "",
       "sort_date": "2024-01-01",
       "year": 2024,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000215009642",
+      "yes24_id": "140199091",
+      "aladin_id": "353985398"
     },
     {
       "id": "3794bb712c71",
@@ -15505,7 +16000,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "330131780",
-      "yes24_id": "124060697"
+      "yes24_id": "124060697",
+      "kyobo_id": "S000211614884"
     },
     {
       "id": "92c6f022342f",
@@ -15615,7 +16111,8 @@
       "sort_date": "2023-12-01",
       "year": 2023,
       "discovered_at": "2026-12-22",
-      "aladin_id": "330275782"
+      "aladin_id": "330275782",
+      "yes24_id": "124106026"
     },
     {
       "id": "153b0d131a40",
@@ -15642,7 +16139,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "330456495",
-      "yes24_id": "124145740"
+      "yes24_id": "124145740",
+      "kyobo_id": "S000211686144"
     },
     {
       "id": "adbebb71dcd8",
@@ -15866,7 +16364,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "326967117",
-      "kyobo_id": "S000210537188"
+      "kyobo_id": "S000210537188",
+      "yes24_id": "123034354"
     },
     {
       "id": "ac75b7884827",
@@ -15893,7 +16392,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "329205368",
-      "yes24_id": "123758142"
+      "yes24_id": "123758142",
+      "kyobo_id": "S000211497054"
     },
     {
       "id": "a7826d107be5",
@@ -16111,7 +16611,8 @@
       "published": "2023.10",
       "sort_date": "2023-10-12",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "aladin_id": "325411858"
     },
     {
       "id": "1a53b1f54065",
@@ -16150,7 +16651,8 @@
       "published": "2023.10",
       "sort_date": "2023-10-05",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "aladin_id": "324754977"
     },
     {
       "id": "823489248383",
@@ -16191,7 +16693,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "326340238",
-      "kyobo_id": "S000210397750"
+      "kyobo_id": "S000210397750",
+      "yes24_id": "122890814"
     },
     {
       "id": "c2748b443fc7",
@@ -16358,7 +16861,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "325344095",
-      "yes24_id": "122669622"
+      "yes24_id": "122669622",
+      "kyobo_id": "S000209550309"
     },
     {
       "id": "ccc47e3ec104",
@@ -16385,7 +16889,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "325850483",
-      "yes24_id": "122785602"
+      "yes24_id": "122785602",
+      "kyobo_id": "S000001804872"
     },
     {
       "id": "57402d3ac5e6",
@@ -16479,7 +16984,10 @@
       "published": "2023.09",
       "sort_date": "2023-09-22",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000209027923",
+      "yes24_id": "122428270",
+      "aladin_id": "324460596"
     },
     {
       "id": "cc4468d42fbb",
@@ -16548,7 +17056,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "324694744",
-      "yes24_id": "122477832"
+      "yes24_id": "122477832",
+      "kyobo_id": "S000209155964"
     },
     {
       "id": "cf5567acd890",
@@ -16729,7 +17238,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "324746298",
-      "yes24_id": "122489975"
+      "yes24_id": "122489975",
+      "kyobo_id": "S000209169679"
     },
     {
       "id": "aa8f27d4f5e4",
@@ -17025,7 +17535,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "322861661",
-      "yes24_id": "121808330"
+      "yes24_id": "121808330",
+      "kyobo_id": "S000208586444"
     },
     {
       "id": "bcdba35b797a",
@@ -17038,7 +17549,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "322491418",
-      "yes24_id": "121576615"
+      "yes24_id": "121576615",
+      "kyobo_id": "S000208494266"
     },
     {
       "id": "587172c63961",
@@ -17121,7 +17633,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "322486774",
-      "kyobo_id": "S000208490185"
+      "kyobo_id": "S000208490185",
+      "yes24_id": "121567288"
     },
     {
       "id": "6a08c981afaf",
@@ -17176,7 +17689,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "322486368",
-      "yes24_id": "121569664"
+      "yes24_id": "121569664",
+      "kyobo_id": "S000208494003"
     },
     {
       "id": "6836366cd4d1",
@@ -17322,7 +17836,10 @@
       "published": "2023.07",
       "sort_date": "2023-07-13",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000203106549",
+      "yes24_id": "120193259",
+      "aladin_id": "320535901"
     },
     {
       "id": "4a13a3819802",
@@ -17333,7 +17850,8 @@
       "published": "2023.07",
       "sort_date": "2023-07-11",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "aladin_id": "320536607"
     },
     {
       "id": "2a04346b0dc3",
@@ -17387,7 +17905,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "319986526",
-      "yes24_id": "119948664"
+      "yes24_id": "119948664",
+      "kyobo_id": "S000202971472"
     },
     {
       "id": "96bc6c3c646a",
@@ -17539,7 +18058,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "320897444",
-      "yes24_id": "120481636"
+      "yes24_id": "120481636",
+      "kyobo_id": "S000203243798"
     },
     {
       "id": "ec35ab3569bf",
@@ -17594,7 +18114,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "320124939",
-      "yes24_id": "119978254"
+      "yes24_id": "119978254",
+      "kyobo_id": "S000202987110"
     },
     {
       "id": "7161b1949035",
@@ -17607,7 +18128,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "320671973",
-      "yes24_id": "120246951"
+      "yes24_id": "120246951",
+      "kyobo_id": "S000203170741"
     },
     {
       "id": "46a1a99dc418",
@@ -17688,7 +18210,8 @@
       "published": "2023.06",
       "sort_date": "2023-06-30",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "aladin_id": "319980732"
     },
     {
       "id": "aa2c7088a02c",
@@ -17763,7 +18286,10 @@
       "published": "2023.06",
       "sort_date": "2023-06-07",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000202597822",
+      "yes24_id": "119423926",
+      "aladin_id": "318181425"
     },
     {
       "id": "31395cd009b7",
@@ -17832,7 +18358,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "318446714",
-      "yes24_id": "119503402"
+      "yes24_id": "119503402",
+      "kyobo_id": "S000202630914"
     },
     {
       "id": "3860884a1a10",
@@ -17929,7 +18456,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "317906454",
-      "kyobo_id": "S000202521361"
+      "kyobo_id": "S000202521361",
+      "yes24_id": "119287779"
     },
     {
       "id": "70c13df93875",
@@ -18136,7 +18664,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "316006037",
-      "kyobo_id": "S000201849991"
+      "kyobo_id": "S000201849991",
+      "yes24_id": "118680644"
     },
     {
       "id": "b1909a46fb5c",
@@ -18230,7 +18759,10 @@
       "published": "2023.05",
       "sort_date": "2023-05-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000201770637",
+      "yes24_id": "118608559",
+      "aladin_id": "315742108"
     },
     {
       "id": "20cf24dd751b",
@@ -18299,7 +18831,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "316293075",
-      "yes24_id": "118715425"
+      "yes24_id": "118715425",
+      "kyobo_id": "S000201901251"
     },
     {
       "id": "d4151327b7ce",
@@ -18312,7 +18845,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "316504539",
-      "yes24_id": "118828151"
+      "yes24_id": "118828151",
+      "kyobo_id": "S000202036491"
     },
     {
       "id": "e1fb2e9a62ea",
@@ -18339,7 +18873,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "316531179",
-      "yes24_id": "118841433"
+      "yes24_id": "118841433",
+      "kyobo_id": "S000202041076"
     },
     {
       "id": "7325315343d5",
@@ -18559,7 +19094,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "315018315",
-      "kyobo_id": "S000201485097"
+      "kyobo_id": "S000201485097",
+      "yes24_id": "118440555"
     },
     {
       "id": "c2301dc09998",
@@ -18818,7 +19354,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "313563300",
-      "yes24_id": "118042593"
+      "yes24_id": "118042593",
+      "kyobo_id": "S000201323866"
     },
     {
       "id": "df21a9410cf3",
@@ -18859,7 +19396,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "312469347",
-      "kyobo_id": "S000201187039"
+      "kyobo_id": "S000201187039",
+      "yes24_id": "117762049"
     },
     {
       "id": "598c6775de83",
@@ -18900,7 +19438,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "312912153",
-      "yes24_id": "117864725"
+      "yes24_id": "117864725",
+      "kyobo_id": "S000201229363"
     },
     {
       "id": "078765d792dd",
@@ -18941,7 +19480,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "312204749",
-      "yes24_id": "117721420"
+      "yes24_id": "117721420",
+      "kyobo_id": "S000201158760"
     },
     {
       "id": "ce60dd7370d2",
@@ -19010,7 +19550,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "312181656",
-      "kyobo_id": "S000201140848"
+      "kyobo_id": "S000201140848",
+      "yes24_id": "117713965"
     },
     {
       "id": "8adee136c90f",
@@ -19106,7 +19647,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "313405468",
-      "kyobo_id": "S000201309935"
+      "kyobo_id": "S000201309935",
+      "yes24_id": "118005198"
     },
     {
       "id": "71b119b7e966",
@@ -19498,7 +20040,8 @@
       "published": "2023.01",
       "sort_date": "2023-01-30",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000200764041"
     },
     {
       "id": "a30dcbc1252f",
@@ -19548,7 +20091,10 @@
       "published": "2023.01",
       "sort_date": "2023-01-19",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000200687472",
+      "yes24_id": "117008136",
+      "aladin_id": "309058341"
     },
     {
       "id": "d1cae44723ec",
@@ -19559,7 +20105,8 @@
       "published": "2023.01",
       "sort_date": "2023-01-10",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "yes24_id": "116725053"
     },
     {
       "id": "99c547d86825",
@@ -19606,7 +20153,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000202252289",
+      "yes24_id": "118982111",
+      "aladin_id": "316888980"
     },
     {
       "id": "257a422a9451",
@@ -19617,7 +20167,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000200826830",
+      "yes24_id": "117188655",
+      "aladin_id": "309951280"
     },
     {
       "id": "8728924dce3d",
@@ -19628,7 +20181,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000211338172",
+      "yes24_id": "123648436",
+      "aladin_id": "328820307"
     },
     {
       "id": "60aec82ca1a6",
@@ -19639,7 +20195,9 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000208981368",
+      "yes24_id": "122338517"
     },
     {
       "id": "ce596ca6fc88",
@@ -19650,7 +20208,9 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000209621066",
+      "yes24_id": "122689344"
     },
     {
       "id": "c69811dba8e0",
@@ -19661,7 +20221,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000211781483",
+      "yes24_id": "124315764",
+      "aladin_id": "331078916"
     },
     {
       "id": "6707a4f47b18",
@@ -19722,7 +20285,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000200126103",
+      "yes24_id": "115096537",
+      "aladin_id": "303941551"
     },
     {
       "id": "bb17eea118bb",
@@ -19733,7 +20299,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000201558138",
+      "yes24_id": "118523424",
+      "aladin_id": "315354750"
     },
     {
       "id": "8c8f5b4ed010",
@@ -19769,7 +20338,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000202039327",
+      "yes24_id": "118827280",
+      "aladin_id": "316493887"
     },
     {
       "id": "c3ba1cffe305",
@@ -19780,7 +20352,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000211340031",
+      "yes24_id": "123656505",
+      "aladin_id": "328859785"
     },
     {
       "id": "d0a99574c615",
@@ -19791,7 +20366,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000201321810",
+      "yes24_id": "118040925",
+      "aladin_id": "313554334"
     },
     {
       "id": "e590cd243df4",
@@ -19814,7 +20392,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000211023577",
+      "yes24_id": "123270122",
+      "aladin_id": "327909421"
     },
     {
       "id": "6daad51c1ae7",
@@ -19875,7 +20456,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000201305611",
+      "yes24_id": "117986059",
+      "aladin_id": "313372863"
     },
     {
       "id": "a06635e1c73d",
@@ -19886,7 +20470,8 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000208470136"
     },
     {
       "id": "d4b69a5c39fa",
@@ -19899,7 +20484,8 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "aladin_id": "309216604",
-      "yes24_id": "116993111"
+      "yes24_id": "116993111",
+      "kyobo_id": "S000200736790"
     },
     {
       "id": "71a0f8ee5f3a",
@@ -19924,7 +20510,8 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000201096309"
     },
     {
       "id": "d3d36a410927",
@@ -19935,7 +20522,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000200713483",
+      "yes24_id": "116967878",
+      "aladin_id": "309100006"
     },
     {
       "id": "336870a03fcc",
@@ -19946,7 +20536,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000201856223",
+      "yes24_id": "118685906",
+      "aladin_id": "316060015"
     },
     {
       "id": "d27ac1d57a1e",
@@ -19985,7 +20578,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000202623822",
+      "yes24_id": "119487845",
+      "aladin_id": "318388464"
     },
     {
       "id": "44469bcb7c1d",
@@ -20010,7 +20606,8 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000218941506"
     },
     {
       "id": "8e12a636d3d8",
@@ -20070,7 +20667,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000202624488",
+      "yes24_id": "119489575",
+      "aladin_id": "318395831"
     },
     {
       "id": "fa8141706ec6",
@@ -20109,7 +20709,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000202596905",
+      "yes24_id": "119319406",
+      "aladin_id": "317987700"
     },
     {
       "id": "524d9bb071cd",
@@ -20280,7 +20883,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000201216761",
+      "yes24_id": "117846020",
+      "aladin_id": "312820560"
     },
     {
       "id": "e868d6f92446",
@@ -20305,7 +20911,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000208872180",
+      "yes24_id": "122192882",
+      "aladin_id": "323849416"
     },
     {
       "id": "4454a17b4721",
@@ -20330,7 +20939,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000201080505",
+      "yes24_id": "117591340",
+      "aladin_id": "311387049"
     },
     {
       "id": "c36f52ae6b2c",
@@ -20352,7 +20964,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000221751758",
+      "yes24_id": "199206850",
+      "aladin_id": "405054392"
     },
     {
       "id": "0b4095daf4c5",
@@ -20374,7 +20989,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000202975327",
+      "yes24_id": "119963146",
+      "aladin_id": "320034752"
     },
     {
       "id": "88d83e2f47f5",
@@ -20451,7 +21069,8 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "aladin_id": "326517421"
     },
     {
       "id": "2cf709f5d54a",
@@ -20484,7 +21103,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000201039629",
+      "yes24_id": "117501842",
+      "aladin_id": "311073244"
     },
     {
       "id": "1dc076613744",
@@ -20509,7 +21131,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000211597650",
+      "yes24_id": "124019247",
+      "aladin_id": "329957678"
     },
     {
       "id": "b2878a566025",
@@ -20520,7 +21145,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000208488727",
+      "yes24_id": "121562166",
+      "aladin_id": "322445593"
     },
     {
       "id": "c576787f1d3f",
@@ -20531,7 +21159,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000211812092",
+      "yes24_id": "124397660",
+      "aladin_id": "331442527"
     },
     {
       "id": "5038bcb9b988",
@@ -20584,7 +21215,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000201014372",
+      "yes24_id": "117444244",
+      "aladin_id": "310812077"
     },
     {
       "id": "dd8f42ab7877",
@@ -20595,7 +21229,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000211830160",
+      "yes24_id": "124425168",
+      "aladin_id": "331579225"
     },
     {
       "id": "3ea978f78bfa",
@@ -20606,7 +21243,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000211623330",
+      "yes24_id": "124095448",
+      "aladin_id": "330261779"
     },
     {
       "id": "f97d350b1467",
@@ -20631,7 +21271,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000201875654",
+      "yes24_id": "118702056",
+      "aladin_id": "316095049"
     },
     {
       "id": "421a968e31ff",
@@ -20642,7 +21285,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000200787366",
+      "yes24_id": "117122496",
+      "aladin_id": "309703573"
     },
     {
       "id": "89fb20bfbd00",
@@ -20667,7 +21313,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000210700078",
+      "yes24_id": "123146699",
+      "aladin_id": "327345216"
     },
     {
       "id": "c24bae5ae1c2",
@@ -20706,7 +21355,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000201160935",
+      "yes24_id": "117723321",
+      "aladin_id": "312230223"
     },
     {
       "id": "7ac66d7ac169",
@@ -20731,7 +21383,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000211780865",
+      "yes24_id": "124326403",
+      "aladin_id": "331097333"
     },
     {
       "id": "1689dbc1ce1c",
@@ -20742,7 +21397,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000208431687",
+      "yes24_id": "121507427",
+      "aladin_id": "322205968"
     },
     {
       "id": "bb4fe299434f",
@@ -20803,7 +21461,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000201033151",
+      "yes24_id": "117499329",
+      "aladin_id": "311051907"
     },
     {
       "id": "e93cb0eb013d",
@@ -20814,7 +21475,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000201033323",
+      "yes24_id": "117499341",
+      "aladin_id": "311052595"
     },
     {
       "id": "8234c1c820f0",
@@ -20825,7 +21489,10 @@
       "published": "",
       "sort_date": "2023-01-01",
       "year": 2023,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000211557294",
+      "yes24_id": "123949182",
+      "aladin_id": "329772230"
     },
     {
       "id": "17e49eecc83a",
@@ -20849,7 +21516,8 @@
       "published": "2022.12",
       "sort_date": "2022-12-20",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000200437346"
     },
     {
       "id": "1228706137a3",
@@ -21029,7 +21697,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "307093504",
-      "yes24_id": "116413707"
+      "yes24_id": "116413707",
+      "kyobo_id": "S000200484058"
     },
     {
       "id": "c645f8c388e8",
@@ -21083,7 +21752,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "307211163",
-      "yes24_id": "116414925"
+      "yes24_id": "116414925",
+      "kyobo_id": "S000200485297"
     },
     {
       "id": "df2127e6e8c7",
@@ -21124,7 +21794,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "307821847",
-      "kyobo_id": "S000200552174"
+      "kyobo_id": "S000200552174",
+      "yes24_id": "116598818"
     },
     {
       "id": "600b03246a89",
@@ -21219,7 +21890,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "304371832",
-      "kyobo_id": "S000200178292"
+      "kyobo_id": "S000200178292",
+      "yes24_id": "115209526"
     },
     {
       "id": "f06ff0c2ec16",
@@ -21244,7 +21916,10 @@
       "published": "2022.11",
       "sort_date": "2022-11-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000200135229",
+      "yes24_id": "115145923",
+      "aladin_id": "304080382"
     },
     {
       "id": "88d32f42ef17",
@@ -21271,7 +21946,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "303889456",
-      "kyobo_id": "S000200103262"
+      "kyobo_id": "S000200103262",
+      "yes24_id": "115082096"
     },
     {
       "id": "eabd13290b57",
@@ -21522,7 +22198,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "304821241",
-      "yes24_id": "115330064"
+      "yes24_id": "115330064",
+      "kyobo_id": "S000200236483"
     },
     {
       "id": "12278441e2aa",
@@ -21654,7 +22331,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "302305154",
-      "kyobo_id": "S000061896610"
+      "kyobo_id": "S000061896610",
+      "yes24_id": "113805274"
     },
     {
       "id": "041d8f81c95d",
@@ -21904,7 +22582,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "303440033",
-      "yes24_id": "114897933"
+      "yes24_id": "114897933",
+      "kyobo_id": "S000200063322"
     },
     {
       "id": "13abd523e95d",
@@ -22027,7 +22706,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "301533857",
-      "yes24_id": "112931387"
+      "yes24_id": "112931387",
+      "kyobo_id": "S000061838548"
     },
     {
       "id": "ce4fd674aa87",
@@ -22180,7 +22860,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "301538431",
-      "yes24_id": "112938949"
+      "yes24_id": "112938949",
+      "kyobo_id": "S000061838547"
     },
     {
       "id": "d30a360016aa",
@@ -22207,7 +22888,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "301383556",
-      "kyobo_id": "S000061776273"
+      "kyobo_id": "S000061776273",
+      "yes24_id": "112893907"
     },
     {
       "id": "ad4beae4dd3f",
@@ -22232,7 +22914,9 @@
       "published": "2022.08",
       "sort_date": "2022-08-30",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000221329726",
+      "aladin_id": "402287241"
     },
     {
       "id": "8b3c51fd7774",
@@ -22353,7 +23037,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "299499729",
-      "kyobo_id": "S000061584147"
+      "kyobo_id": "S000061584147",
+      "yes24_id": "111715397"
     },
     {
       "id": "680a52d71e41",
@@ -22366,7 +23051,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "299155096",
-      "yes24_id": "111401115"
+      "yes24_id": "111401115",
+      "kyobo_id": "S000061584858"
     },
     {
       "id": "d0918bdf0879",
@@ -22434,7 +23120,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "299499634",
-      "yes24_id": "111707258"
+      "yes24_id": "111707258",
+      "kyobo_id": "S000061584864"
     },
     {
       "id": "62bba5093a3b",
@@ -22503,7 +23190,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "299230041",
-      "kyobo_id": "S000061584146"
+      "kyobo_id": "S000061584146",
+      "yes24_id": "111419862"
     },
     {
       "id": "c2a0018e91a5",
@@ -22558,7 +23246,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "299619169",
-      "yes24_id": "111744610"
+      "yes24_id": "111744610",
+      "kyobo_id": "S000061584860"
     },
     {
       "id": "ccef304370cc",
@@ -22697,7 +23386,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "299540191",
-      "yes24_id": "111724253"
+      "yes24_id": "111724253",
+      "kyobo_id": "S000061584862"
     },
     {
       "id": "3c24d9f1adb2",
@@ -22710,7 +23400,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "299582174",
-      "yes24_id": "111735981"
+      "yes24_id": "111735981",
+      "kyobo_id": "S000061584863"
     },
     {
       "id": "42057146864d",
@@ -22735,7 +23426,8 @@
       "published": "2022.07",
       "sort_date": "2022-07-29",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000061532577"
     },
     {
       "id": "25173d62af22",
@@ -22803,7 +23495,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "297585140",
-      "yes24_id": "110544435"
+      "yes24_id": "110544435",
+      "kyobo_id": "S000061425722"
     },
     {
       "id": "55355399d384",
@@ -22830,7 +23523,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "297272330",
-      "yes24_id": "110410558"
+      "yes24_id": "110410558",
+      "kyobo_id": "S000061352306"
     },
     {
       "id": "9b5360d0df9e",
@@ -22843,7 +23537,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "297980595",
-      "yes24_id": "110689887"
+      "yes24_id": "110689887",
+      "kyobo_id": "S000061450341"
     },
     {
       "id": "5ef01124dbf5",
@@ -22912,7 +23607,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "297230617",
-      "kyobo_id": "S000219305571"
+      "kyobo_id": "S000219305571",
+      "yes24_id": "179717384"
     },
     {
       "id": "fe42bb2d9964",
@@ -22980,7 +23676,8 @@
       "sort_date": "2022-06-30",
       "year": 2022,
       "discovered_at": "2026-12-22",
-      "aladin_id": "296893396"
+      "aladin_id": "296893396",
+      "kyobo_id": "S000061351987"
     },
     {
       "id": "8e94aaeb372f",
@@ -23032,7 +23729,9 @@
       "published": "2022.06",
       "sort_date": "2022-06-14",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "yes24_id": "110106225",
+      "aladin_id": "296437994"
     },
     {
       "id": "e098a4cc5ce8",
@@ -23087,7 +23786,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "296560717",
-      "yes24_id": "110141162"
+      "yes24_id": "110141162",
+      "kyobo_id": "S000061352303"
     },
     {
       "id": "2328b8e00e4a",
@@ -23128,7 +23828,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "296976761",
-      "kyobo_id": "S000060622746"
+      "kyobo_id": "S000060622746",
+      "yes24_id": "110282214"
     },
     {
       "id": "8de1d71a659f",
@@ -23544,7 +24245,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "294933336",
-      "yes24_id": "109589835"
+      "yes24_id": "109589835",
+      "kyobo_id": "S000061352301"
     },
     {
       "id": "1b2afe0c3862",
@@ -23669,7 +24371,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "293980271",
-      "yes24_id": "109145438"
+      "yes24_id": "109145438",
+      "kyobo_id": "S000060625361"
     },
     {
       "id": "978456c38d1b",
@@ -23738,7 +24441,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "293979467",
-      "yes24_id": "109145302"
+      "yes24_id": "109145302",
+      "kyobo_id": "S000060625364"
     },
     {
       "id": "60da0c6807f5",
@@ -24142,7 +24846,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "292509384",
-      "yes24_id": "108802330"
+      "yes24_id": "108802330",
+      "kyobo_id": "S000001805120"
     },
     {
       "id": "40ac8f204b1d",
@@ -24155,7 +24860,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "291558299",
-      "yes24_id": "108466244"
+      "yes24_id": "108466244",
+      "kyobo_id": "S000001805119"
     },
     {
       "id": "4cb05b541231",
@@ -24166,7 +24872,10 @@
       "published": "2022.03",
       "sort_date": "2022-03-31",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000216353566",
+      "yes24_id": "145612410",
+      "aladin_id": "362817476"
     },
     {
       "id": "c51ddc94d4a1",
@@ -24302,7 +25011,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "291483172",
-      "kyobo_id": "S000001033131"
+      "kyobo_id": "S000001033131",
+      "yes24_id": "108450351"
     },
     {
       "id": "1dddbf9145e0",
@@ -24385,7 +25095,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "290912359",
-      "kyobo_id": "S000001033132"
+      "kyobo_id": "S000001033132",
+      "yes24_id": "108202966"
     },
     {
       "id": "2ce985918452",
@@ -24551,7 +25262,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "288533199",
-      "yes24_id": "107007551"
+      "yes24_id": "107007551",
+      "kyobo_id": "S000001805106"
     },
     {
       "id": "4cf4b95d1c35",
@@ -24672,7 +25384,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "286897210",
-      "yes24_id": "106224620"
+      "yes24_id": "106224620",
+      "kyobo_id": "S000001805096"
     },
     {
       "id": "d21d79d7d549",
@@ -24755,7 +25468,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "288786463",
-      "kyobo_id": "S000001033128"
+      "kyobo_id": "S000001033128",
+      "yes24_id": "107077663"
     },
     {
       "id": "f66066893bf3",
@@ -24810,7 +25524,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "287782820",
-      "yes24_id": "106541013"
+      "yes24_id": "106541013",
+      "kyobo_id": "S000001805095"
     },
     {
       "id": "bb86411b8825",
@@ -24971,7 +25686,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000061352349",
+      "yes24_id": "109625396",
+      "aladin_id": "294996715"
     },
     {
       "id": "b5b64652a8c0",
@@ -24996,7 +25714,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000001810483",
+      "yes24_id": "108192370",
+      "aladin_id": "290892473"
     },
     {
       "id": "80f7335332ea",
@@ -25045,7 +25766,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000061352356",
+      "yes24_id": "110225436",
+      "aladin_id": "296797217"
     },
     {
       "id": "821e0c949db7",
@@ -25056,7 +25780,9 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "yes24_id": "108553612",
+      "aladin_id": "291695905"
     },
     {
       "id": "51d1d72264a7",
@@ -25140,7 +25866,9 @@
       "sort_date": "2022-01-01",
       "year": 2022,
       "discovered_at": "2026-12-22",
-      "yes24_id": "112198304"
+      "yes24_id": "112198304",
+      "kyobo_id": "S000061695654",
+      "aladin_id": "300270391"
     },
     {
       "id": "9d7778fff916",
@@ -25167,7 +25895,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "286128779",
-      "kyobo_id": "S000001033126"
+      "kyobo_id": "S000001033126",
+      "yes24_id": "105982099"
     },
     {
       "id": "5dc5d9f971f5",
@@ -25192,7 +25921,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000001743848",
+      "yes24_id": "107073044",
+      "aladin_id": "288756849"
     },
     {
       "id": "c7d5b813d233",
@@ -25241,7 +25973,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "286907622",
-      "kyobo_id": "S000001033129"
+      "kyobo_id": "S000001033129",
+      "yes24_id": "106225986"
     },
     {
       "id": "c8f9e5bc8e3a",
@@ -25263,7 +25996,9 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000001810460",
+      "yes24_id": "105894873"
     },
     {
       "id": "cfdb49fe9b61",
@@ -25276,7 +26011,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "284996231",
-      "yes24_id": "105642025"
+      "yes24_id": "105642025",
+      "kyobo_id": "S000001805092"
     },
     {
       "id": "8901d764f2a0",
@@ -25289,7 +26025,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "286684632",
-      "kyobo_id": "S000001033130"
+      "kyobo_id": "S000001033130",
+      "yes24_id": "106175772"
     },
     {
       "id": "ade01eb535a9",
@@ -25300,7 +26037,9 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "yes24_id": "107091375",
+      "aladin_id": "288835350"
     },
     {
       "id": "b90565cd0dfc",
@@ -25339,7 +26078,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000061425679",
+      "yes24_id": "110545050",
+      "aladin_id": "297584603"
     },
     {
       "id": "09264cb0b729",
@@ -25361,7 +26103,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000061897223",
+      "yes24_id": "113461202",
+      "aladin_id": "301820865"
     },
     {
       "id": "82e2d23b5034",
@@ -25372,7 +26117,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000001645086",
+      "yes24_id": "107688774",
+      "aladin_id": "289766855"
     },
     {
       "id": "579583c14552",
@@ -25476,7 +26224,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000001810489",
+      "yes24_id": "107978117",
+      "aladin_id": "290374947"
     },
     {
       "id": "695814bc97a7",
@@ -25501,7 +26252,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000200560111",
+      "yes24_id": "116614657",
+      "aladin_id": "307898523"
     },
     {
       "id": "596cf358ba49",
@@ -25514,7 +26268,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "286301190",
-      "kyobo_id": "S000001033122"
+      "kyobo_id": "S000001033122",
+      "yes24_id": "106014230"
     },
     {
       "id": "40f59254a791",
@@ -25553,7 +26308,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000001645095",
+      "yes24_id": "105999009",
+      "aladin_id": "286224655"
     },
     {
       "id": "0aeb3605f782",
@@ -25589,7 +26347,9 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000061694629",
+      "aladin_id": "300366402"
     },
     {
       "id": "5bf30106c098",
@@ -25601,7 +26361,9 @@
       "sort_date": "2022-01-01",
       "year": 2022,
       "discovered_at": "2026-12-22",
-      "kyobo_id": "S000200567050"
+      "kyobo_id": "S000200567050",
+      "yes24_id": "116617876",
+      "aladin_id": "307928376"
     },
     {
       "id": "9d43f95f2a9a",
@@ -25612,7 +26374,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000061757615",
+      "yes24_id": "112377305",
+      "aladin_id": "300859744"
     },
     {
       "id": "b3bf3875abbf",
@@ -25623,7 +26388,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000001693779",
+      "yes24_id": "105391206",
+      "aladin_id": "284204062"
     },
     {
       "id": "a067c932b6bc",
@@ -25634,7 +26402,8 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000061352061"
     },
     {
       "id": "38560a41fbaf",
@@ -25645,7 +26414,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000061532592",
+      "yes24_id": "111098408",
+      "aladin_id": "298627008"
     },
     {
       "id": "1ba1df914f51",
@@ -25667,7 +26439,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000218942275",
+      "yes24_id": "172573273",
+      "aladin_id": "297447571"
     },
     {
       "id": "bc5e6d1f2e1b",
@@ -25689,7 +26464,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000001743864",
+      "yes24_id": "106009846",
+      "aladin_id": "286268266"
     },
     {
       "id": "928c15a46f5f",
@@ -25714,7 +26492,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000200655273",
+      "yes24_id": "116894018",
+      "aladin_id": "308797390"
     },
     {
       "id": "8f606d4b3951",
@@ -25753,7 +26534,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000061352059",
+      "yes24_id": "109308450",
+      "aladin_id": "294376389"
     },
     {
       "id": "610785c8dfda",
@@ -25764,7 +26548,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000001743866",
+      "yes24_id": "108412920",
+      "aladin_id": "291370218"
     },
     {
       "id": "e4d07de7b0f1",
@@ -25867,7 +26654,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000061757614",
+      "yes24_id": "112373495",
+      "aladin_id": "300837921"
     },
     {
       "id": "efdef6829d08",
@@ -25878,7 +26668,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000200395555",
+      "yes24_id": "115992141",
+      "aladin_id": "306319445"
     },
     {
       "id": "bf56ddaf7f60",
@@ -25889,7 +26682,8 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "aladin_id": "308121505"
     },
     {
       "id": "307653162168",
@@ -25900,7 +26694,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000001743862",
+      "yes24_id": "105863903",
+      "aladin_id": "285751617"
     },
     {
       "id": "58f24050d7bb",
@@ -25911,7 +26708,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000061450196",
+      "yes24_id": "110691565",
+      "aladin_id": "297992049"
     },
     {
       "id": "29b2480c5d91",
@@ -26019,7 +26819,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000061352064",
+      "yes24_id": "110374254",
+      "aladin_id": "297253517"
     },
     {
       "id": "0bb346b6deff",
@@ -26058,7 +26861,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000001743857",
+      "yes24_id": "107032255",
+      "aladin_id": "288598094"
     },
     {
       "id": "b2d90de6c442",
@@ -26069,7 +26875,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000001743843",
+      "yes24_id": "106370307",
+      "aladin_id": "287246238"
     },
     {
       "id": "587a45e1fb5c",
@@ -26080,7 +26889,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000001743844",
+      "yes24_id": "106350013",
+      "aladin_id": "287154959"
     },
     {
       "id": "ea56b6c2121b",
@@ -26091,7 +26903,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000200418111",
+      "yes24_id": "116050207",
+      "aladin_id": "306575499"
     },
     {
       "id": "c5913bad1d43",
@@ -26172,7 +26987,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000061352062",
+      "yes24_id": "110329031",
+      "aladin_id": "297117238"
     },
     {
       "id": "be7a56365ec1",
@@ -26197,7 +27015,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000060624796",
+      "yes24_id": "110328996",
+      "aladin_id": "297114431"
     },
     {
       "id": "31b295ba9f2d",
@@ -26222,7 +27043,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000001743845",
+      "yes24_id": "105504683",
+      "aladin_id": "284602728"
     },
     {
       "id": "088e982a949e",
@@ -26257,7 +27081,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "284854414",
-      "yes24_id": "105606757"
+      "yes24_id": "105606757",
+      "kyobo_id": "S000001805088"
     },
     {
       "id": "b08da4a3a9d8",
@@ -26306,7 +27131,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "286372312",
-      "yes24_id": "106031520"
+      "yes24_id": "106031520",
+      "kyobo_id": "S000001805091"
     },
     {
       "id": "1c49ff568705",
@@ -26381,7 +27207,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "286769894",
-      "yes24_id": "106190072"
+      "yes24_id": "106190072",
+      "kyobo_id": "S000202041076"
     },
     {
       "id": "5d62daca074d",
@@ -26406,7 +27233,10 @@
       "published": "",
       "sort_date": "2022-01-01",
       "year": 2022,
-      "discovered_at": "2026-12-22"
+      "discovered_at": "2026-12-22",
+      "kyobo_id": "S000061776756",
+      "yes24_id": "112608098",
+      "aladin_id": "301102635"
     },
     {
       "id": "abd73993d734",
@@ -26419,7 +27249,8 @@
       "year": 2022,
       "discovered_at": "2026-12-22",
       "aladin_id": "285545402",
-      "kyobo_id": "S000001033125"
+      "kyobo_id": "S000001033125",
+      "yes24_id": "105803863"
     },
     {
       "id": "3f704ff4cc29",
