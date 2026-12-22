@@ -1,7 +1,5 @@
 """교보문고·예스24·알라딘 도서 상품 ID 수집 및 매칭기."""
 
-from __future__ import annotations
-
 import argparse
 import logging
 import re
@@ -34,8 +32,6 @@ STORE_FIELDS: Tuple[Tuple[str, str], ...] = (
     ("yes24", "yes24_id"),
     ("aladin", "aladin_id"),
 )
-
-LEGACY_URL_FIELDS: Tuple[str, ...] = ("kyobo_url", "yes24_url", "aladin_url")
 
 KYOBO_PBCM_CODES: Dict[str, str] = {
     "길벗": "PB00947",
@@ -177,7 +173,6 @@ def _is_ebook_title(raw_title: str, badge_text: str = "") -> bool:
 class StoreEntry:
     title: str
     item_id: str
-    publisher: str
     published: str = ""
 
 
@@ -259,7 +254,7 @@ def parse_kyobo_search_html(html: str, publisher: Optional[str] = None) -> List[
         date_el = item.select_one(".prod_publish .date")
         published = _clean_text(date_el.get_text(" ", strip=True) if date_el else "")
         seen_ids.add(item_id)
-        entries.append(StoreEntry(title=title, item_id=item_id, publisher=found_pub, published=published))
+        entries.append(StoreEntry(title=title, item_id=item_id, published=published))
     return entries
 
 
@@ -292,7 +287,7 @@ def parse_yes24_search_html(html: str, publisher: Optional[str] = None) -> List[
         date_el = unit.select_one(".info_date")
         published = _clean_text(date_el.get_text(" ", strip=True) if date_el else "")
         seen_ids.add(item_id)
-        entries.append(StoreEntry(title=title, item_id=item_id, publisher=found_pub, published=published))
+        entries.append(StoreEntry(title=title, item_id=item_id, published=published))
     return entries
 
 
@@ -322,7 +317,7 @@ def parse_aladin_search_html(html: str, publisher: Optional[str] = None) -> List
         dm = _KR_YM_RE.search(meta)
         published = _clean_text(dm.group(0)) if dm else ""
         seen_ids.add(item_id)
-        entries.append(StoreEntry(title=title, item_id=item_id, publisher=publisher or "", published=published))
+        entries.append(StoreEntry(title=title, item_id=item_id, published=published))
     return entries
 
 
@@ -519,11 +514,6 @@ def _best_entry_match_obj(target_title: str, entries: List[StoreEntry]) -> Optio
     return best_entry
 
 
-def _best_entry_match(target_title: str, entries: List[StoreEntry]) -> str:
-    matched = _best_entry_match_obj(target_title, entries)
-    return matched.item_id if matched else ""
-
-
 def lookup_single_book_entry(
     store: str,
     publisher: str,
@@ -549,7 +539,7 @@ def lookup_single_book_entry(
         url = f"https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord={q}"
         parser = parse_aladin_search_html
     else:
-        return StoreEntry(title="", item_id="", publisher="")
+        return StoreEntry(title="", item_id="")
 
     try:
         resp = session.get(url, timeout=_REQUEST_TIMEOUT)
@@ -559,7 +549,7 @@ def lookup_single_book_entry(
         logger.debug("단건 조회 실패 (%s / %s / %s): %s", store, publisher, title, exc)
         return None
     matched = _best_entry_match_obj(title, entries)
-    return matched if matched is not None else StoreEntry(title="", item_id="", publisher="")
+    return matched if matched is not None else StoreEntry(title="", item_id="")
 
 
 def lookup_single_book(
@@ -588,12 +578,8 @@ def enrich_records_bulk(
     updated = 0
 
     try:
-        # 1) 레거시 *_url 키 제거 및 알라딘 원본 URL에서 aladin_id 즉시 추출
+        # 1) 알라딘 원본 URL에서 aladin_id 즉시 추출
         for rec in records:
-            for legacy in LEGACY_URL_FIELDS:
-                if legacy in rec:
-                    del rec[legacy]
-                    updated += 1
             if not rec.get("aladin_id") and "aladin.co.kr" in (rec.get("url") or ""):
                 aid = extract_aladin_id(rec.get("url", ""))
                 if aid:

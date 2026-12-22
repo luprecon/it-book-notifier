@@ -18,7 +18,6 @@ from archive import (
     canonical_title,
     load_archive,
     merge_records,
-    normalize_publisher,
     parse_published_date,
     save_archive,
 )
@@ -29,13 +28,9 @@ from scrapers import (
     _make_session,
     _normalize_cover_url,
     _normalize_url,
-    _upgrade_aladin_cover,
-    fetch_aladin,
     fetch_gilbut,
-    fetch_hanbit,
     fetch_onlybook,
     fetch_rss,
-    fetch_wikibook,
     is_excluded,
 )
 
@@ -557,7 +552,7 @@ def run_backfill(min_year: int = 2022) -> None:
                             url=it.url,
                             color=it.color,
                             published=it.published,
-                            cover_url=_upgrade_aladin_cover(hit.cover_url),
+                            cover_url=hit.cover_url,
                         )
                     collected_records.append(book_item_to_record(it, discovered_at=today))
             if new_on_page == 0 or (years and max(years) < min_year):

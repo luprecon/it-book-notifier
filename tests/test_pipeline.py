@@ -94,13 +94,13 @@ class StateTests(unittest.TestCase):
 class HealthcheckTests(unittest.TestCase):
     def test_warning_triggers_on_error_and_zero_raw_only(self) -> None:
         err_result = PublisherResult(
-            publisher="A", books=[], raw_count=0, excluded_count=0, error="timeout"
+            publisher="A", books=[], raw_count=0, error="timeout"
         )
         zero_result = PublisherResult(
-            publisher="B", books=[], raw_count=0, excluded_count=0
+            publisher="B", books=[], raw_count=0
         )
         filtered_out_result = PublisherResult(
-            publisher="C", books=[], raw_count=5, excluded_count=5
+            publisher="C", books=[], raw_count=5
         )
         self.assertIsNotNone(err_result.warning)
         self.assertIn("수집 실패", err_result.warning or "")
@@ -618,7 +618,6 @@ class StoreLinksTests(unittest.TestCase):
         mock_lookup.return_value = StoreEntry(
             title="출간일 없는 책",
             item_id="33333",
-            publisher="위키북스",
             published="2026년 08월",
         )
         changed = enrich_missing_store_links(max_books=5)

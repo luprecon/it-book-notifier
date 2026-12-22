@@ -87,11 +87,9 @@ def _fetch_aladin_easyspub_covers(
             if not title or is_excluded(title):
                 continue
             img_el = box.select_one("img.front_cover[src]") or box.select_one(".cover_area img[src]")
-            cover_url = _upgrade_aladin_cover(
-                _normalize_cover_url(
-                    img_el.get("src", "") if img_el else "",
-                    "https://www.aladin.co.kr/",
-                )
+            cover_url = _normalize_cover_url(
+                img_el.get("src", "") if img_el else "",
+                "https://www.aladin.co.kr/",
             )
             if not cover_url:
                 continue
@@ -179,7 +177,6 @@ class PublisherResult:
     publisher: str
     books: List[BookItem]
     raw_count: int
-    excluded_count: int
     error: Optional[str] = None
 
     @property
@@ -548,7 +545,6 @@ def fetch_publisher(pub: PublisherFeed, session: requests.Session) -> PublisherR
             publisher=pub.name,
             books=[],
             raw_count=0,
-            excluded_count=0,
             error=f"지원하지 않는 수집 타입 ({pub.kind})",
         )
 
@@ -560,7 +556,6 @@ def fetch_publisher(pub: PublisherFeed, session: requests.Session) -> PublisherR
             publisher=pub.name,
             books=[],
             raw_count=0,
-            excluded_count=0,
             error=str(exc),
         )
 
@@ -584,7 +579,6 @@ def fetch_publisher(pub: PublisherFeed, session: requests.Session) -> PublisherR
         publisher=pub.name,
         books=valid_items,
         raw_count=len(raw_items),
-        excluded_count=excluded_count,
     )
 
 
