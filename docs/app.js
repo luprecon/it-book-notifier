@@ -733,6 +733,86 @@ function closeBookModal() {
   lastFocusedElement = null;
 }
 
+const DESC_BULLET_RE = /^([●○■□◆◇▶▷►▸★☆✓✔☑•‣▪▫◎⊙\-·])\s+(\S.*)$/;
+const DESC_NOTE_RE = /^([※*])\s+(\S.*)$/;
+
+function renderModalDescription(rawDesc) {
+  const container = document.createElement("div");
+  container.className = "desc-blocks";
+
+  const lines = String(rawDesc || "").split(/\r?\n/);
+  let currentList = null;
+  let hasContent = false;
+
+  const closeList = () => {
+    currentList = null;
+  };
+
+  for (const raw of lines) {
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      // 불릿 항목 사이의 단일 빈 줄은 다음 줄이 같은 불릿 목록인지 보고 유지/종료 판단
+      continue;
+    }
+
+    const bulletMatch = trimmed.match(DESC_BULLET_RE);
+    if (bulletMatch) {
+      if (!currentList) {
+        currentList = document.createElement("ul");
+        currentList.className = "desc-bullet-list";
+        container.appendChild(currentList);
+      }
+      const li = document.createElement("li");
+      li.className = "desc-bullet-item";
+
+      const marker = document.createElement("span");
+      marker.className = "desc-bullet-marker";
+      marker.setAttribute("aria-hidden", "true");
+      marker.textContent = bulletMatch[1];
+
+      const body = document.createElement("span");
+      body.className = "desc-bullet-text";
+      body.textContent = bulletMatch[2];
+
+      li.append(marker, body);
+      currentList.appendChild(li);
+      hasContent = true;
+      continue;
+    }
+
+    closeList();
+
+    const noteMatch = trimmed.match(DESC_NOTE_RE);
+    if (noteMatch) {
+      const note = document.createElement("p");
+      note.className = "desc-note";
+
+      const marker = document.createElement("span");
+      marker.className = "desc-note-marker";
+      marker.setAttribute("aria-hidden", "true");
+      marker.textContent = noteMatch[1];
+
+      const body = document.createElement("span");
+      body.className = "desc-bullet-text";
+      body.textContent = noteMatch[2];
+
+      note.append(marker, body);
+      container.appendChild(note);
+      hasContent = true;
+      continue;
+    }
+
+    const para = document.createElement("p");
+    para.className = "desc-para";
+    para.textContent = trimmed;
+    container.appendChild(para);
+    hasContent = true;
+  }
+
+  elModalDesc.replaceChildren(container);
+  return hasContent;
+}
+
 const BIO_RECENT_LINE_RE = /^최근작\s*:/;
 const BIO_INLINE_TOGGLE_RE = /\s+(?:접기|더보기|펼쳐보기)\s*$/;
 const BIO_ROLE_HEADER_RE = /\((?:지은이|옮긴이|감수|엮은이|그림|글|역)\)\s*$/;
@@ -889,12 +969,11 @@ async function openBookModal(book, triggerEl) {
   }
   renderModalMeta(book, detail);
 
-  const hasDesc = Boolean(detail && detail.description);
+  const hasDesc = Boolean(detail && detail.description && renderModalDescription(detail.description));
   const hasAuthorBio = Boolean(detail && detail.author_bio && renderModalAuthorBio(detail.author_bio));
   const hasToc = Boolean(detail && detail.toc);
 
   if (hasDesc) {
-    elModalDesc.textContent = detail.description;
     elModalDescSection.hidden = false;
   }
   if (hasAuthorBio) {

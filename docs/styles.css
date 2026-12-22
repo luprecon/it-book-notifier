@@ -1150,6 +1150,64 @@ body.modal-open {
   overflow-wrap: anywhere;
 }
 
+.desc-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  white-space: normal;
+}
+
+.desc-para {
+  margin: 0;
+  line-height: 1.7;
+  color: var(--text);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.desc-bullet-list {
+  margin: 2px 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.desc-bullet-item,
+.desc-note {
+  display: grid;
+  grid-template-columns: 1.25em minmax(0, 1fr);
+  column-gap: 4px;
+  align-items: start;
+  line-height: 1.65;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.desc-bullet-marker {
+  color: var(--text-muted);
+  font-size: 0.92em;
+  line-height: inherit;
+  text-align: center;
+  user-select: none;
+}
+
+.desc-bullet-text {
+  min-width: 0;
+}
+
+.desc-note {
+  margin: 2px 0 0;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.desc-note-marker {
+  text-align: center;
+  user-select: none;
+}
+
 .modal-toc-details {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-control);
