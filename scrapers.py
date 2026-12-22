@@ -37,7 +37,72 @@ _DATE_RE = re.compile(r"\d{4}\.\d{2}\.\d{2}")
 _ISO_DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 _KR_YEAR_MONTH_RE = re.compile(r"\d{4}년\s*\d{1,2}월")
 _EASYSPUB_BRAND_COOKIE = quote("pub001A02이지스퍼블리싱")
+_EASYSPUB_ALADIN_URL = (
+    "https://www.aladin.co.kr/search/wsearchresult.aspx"
+    "?PublisherSearch=%EC%9D%B4%EC%A7%80%EC%8A%A4%ED%8D%BC%EB%B8%94%EB%A6%AC%EC%8B%B1@48022"
+    "&BranchType=1&SortOrder=5"
+)
+_ALADIN_COVER_SIZE_RE = re.compile(r"(image\.aladin\.co\.kr/.+?)/cover\d+/")
+_EDITION_TAIL_RE = re.compile(
+    r"[\s\-─━—:\(\[]*(?:전면\s*개정(?:\s*\d*\s*판)?|개정\s*\d*\s*판|제?\s*\d+\s*판|\d+\s*/\s*e)\s*[\)\]]*$",
+    re.I,
+)
+_NON_KEY_CHAR_RE = re.compile(r"[^0-9a-z가-힣]+")
 _HTML_IMG_SRC_RE = re.compile(r'<img[^>]+src=["\']([^"\']+)["\']', re.I)
+
+
+def _upgrade_aladin_cover(url: str) -> str:
+    """알라딘 2D 정면 표지 URL을 고해상도(cover500) 경로로 상향."""
+    if not url:
+        return ""
+    return _ALADIN_COVER_SIZE_RE.sub(r"\1/cover500/", url)
+
+
+def _easyspub_title_keys(title: str) -> Tuple[str, str]:
+    """이지스퍼블리싱-알라딘 표지 매칭용 (전체 키, 판수 제거 기본 키) 반환."""
+    cleaned = _clean_text(title)
+    full_key = _NON_KEY_CHAR_RE.sub("", cleaned.lower())
+    base_title = _EDITION_TAIL_RE.sub("", cleaned).strip()
+    base_key = _NON_KEY_CHAR_RE.sub("", base_title.lower())
+    return full_key, base_key or full_key
+
+
+def _fetch_aladin_easyspub_covers(
+    session: requests.Session,
+) -> Tuple[Dict[str, str], Dict[str, str]]:
+    """알라딘에서 이지스퍼블리싱 2D 정면 표지 매핑을 수집 (실패 시 빈 매핑 반환)."""
+    exact_map: Dict[str, str] = {}
+    base_map: Dict[str, str] = {}
+    try:
+        resp = session.get(_EASYSPUB_ALADIN_URL, timeout=REQUEST_TIMEOUT_SECONDS)
+        resp.raise_for_status()
+        html = resp.content.decode("utf-8", errors="replace")
+        soup = BeautifulSoup(html, "html.parser")
+        for box in soup.select("div.ss_book_box"):
+            a = box.select_one('a.bo3[href*="wproduct.aspx?ItemId="]')
+            if a is None:
+                continue
+            title = _clean_text(a.get_text(" ", strip=True))
+            if not title or is_excluded(title):
+                continue
+            img_el = box.select_one("img.front_cover[src]") or box.select_one(".cover_area img[src]")
+            cover_url = _upgrade_aladin_cover(
+                _normalize_cover_url(
+                    img_el.get("src", "") if img_el else "",
+                    "https://www.aladin.co.kr/",
+                )
+            )
+            if not cover_url:
+                continue
+            full_key, base_key = _easyspub_title_keys(title)
+            if full_key and full_key not in exact_map:
+                exact_map[full_key] = cover_url
+            if base_key and base_key not in base_map:
+                base_map[base_key] = cover_url
+    except Exception as exc:
+        logger.warning("알라딘 이지스퍼블리싱 2D 표지 조회 실패(공식 표지로 대체): %s", exc)
+        return {}, {}
+    return exact_map, base_map
 
 
 def _normalize_cover_url(raw_url: str, base_url: str = "") -> str:
@@ -355,6 +420,9 @@ def fetch_aladin(pub: PublisherFeed, session: requests.Session) -> List[BookItem
 
 
 def fetch_easyspub(pub: PublisherFeed, session: requests.Session) -> List[BookItem]:
+    # 공식 페이지 요청 전에 알라딘 2D 정면 표지 매핑을 조회 (실패 시 공식 표지 유지)
+    exact_covers, base_covers = _fetch_aladin_easyspub_covers(session)
+
     resp = session.get(
         pub.url,
         timeout=REQUEST_TIMEOUT_SECONDS,
@@ -391,6 +459,8 @@ def fetch_easyspub(pub: PublisherFeed, session: requests.Session) -> List[BookIt
             img_el.get("src", "") if img_el else "",
             "https://www.easyspub.co.kr/",
         )
+        full_key, base_key = _easyspub_title_keys(title)
+        cover_url = exact_covers.get(full_key) or base_covers.get(base_key) or cover_url
 
         if not title or len(title) < 2 or not full_url or full_url in seen_urls:
             continue

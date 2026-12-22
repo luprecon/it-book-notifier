@@ -29,6 +29,7 @@ from scrapers import (
     _make_session,
     _normalize_cover_url,
     _normalize_url,
+    _upgrade_aladin_cover,
     fetch_aladin,
     fetch_gilbut,
     fetch_hanbit,
@@ -58,6 +59,7 @@ _ALADIN_PUBLISHER_IDS: Dict[str, str] = {
     "위키북스": "위키북스@20415",
     "프리렉": "프리렉@8202",
     "에이콘출판": "에이콘출판@7509",
+    "이지스퍼블리싱": "이지스퍼블리싱@48022",
 }
 
 
@@ -285,9 +287,11 @@ def _fetch_official_cards_no_limit(
 
 def _strip_edition_suffix(title: str) -> str:
     return re.sub(
-        r"\s*[\(\[](?:개정|전면|\d+판|\d+/e).*?[\)\]]|\s+(?:개정\s*\d*판|\d+판|\d+/e)$",
+        r"[\s\-─━—:\(\[]*(?:전면\s*개정(?:\s*\d*\s*판)?|개정\s*\d*\s*판|제?\s*\d+\s*판|\d+\s*/\s*e)\s*[\)\]]*$"
+        r"|\s*[\(\[](?:개정|전면|\d+판|\d+/e).*?[\)\]]",
         "",
         title,
+        flags=re.I,
     ).strip()
 
 
@@ -507,7 +511,28 @@ def run_backfill(min_year: int = 2022) -> None:
                 if not is_excluded(it.title):
                     collected_records.append(book_item_to_record(it, discovered_at=today))
 
-        # 2. 이지스퍼블리싱 (POST 페이지네이션)
+        # 2. 이지스퍼블리싱 (POST 페이지네이션 + 알라딘 2D 정면 표지 보강)
+        easys_aladin = _paginate_aladin(
+            publisher_name="이지스퍼블리싱",
+            publisher_query="이지스퍼블리싱",
+            session=session,
+            min_year=min_year - 1,
+            max_pages=20,
+            category_id=None,
+            color=pub_by_name["이지스퍼블리싱"].color,
+        )
+        ep_exact: Dict[str, BookItem] = {}
+        ep_prefix: Dict[str, List[BookItem]] = {}
+        for item in easys_aladin:
+            if is_excluded(item.title):
+                continue
+            ck = canonical_title(item.title)
+            if ck and ck not in ep_exact:
+                ep_exact[ck] = item
+            pk = canonical_title(_strip_edition_suffix(item.title))
+            if pk:
+                ep_prefix.setdefault(pk, []).append(item)
+
         easys_seen = set()
         for page in range(1, 30):
             items = _fetch_easyspub_page(page, session, color=pub_by_name["이지스퍼블리싱"].color)
@@ -524,6 +549,16 @@ def run_backfill(min_year: int = 2022) -> None:
                 if y is not None:
                     years.append(y)
                 if (y is None or y >= min_year) and not is_excluded(it.title):
+                    hit = _lookup_aladin_meta(it.title, ep_exact, ep_prefix)
+                    if hit and hit.cover_url:
+                        it = BookItem(
+                            publisher=it.publisher,
+                            title=it.title,
+                            url=it.url,
+                            color=it.color,
+                            published=it.published,
+                            cover_url=_upgrade_aladin_cover(hit.cover_url),
+                        )
                     collected_records.append(book_item_to_record(it, discovered_at=today))
             if new_on_page == 0 or (years and max(years) < min_year):
                 break

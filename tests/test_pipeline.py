@@ -192,6 +192,68 @@ class NewScraperParserTests(unittest.TestCase):
         cookies = session.get.call_args.kwargs.get("cookies", {})
         self.assertIn("BrandCode", cookies)
 
+    def test_fetch_easyspub_prefers_aladin_2d_cover_and_survives_aladin_error(self) -> None:
+        aladin_html = """
+        <div class="ss_book_box">
+          <div class="cover_area">
+            <img class="front_cover" src="https://image.aladin.co.kr/product/40931/7/cover200/k522132376_1.jpg">
+          </div>
+          <div class="ss_book_list"><ul>
+            <li><a href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=4093107" class="bo3">클로드로 일하는 법</a></li>
+          </ul></div>
+        </div>
+        """
+        easys_html = """
+        <div class="book_list_area"><ul>
+          <li>
+            <a href="#view" class="BtnPageView" alt="V928">
+              <div class="img_area"><img src="/upload/BOOK/928/3d.png"></div>
+              <div class="brief_info">
+                <p class="title">클로드로 일하는 법</p>
+                <p class="book_info"><span>오정민</span> <span>2026-12-25</span></p>
+              </div>
+            </a>
+          </li>
+        </ul></div>
+        """
+        pub = PublisherFeed(
+            name="이지스퍼블리싱",
+            url="https://www.easyspub.co.kr/20_Menu/BookList/PUB",
+            kind="easyspub",
+            color=0xFF6B6B,
+        )
+
+        # 알라딘 조회 성공 시 2D cover500 표지로 교체되고 공식 URL은 유지됨
+        session_ok = MagicMock()
+        r_aladin = MagicMock()
+        r_aladin.content = aladin_html.encode("utf-8")
+        r_aladin.raise_for_status.return_value = None
+        r_easys = MagicMock()
+        r_easys.content = easys_html.encode("utf-8")
+        r_easys.raise_for_status.return_value = None
+        session_ok.get.side_effect = [r_aladin, r_easys]
+
+        items = fetch_easyspub(pub, session_ok)
+        self.assertEqual(len(items), 1)
+        self.assertEqual(
+            items[0].url,
+            "https://www.easyspub.co.kr/20_Menu/BookView/PUB/928/PUB",
+        )
+        self.assertEqual(
+            items[0].cover_url,
+            "https://image.aladin.co.kr/product/40931/7/cover500/k522132376_1.jpg",
+        )
+
+        # 알라딘 조회 실패 시에도 예외 없이 공식 표지로 폴백됨
+        session_err = MagicMock()
+        session_err.get.side_effect = [RuntimeError("aladin down"), r_easys]
+        fallback_items = fetch_easyspub(pub, session_err)
+        self.assertEqual(len(fallback_items), 1)
+        self.assertEqual(
+            fallback_items[0].cover_url,
+            "https://www.easyspub.co.kr/upload/BOOK/928/3d.png",
+        )
+
     def test_fetch_onlybook_parses_post_item_and_date(self) -> None:
         html = """
         <div class="post-item">
