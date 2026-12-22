@@ -336,6 +336,14 @@ class ArchiveAndCoverTests(unittest.TestCase):
             _normalize_cover_url("//gimg.gilbut.co.kr/book/BN1.jpg"),
             "https://gimg.gilbut.co.kr/book/BN1.jpg",
         )
+        self.assertEqual(
+            _normalize_cover_url("https://i0.wp.com/freelec.co.kr/a.jpg?w=1084&#038;ssl=1"),
+            "https://i0.wp.com/freelec.co.kr/a.jpg?w=1084&ssl=1",
+        )
+        self.assertEqual(
+            _normalize_cover_url("https://image.aladin.co.kr/product/40931/7/cover200/k522132376_1.jpg"),
+            "https://image.aladin.co.kr/product/40931/7/cover500/k522132376_1.jpg",
+        )
 
     def test_parse_published_date_formats(self) -> None:
         self.assertEqual(parse_published_date("2026.12.15"), ("2026.12", "2026-12-15", 2026))

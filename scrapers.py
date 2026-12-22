@@ -1,5 +1,6 @@
 """출판사별 RSS 및 웹 페이지 신간 수집기."""
 
+import html
 import logging
 import re
 from dataclasses import dataclass
@@ -107,7 +108,7 @@ def _fetch_aladin_easyspub_covers(
 
 def _normalize_cover_url(raw_url: str, base_url: str = "") -> str:
     """표지 이미지 URL을 직접 접근 가능한 정규화된 HTTPS/ASCII URL로 변환."""
-    raw = (raw_url or "").strip()
+    raw = html.unescape(raw_url or "").strip()
     if not raw or raw.startswith("data:"):
         return ""
     if raw.startswith("//"):
@@ -117,10 +118,10 @@ def _normalize_cover_url(raw_url: str, base_url: str = "") -> str:
         qs = parse_qs(urlsplit(raw).query)
         proxied = (qs.get("url") or [""])[0]
         if proxied:
-            return _normalize_url(proxied)
+            return _upgrade_aladin_cover(_normalize_url(proxied))
     if base_url:
         raw = urljoin(base_url, raw)
-    return _normalize_url(raw)
+    return _upgrade_aladin_cover(_normalize_url(raw))
 
 
 def _clean_text(text: str) -> str:
