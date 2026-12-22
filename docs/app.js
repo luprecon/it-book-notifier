@@ -91,21 +91,25 @@ function getBookstoreLinks(book) {
     {
       label: "교보",
       name: "교보문고",
-      url: book.kyobo_url || `https://search.kyobobook.co.kr/search?keyword=${encoded}`,
+      url: book.kyobo_id
+        ? `https://product.kyobobook.co.kr/detail/${book.kyobo_id}`
+        : `https://search.kyobobook.co.kr/search?keyword=${encoded}`,
     },
     {
       label: "예스24",
       name: "예스24",
-      url: book.yes24_url || `https://www.yes24.com/Product/Search?domain=BOOK&query=${encoded}`,
+      url: book.yes24_id
+        ? `https://www.yes24.com/Product/Goods/${book.yes24_id}`
+        : `https://www.yes24.com/Product/Search?domain=BOOK&query=${encoded}`,
     },
     {
       label: "알라딘",
       name: "알라딘",
-      url:
-        book.aladin_url ||
-        (isAladinUrl
+      url: book.aladin_id
+        ? `https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=${book.aladin_id}`
+        : isAladinUrl
           ? book.url
-          : `https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord=${encoded}`),
+          : `https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord=${encoded}`,
     },
   ];
 }
@@ -284,6 +288,7 @@ function renderPublisherBar() {
   allBtn.type = "button";
   allBtn.className = "pub-pill";
   allBtn.setAttribute("role", "radio");
+  allBtn.dataset.publisher = "전체";
   allBtn.setAttribute("aria-checked", state.publisher === "전체" ? "true" : "false");
   allBtn.textContent = "전체 출판사";
   allBtn.addEventListener("click", () => {
@@ -299,6 +304,7 @@ function renderPublisherBar() {
     btn.type = "button";
     btn.className = "pub-pill";
     btn.setAttribute("role", "radio");
+    btn.dataset.publisher = pub;
     btn.setAttribute("aria-checked", state.publisher === pub ? "true" : "false");
 
     const dot = document.createElement("span");
@@ -321,6 +327,15 @@ function renderPublisherBar() {
   elPublisherFilters.replaceChildren(frag);
 }
 
+function syncFilterButtons() {
+  for (const btn of elPeriodFilters.querySelectorAll(".period-tab")) {
+    btn.setAttribute("aria-checked", btn.dataset.period === state.period ? "true" : "false");
+  }
+  for (const btn of elPublisherFilters.querySelectorAll(".pub-pill")) {
+    btn.setAttribute("aria-checked", btn.dataset.publisher === state.publisher ? "true" : "false");
+  }
+}
+
 function render() {
   const queryLower = state.query.trim().toLowerCase();
 
@@ -328,8 +343,7 @@ function render() {
     matchesPeriodAndQuery(b, state.period, queryLower)
   );
 
-  renderPeriodTabs();
-  renderPublisherBar();
+  syncFilterButtons();
 
   const filtered =
     state.publisher === "전체"
@@ -404,10 +418,16 @@ window.addEventListener(
 );
 
 /* Search, view switcher, load more, reset */
+let searchTimer = 0;
+
 elSearch.addEventListener("input", (e) => {
-  state.query = e.target.value;
-  state.visibleLimit = PAGE_BATCH_SIZE;
-  render();
+  const nextQuery = e.target.value;
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    state.query = nextQuery;
+    state.visibleLimit = PAGE_BATCH_SIZE;
+    render();
+  }, 120);
 });
 
 document.addEventListener("keydown", (e) => {
@@ -415,6 +435,7 @@ document.addEventListener("keydown", (e) => {
     e.preventDefault();
     elSearch.focus();
   } else if (e.key === "Escape" && document.activeElement === elSearch && elSearch.value) {
+    clearTimeout(searchTimer);
     elSearch.value = "";
     state.query = "";
     state.visibleLimit = PAGE_BATCH_SIZE;
@@ -436,6 +457,7 @@ elLoadMoreBtn.addEventListener("click", () => {
 });
 
 elResetFilters.addEventListener("click", () => {
+  clearTimeout(searchTimer);
   state.period = "전체";
   state.publisher = "전체";
   state.query = "";
@@ -446,7 +468,7 @@ elResetFilters.addEventListener("click", () => {
 
 async function init() {
   try {
-    const resp = await fetch("./data/books.json", { cache: "no-store" });
+    const resp = await fetch("./data/books.json", { cache: "no-cache" });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const data = await resp.json();
     state.books = Array.isArray(data.books) ? data.books : [];
@@ -454,6 +476,8 @@ async function init() {
       ? [...data.publishers].sort((a, b) => a.localeCompare(b, "ko"))
       : [];
     elError.hidden = true;
+    renderPeriodTabs();
+    renderPublisherBar();
     render();
   } catch (err) {
     console.error("Failed to load archive data:", err);
