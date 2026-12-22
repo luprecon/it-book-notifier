@@ -854,7 +854,7 @@ async function openBookModal(book, triggerEl) {
   }
   if (hasToc) {
     renderModalToc(detail.toc);
-    elModalTocDetails.open = true;
+    elModalTocDetails.open = false;
     elModalTocSection.hidden = false;
   }
   if (!hasDesc && !hasAuthorBio && !hasToc) {
