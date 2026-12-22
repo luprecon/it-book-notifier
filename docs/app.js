@@ -25,6 +25,7 @@ const state = {
 };
 
 const elHeader = document.getElementById("site-header");
+const elMainScroll = document.getElementById("main-scroll");
 const elSearch = document.getElementById("archive-search");
 const elPeriodFilters = document.getElementById("period-filters");
 const elPublisherFilters = document.getElementById("publisher-filters");
@@ -339,6 +340,7 @@ function renderPeriodTabs() {
       state.period = period;
       state.visibleLimit = PAGE_BATCH_SIZE;
       render();
+      scrollToTopInstant();
     });
     frag.appendChild(btn);
   }
@@ -360,6 +362,7 @@ function renderPublisherBar() {
     state.publisher = "전체";
     state.visibleLimit = PAGE_BATCH_SIZE;
     render();
+    scrollToTopInstant();
   });
   frag.appendChild(allBtn);
 
@@ -385,6 +388,7 @@ function renderPublisherBar() {
       state.publisher = pub;
       state.visibleLimit = PAGE_BATCH_SIZE;
       render();
+      scrollToTopInstant();
     });
     frag.appendChild(btn);
   }
@@ -499,19 +503,39 @@ window.addEventListener("storage", (e) => {
 });
 
 /* Scrolled header separation & scroll-to-top button */
-window.addEventListener(
-  "scroll",
-  () => {
-    const y = window.scrollY;
-    elHeader.classList.toggle("is-scrolled", y > 4);
-    elScrollTop.classList.toggle("is-visible", y > 500);
-  },
-  { passive: true }
-);
+function getScrollY() {
+  return elMainScroll ? Math.max(elMainScroll.scrollTop, window.scrollY) : window.scrollY;
+}
+
+function scrollToTopInstant() {
+  if (elMainScroll && elMainScroll.scrollTop > 0) {
+    elMainScroll.scrollTop = 0;
+  }
+  if (window.scrollY > 0) {
+    window.scrollTo(0, 0);
+  }
+}
+
+function handleScroll() {
+  const y = getScrollY();
+  elHeader.classList.toggle("is-scrolled", y > 4);
+  elScrollTop.classList.toggle("is-visible", y > 500);
+}
+
+window.addEventListener("scroll", handleScroll, { passive: true });
+if (elMainScroll) {
+  elMainScroll.addEventListener("scroll", handleScroll, { passive: true });
+}
 
 elScrollTop.addEventListener("click", () => {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+  const behavior = reduceMotion ? "auto" : "smooth";
+  if (elMainScroll && elMainScroll.scrollTop > 0) {
+    elMainScroll.scrollTo({ top: 0, behavior });
+  }
+  if (window.scrollY > 0) {
+    window.scrollTo({ top: 0, behavior });
+  }
 });
 
 /* Search, view switcher, load more, reset */

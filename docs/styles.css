@@ -478,8 +478,12 @@ body {
 }
 
 /* Main Content */
-.main-content {
+.main-scroll {
   flex: 1;
+  width: 100%;
+}
+
+.main-content {
   width: 100%;
   max-width: 1360px;
   margin-inline: auto;
@@ -942,6 +946,25 @@ body {
 }
 
 /* Responsive Breakpoints */
+@media (min-width: 901px) {
+  .page-shell {
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .site-header {
+    position: static;
+    flex-shrink: 0;
+  }
+  .main-scroll {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+}
+
 @media (max-width: 1180px) {
   .book-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
