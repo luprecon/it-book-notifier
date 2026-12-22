@@ -429,7 +429,7 @@ def parse_aladin_detail_html(html_text: str, aladin_id: str = "") -> dict:
         soup,
         ("저자 및 역자 소개", "저자 및 역자소개", "저자 소개", "저자소개", "지은이 소개", "옮긴이 소개"),
     )
-    cleaned_bio = _clean_multiline_text(raw_bio, max_len=_AUTHOR_BIO_MAX_LEN)
+    cleaned_bio = _clean_author_bio(raw_bio)
     if cleaned_bio:
         detail["author_bio"] = cleaned_bio
 
@@ -449,17 +449,23 @@ _AUTHOR_BIO_NOISE_LINES = (
 )
 
 
+_AUTHOR_BIO_INLINE_TOGGLE_RE = re.compile(r"\s+(?:접기|더보기|펼쳐보기)\s*$")
+_AUTHOR_BIO_RECENT_LINE_RE = re.compile(r"^최근작\s*:")
+
+
 def _clean_author_bio(raw: str) -> str:
-    """알라딘 저자소개 영역의 UI 문구(저자파일·신간알림 안내·모두보기)를 제거."""
+    """알라딘 저자소개 영역의 UI 문구(저자파일·신간알림 안내·모두보기·최근작·접기/더보기)를 제거."""
     cleaned = _clean_multiline_text(raw, max_len=_AUTHOR_BIO_MAX_LEN)
     if not cleaned:
         return ""
     out: List[str] = []
     for line in cleaned.split("\n"):
-        if line in _AUTHOR_BIO_NOISE_LINES:
+        if line in _AUTHOR_BIO_NOISE_LINES or _AUTHOR_BIO_RECENT_LINE_RE.match(line):
             continue
+        line = _AUTHOR_BIO_INLINE_TOGGLE_RE.sub("", line)
         line = re.sub(r"\s*저자파일\s*$", "", line)
         line = re.sub(r"\s*\(모두보기\)\s*$", "", line)
+        line = _AUTHOR_BIO_INLINE_TOGGLE_RE.sub("", line)
         out.append(line.strip())
     return _clean_multiline_text("\n".join(out), max_len=_AUTHOR_BIO_MAX_LEN)
 
@@ -475,11 +481,18 @@ def _parse_aladin_contents_fragment(html_text: str, section_kind: str) -> str:
         return _clean_multiline_text(extracted, max_len=_TOC_MAX_LEN)
 
     if section_kind == "author_bio":
-        # 공저자·역자가 여러 명이면 모든 저자 블록(.Ere_prod_mconts_R)을 순서대로 결합
+        # 공저자·역자가 여러 명이면 모든 저자 블록(.Ere_prod_mconts_R)을 순서대로 결합.
+        # 긴 소개는 본문만 *_All div에 들어가고 이름·역할 헤더는 바깥에 있으므로,
+        # *_All이 있으면 *_Short 중복 영역만 제거해 헤더·전문·SNS를 함께 보존한다.
         blocks: List[str] = []
         for r_el in soup.select(".Ere_prod_mconts_R"):
-            full_el = r_el.select_one('[id$="_All"], [id*="_All"]')
-            txt = _extract_element_multiline(full_el if full_el is not None else r_el)
+            block_soup = BeautifulSoup(str(r_el), "html.parser")
+            for noise in block_soup.select(".Ere_btn_check, [id^='div_alarmAuthor_']"):
+                noise.decompose()
+            if block_soup.select_one('[id$="_All"], [id*="_All"]') is not None:
+                for short_el in block_soup.select('[id$="_Short"], [id*="_Short"]'):
+                    short_el.decompose()
+            txt = _extract_element_multiline(block_soup)
             if txt.strip():
                 blocks.append(txt.strip())
         extracted = "\n\n".join(blocks) if blocks else _extract_element_multiline(soup)

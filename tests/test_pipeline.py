@@ -7,6 +7,7 @@ from unittest.mock import MagicMock, patch
 
 from archive import detail_key_for_record, merge_records, parse_published_date, update_archive
 from book_details import (
+    _parse_aladin_contents_fragment,
     enrich_missing_details,
     fetch_book_detail,
     load_year_details,
@@ -398,6 +399,55 @@ class AladinScraperAndDetailsTests(unittest.TestCase):
                 )
                 self.assertEqual(count_again, 0)
                 save_year_details("2026", loaded, details_dir=details_dir)
+
+    def test_parse_author_bio_preserves_translator_header_and_strips_ui_noise(self) -> None:
+        bio_html = """
+        <div class="Ere_prod_mconts_box">
+          <div class="Ere_prod_mconts_R">
+            <div class="Ere_fs18">마크 러츠 (Mark Lutz) <span>(지은이)</span>
+              <div class="Ere_btn_check"><a>저자파일</a></div>
+              <div class="Ere_btn_check"><a>신간알림 신청</a>
+                <div id="div_alarmAuthor_83079">신간알리미를 신청하시면 E-mail 또는</div>
+              </div>
+            </div>
+            <div class="author_box">
+              <div class="introduction_nopic">
+                파이썬 분야의 저술가다.
+                <div class="conts_info_list2"><ul>
+                  <li>최근작 : &lt;러닝 파이썬 상편&gt; … 총 28종 <a>(모두보기)</a></li>
+                </ul></div>
+              </div>
+            </div>
+          </div>
+          <div class="Ere_prod_mconts_R">
+            <div class="Ere_fs18">박해선 <span>(옮긴이)</span>
+              <div class="Ere_btn_check"><a>저자파일</a></div>
+            </div>
+            <div class="author_box">
+              <div class="introduction">
+                <div id="div_AuthorInfo_5259445_Short"><a>축약된 소개... 더보기</a></div>
+                <div id="div_AuthorInfo_5259445_All"><a>수십여 권의 책을 우리말로 옮겼습니다. 접기</a></div>
+                <div class="conts_info_list2"><ul>
+                  <li>최근작 : &lt;혼자 공부하는 머신러닝&gt; … 총 73종 <a>(모두보기)</a></li>
+                  <li>SNS : example@blog.test</li>
+                </ul></div>
+              </div>
+            </div>
+          </div>
+          <div class="Ere_prod_mconts_R"><div class="Ere_line2"></div></div>
+        </div>
+        """
+        result = _parse_aladin_contents_fragment(bio_html, section_kind="author_bio")
+        self.assertIn("마크 러츠 (Mark Lutz) (지은이)", result)
+        self.assertIn("박해선 (옮긴이)", result)
+        self.assertIn("우리말로 옮겼습니다.", result)
+        self.assertIn("SNS : example@blog.test", result)
+        self.assertNotIn("축약된 소개", result)
+        self.assertNotIn("접기", result)
+        self.assertNotIn("더보기", result)
+        self.assertNotIn("최근작", result)
+        self.assertNotIn("저자파일", result)
+        self.assertNotIn("신간알림", result)
 
 
 class ArchiveAndCoverTests(unittest.TestCase):
