@@ -425,10 +425,7 @@ def parse_aladin_detail_html(html_text: str, aladin_id: str = "") -> dict:
     if cleaned_desc:
         detail["description"] = cleaned_desc
 
-    raw_bio = _extract_mconts_section(
-        soup,
-        ("저자 및 역자 소개", "저자 및 역자소개", "저자 소개", "저자소개", "지은이 소개", "옮긴이 소개"),
-    )
+    raw_bio = _extract_author_bio_from_soup(soup)
     cleaned_bio = _clean_author_bio(raw_bio)
     if cleaned_bio:
         detail["author_bio"] = cleaned_bio
@@ -470,6 +467,47 @@ def _clean_author_bio(raw: str) -> str:
     return _clean_multiline_text("\n".join(out), max_len=_AUTHOR_BIO_MAX_LEN)
 
 
+def _extract_author_bio_blocks(container) -> str:
+    """저자 블록(.Ere_prod_mconts_R)에서 이름·역할 헤더를 보존하고 *_Short 중복만 제거해 추출."""
+    blocks: List[str] = []
+    for r_el in container.select(".Ere_prod_mconts_R"):
+        block_soup = BeautifulSoup(str(r_el), "html.parser")
+        for noise in block_soup.select(".Ere_btn_check, [id^='div_alarmAuthor_']"):
+            noise.decompose()
+        if block_soup.select_one('[id$="_All"], [id*="_All"]') is not None:
+            for short_el in block_soup.select('[id$="_Short"], [id*="_Short"]'):
+                short_el.decompose()
+        txt = _extract_element_multiline(block_soup)
+        if txt.strip():
+            blocks.append(txt.strip())
+    return "\n\n".join(blocks)
+
+
+def _extract_author_bio_from_soup(soup: BeautifulSoup) -> str:
+    """상세 페이지 인라인 HTML의 저자·역자 소개 섹션에서 헤더 포함 원문 추출."""
+    matched_boxes = []
+    for box in soup.select(".Ere_prod_mconts_box"):
+        label_el = box.select_one(
+            ".Ere_prod_mconts_LL, .Ere_prod_mconts_LS, .Ere_prod_mconts_L"
+        )
+        if label_el is None:
+            continue
+        label = _clean_text(label_el.get_text(" ", strip=True))
+        if any(
+            kw in label
+            for kw in ("저자 및 역자 소개", "저자 및 역자소개", "저자 소개", "저자소개", "지은이 소개", "옮긴이 소개")
+        ):
+            matched_boxes.append(box)
+    if not matched_boxes:
+        return ""
+    blocks: List[str] = []
+    for box in matched_boxes:
+        extracted = _extract_author_bio_blocks(box)
+        if extracted:
+            blocks.append(extracted)
+    return "\n\n".join(blocks)
+
+
 def _parse_aladin_contents_fragment(html_text: str, section_kind: str) -> str:
     """알라딘 AJAX 콘텐츠 응답 HTML에서 본문(책소개/목차/저자소개)만 추출."""
     soup = BeautifulSoup(html_text, "html.parser")
@@ -484,18 +522,7 @@ def _parse_aladin_contents_fragment(html_text: str, section_kind: str) -> str:
         # 공저자·역자가 여러 명이면 모든 저자 블록(.Ere_prod_mconts_R)을 순서대로 결합.
         # 긴 소개는 본문만 *_All div에 들어가고 이름·역할 헤더는 바깥에 있으므로,
         # *_All이 있으면 *_Short 중복 영역만 제거해 헤더·전문·SNS를 함께 보존한다.
-        blocks: List[str] = []
-        for r_el in soup.select(".Ere_prod_mconts_R"):
-            block_soup = BeautifulSoup(str(r_el), "html.parser")
-            for noise in block_soup.select(".Ere_btn_check, [id^='div_alarmAuthor_']"):
-                noise.decompose()
-            if block_soup.select_one('[id$="_All"], [id*="_All"]') is not None:
-                for short_el in block_soup.select('[id$="_Short"], [id*="_Short"]'):
-                    short_el.decompose()
-            txt = _extract_element_multiline(block_soup)
-            if txt.strip():
-                blocks.append(txt.strip())
-        extracted = "\n\n".join(blocks) if blocks else _extract_element_multiline(soup)
+        extracted = _extract_author_bio_blocks(soup) or _extract_element_multiline(soup)
         return _clean_author_bio(extracted)
 
     extracted = _extract_mconts_section(soup, ("책소개", "책 소개", "출판사 제공 책소개"))

@@ -69,42 +69,44 @@ def main() -> None:
 
     if not args.dry_run and all_books:
         update_archive(all_books)
-        try:
-            enrich_missing_store_links(max_books=20)
-        except Exception as exc:
-            logger.warning("서점 직접 링크 보강 실패(알림은 계속 진행): %s", exc)
-        try:
-            enrich_missing_details(max_books=20)
-        except Exception as exc:
-            logger.warning("도서 상세 정보 보강 실패(알림은 계속 진행): %s", exc)
 
     if args.limit > 0:
         new_books = new_books[: args.limit]
 
-    if not new_books and not warnings:
+    if new_books or warnings:
+        store_ids_by_url = None
+        if not args.dry_run and new_books:
+            store_ids_by_url = {}
+            for r in load_archive():
+                if r.get("url"):
+                    store_ids_by_url[r["url"].strip().rstrip("/")] = r
+                if r.get("aladin_id"):
+                    store_ids_by_url[f"https://www.aladin.co.kr/shop/wproduct.aspx?ItemId={r['aladin_id']}"] = r
+
+        send_discord_notifications(
+            webhook_url=webhook_url,
+            books=new_books,
+            warnings=warnings,
+            dry_run=args.dry_run,
+            store_ids_by_url=store_ids_by_url,
+        )
+
+        if not args.dry_run and new_books:
+            save_seen_keys(seen_keys, [b.key for b in new_books])
+            logger.info("seen_books.json 업데이트 완료.")
+    else:
         logger.info("오늘은 새로 올라온 책이 없습니다.")
-        return
 
-    store_ids_by_url = None
-    if not args.dry_run and new_books:
-        store_ids_by_url = {}
-        for r in load_archive():
-            if r.get("url"):
-                store_ids_by_url[r["url"].strip().rstrip("/")] = r
-            if r.get("aladin_id"):
-                store_ids_by_url[f"https://www.aladin.co.kr/shop/wproduct.aspx?ItemId={r['aladin_id']}"] = r
-
-    send_discord_notifications(
-        webhook_url=webhook_url,
-        books=new_books,
-        warnings=warnings,
-        dry_run=args.dry_run,
-        store_ids_by_url=store_ids_by_url,
-    )
-
-    if not args.dry_run and new_books:
-        save_seen_keys(seen_keys, [b.key for b in new_books])
-        logger.info("seen_books.json 업데이트 완료.")
+    # 알림 발송·상태 저장 후 점진 보강 실행 (타임아웃 시에도 알림 유실 방지)
+    if not args.dry_run and all_books:
+        try:
+            enrich_missing_store_links(max_books=20)
+        except Exception as exc:
+            logger.warning("서점 직접 링크 보강 실패: %s", exc)
+        try:
+            enrich_missing_details(max_books=20)
+        except Exception as exc:
+            logger.warning("도서 상세 정보 보강 실패: %s", exc)
 
 
 if __name__ == "__main__":

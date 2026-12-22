@@ -719,16 +719,23 @@ def enrich_missing_store_links(
     if not records:
         return False
 
-    targets = [
+    candidates = [
         r
         for r in records
         if not r.get("published") or any(not r.get(field_name) for _, field_name in STORE_FIELDS)
-    ][:max_books]
-    if not targets:
+    ]
+    if not candidates:
         return False
+
+    # 매일 같은 미매칭 상위 20권만 반복 조회하지 않도록 일자 기준 순환 슬라이스
+    offset = (datetime.now().timetuple().tm_yday * max_books) % len(candidates)
+    rotated = candidates[offset:] + candidates[:offset]
+    targets = rotated[:max_books]
 
     changed = False
     warmed: Set[int] = set()
+    consecutive_errors: Dict[str, int] = {}
+    disabled_stores: Set[str] = set()
     with _make_fast_session() as sess:
         for rec in targets:
             pub = rec.get("publisher", "")
@@ -739,12 +746,22 @@ def enrich_missing_store_links(
                     rec["aladin_id"] = aid
                     changed = True
             for store, field_name in STORE_FIELDS:
+                if store in disabled_stores:
+                    continue
                 needs_id = not rec.get(field_name)
                 needs_date = not rec.get("published")
                 if not needs_id and not needs_date:
                     continue
                 entry = lookup_single_book_entry(store, pub, title, sess, warmed=warmed)
-                if entry and entry.item_id:
+                if entry is None:
+                    err_count = consecutive_errors.get(store, 0) + 1
+                    consecutive_errors[store] = err_count
+                    if err_count >= _MAX_CONSECUTIVE_ERRORS:
+                        logger.warning("[%s] 연속 네트워크 오류 %d회로 일일 보강 중단.", store, err_count)
+                        disabled_stores.add(store)
+                    continue
+                consecutive_errors[store] = 0
+                if entry.item_id:
                     if needs_id:
                         rec[field_name] = entry.item_id
                         changed = True

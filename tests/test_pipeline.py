@@ -449,6 +449,54 @@ class AladinScraperAndDetailsTests(unittest.TestCase):
         self.assertNotIn("저자파일", result)
         self.assertNotIn("신간알림", result)
 
+    def test_parse_inline_author_bio_preserves_author_header(self) -> None:
+        html = """
+        <html><body>
+          <div class="Ere_prod_topwrap"><ul>
+            <li class="Ere_sub2_title"><a href="/search?AuthorSearch=홍길동@1">홍길동</a> (지은이)</li>
+          </ul></div>
+          <div class="Ere_prod_mconts_box">
+            <div class="Ere_prod_mconts_LL">저자 및 역자 소개</div>
+            <div class="Ere_prod_mconts_R">
+              <div class="Ere_fs18">홍길동 <span>(지은이)</span>
+                <div class="Ere_btn_check"><a>저자파일</a></div>
+              </div>
+              <div class="author_box">
+                <div id="div_AuthorInfo_1_Short">요약... 더보기</div>
+                <div id="div_AuthorInfo_1_All">전체 저자 소개입니다. 접기</div>
+              </div>
+            </div>
+          </div>
+        </body></html>
+        """
+        detail = parse_aladin_detail_html(html, aladin_id="409238013")
+        self.assertIn("홍길동 (지은이)", detail["author_bio"])
+        self.assertIn("전체 저자 소개입니다.", detail["author_bio"])
+        self.assertNotIn("요약...", detail["author_bio"])
+        self.assertNotIn("접기", detail["author_bio"])
+        self.assertNotIn("저자파일", detail["author_bio"])
+
+    def test_enrich_missing_store_links_aborts_store_on_consecutive_errors(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            archive_path = Path(tmpdir) / "books.json"
+            sample = [
+                BookItem(
+                    publisher="한빛미디어",
+                    title=f"테스트 책 {i}",
+                    url=canonical_aladin_url(str(100 + i)),
+                    color=0xE67E22,
+                    published="2026년 12월",
+                    aladin_id=str(100 + i),
+                )
+                for i in range(5)
+            ]
+            update_archive(sample, path=archive_path, discovered_at="2026-12-22")
+
+            with patch("store_links.lookup_single_book_entry", return_value=None) as mock_lookup:
+                enrich_missing_store_links(path=archive_path, max_books=5)
+                # kyobo 2회 + yes24 2회 연속 오류 후 즉시 중단되어야 함 (총 4회)
+                self.assertEqual(mock_lookup.call_count, 4)
+
 
 class ArchiveAndCoverTests(unittest.TestCase):
     def test_normalize_cover_url_unwraps_nextjs_proxy_and_protocol_relative(self) -> None:
