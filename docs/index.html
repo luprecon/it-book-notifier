@@ -161,12 +161,15 @@
     </button>
 
     <div class="modal-dialog" role="document">
-      <button type="button" class="modal-close-btn" id="modal-close" aria-label="닫기">
-        <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-          <line x1="5" y1="5" x2="15" y2="15"/>
-          <line x1="15" y1="5" x2="5" y2="15"/>
-        </svg>
-      </button>
+      <div class="modal-top-actions">
+        <span class="modal-pos" id="modal-pos" aria-live="polite" hidden></span>
+        <button type="button" class="modal-close-btn" id="modal-close" aria-label="닫기">
+          <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <line x1="5" y1="5" x2="15" y2="15"/>
+            <line x1="15" y1="5" x2="5" y2="15"/>
+          </svg>
+        </button>
+      </div>
 
       <div class="modal-hero">
         <div class="modal-cover-wrap" id="modal-cover"></div>

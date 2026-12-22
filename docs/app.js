@@ -758,8 +758,11 @@ elSortSelect.addEventListener("change", () => {
 /* Book Detail Modal & Lazy Year Details Loader */
 const elModal = document.getElementById("book-modal");
 const elModalClose = document.getElementById("modal-close");
+const elModalPos = document.getElementById("modal-pos");
 const elModalPrev = document.getElementById("modal-prev");
 const elModalNext = document.getElementById("modal-next");
+const elModalHero = elModal.querySelector(".modal-hero");
+const elModalBody = elModal.querySelector(".modal-body");
 const elModalCover = document.getElementById("modal-cover");
 const elModalPub = document.getElementById("modal-pub");
 const elModalTitle = document.getElementById("modal-title");
@@ -1037,6 +1040,25 @@ function syncModalNavButtons() {
   const total = state.filtered.length;
   elModalPrev.disabled = idx <= 0;
   elModalNext.disabled = idx < 0 || idx >= total - 1;
+  if (idx >= 0 && total > 1) {
+    elModalPos.textContent = `${formatNumber(idx + 1)} / ${formatNumber(total)}`;
+    elModalPos.hidden = false;
+  } else {
+    elModalPos.hidden = true;
+  }
+}
+
+function playModalNavMotion(delta) {
+  if (!delta) return;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduceMotion) return;
+  const cls = delta > 0 ? "is-nav-next" : "is-nav-prev";
+  for (const el of [elModalHero, elModalBody]) {
+    if (!el) continue;
+    el.classList.remove("is-nav-next", "is-nav-prev");
+    void el.offsetWidth;
+    el.classList.add(cls);
+  }
 }
 
 function navigateModal(delta) {
@@ -1044,6 +1066,7 @@ function navigateModal(delta) {
   const nextIdx = state.activeBookIndex + delta;
   if (nextIdx < 0 || nextIdx >= state.filtered.length) return;
   openBookModal(state.filtered[nextIdx], lastFocusedElement, true);
+  playModalNavMotion(delta);
 }
 
 /* Shared text-structuring helpers (single source of truth for description, bio, and TOC) */
