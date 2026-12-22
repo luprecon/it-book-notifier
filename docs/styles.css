@@ -1,5 +1,5 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   /* 2-font editorial pairing + tabular numerals */
   --font-display: "LG EI Headline TTF", "LG EI Headline", "Plus Jakarta Sans", "Noto Sans KR", sans-serif;
@@ -101,14 +101,6 @@
   display: inline-flex;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-opt-to-dark {
-    display: none;
-  }
-  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-opt-to-light {
-    display: inline-flex;
-  }
-}
 :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-opt-to-dark {
   display: none;
 }

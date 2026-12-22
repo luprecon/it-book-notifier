@@ -319,22 +319,17 @@ function render() {
   }
 }
 
-/* Two-state color-scheme toggle per modern-web-guidance (dark-mode-toggle) */
-function getSystemScheme() {
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
-
+/* Two-state color-scheme toggle (light mode default) */
 function getRenderedScheme() {
-  const content = colorSchemeMeta.content;
-  if (content === "light" || content === "dark") return content;
-  return getSystemScheme();
+  return colorSchemeMeta.content === "dark" ? "dark" : "light";
 }
 
-function applySchemeOverride(override) {
-  colorSchemeMeta.content = override || "light dark";
+function applyScheme(scheme) {
+  const next = scheme === "dark" ? "dark" : "light";
+  colorSchemeMeta.content = next;
   try {
-    if (override) {
-      localStorage.setItem("color-scheme", override);
+    if (next === "dark") {
+      localStorage.setItem("color-scheme", "dark");
     } else {
       localStorage.removeItem("color-scheme");
     }
@@ -342,15 +337,12 @@ function applySchemeOverride(override) {
 }
 
 elThemeToggle.addEventListener("click", () => {
-  const target = getRenderedScheme() === "dark" ? "light" : "dark";
-  const nextOverride = target === getSystemScheme() ? null : target;
-  applySchemeOverride(nextOverride);
+  applyScheme(getRenderedScheme() === "dark" ? "light" : "dark");
 });
 
 window.addEventListener("storage", (e) => {
   if (e.key === "color-scheme") {
-    const val = e.newValue;
-    colorSchemeMeta.content = val === "light" || val === "dark" ? val : "light dark";
+    colorSchemeMeta.content = e.newValue === "dark" ? "dark" : "light";
   }
 });
 
