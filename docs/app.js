@@ -733,6 +733,46 @@ function closeBookModal() {
   lastFocusedElement = null;
 }
 
+const TOC_UNDERSCORE_RE = /^(_+)\s*(.*)$/;
+const TOC_SEP_RE = /^[-=_~*·]{3,}$/;
+const TOC_PART_RE = /^(?:\d+\s*부|PART\s*\d+|SECTION\s*\d+|제\s*\d+\s*부|부록(?:\s*[A-Z0-9가-힣])?|APPENDIX\b)/i;
+const TOC_CHAPTER_RE = /^(?:\d+\s*장|CHAPTER\s*\d+|Ch\.?\s*\d+|제\s*\d+\s*장|\d+\.(?!\d)\s*\S)/i;
+
+function renderModalToc(rawToc) {
+  const list = document.createElement("ul");
+  list.className = "toc-list";
+
+  const lines = String(rawToc || "").split(/\r?\n/);
+  for (const raw of lines) {
+    const trimmed = raw.trim();
+    if (!trimmed || TOC_SEP_RE.test(trimmed)) continue;
+
+    let level = 0;
+    let text = trimmed;
+    const match = trimmed.match(TOC_UNDERSCORE_RE);
+    if (match) {
+      const count = match[1].length;
+      text = match[2].trim();
+      if (!text) continue;
+      level = count <= 2 ? 1 : count <= 4 ? 2 : 3;
+    }
+
+    const li = document.createElement("li");
+    li.className = `toc-item toc-item--l${level}`;
+    if (level === 0) {
+      if (TOC_PART_RE.test(text)) {
+        li.classList.add("toc-item--part");
+      } else if (TOC_CHAPTER_RE.test(text)) {
+        li.classList.add("toc-item--chapter");
+      }
+    }
+    li.textContent = text;
+    list.appendChild(li);
+  }
+
+  elModalToc.replaceChildren(list);
+}
+
 async function openBookModal(book, triggerEl) {
   const token = ++modalRequestToken;
   lastFocusedElement = triggerEl || document.activeElement;
@@ -813,7 +853,7 @@ async function openBookModal(book, triggerEl) {
     elModalAuthorBioSection.hidden = false;
   }
   if (hasToc) {
-    elModalToc.textContent = detail.toc;
+    renderModalToc(detail.toc);
     elModalTocDetails.open = true;
     elModalTocSection.hidden = false;
   }
