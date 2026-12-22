@@ -928,10 +928,11 @@ body {
   border-radius: 4px;
   background: none;
   color: var(--text-muted);
-  font-family: var(--font-display);
+  font-family: ui-monospace, "Cascadia Mono", "SFMono-Regular", "Consolas", monospace;
   font-size: var(--text-xs);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
   text-align: right;
   cursor: pointer;
   transition: background-color 120ms ease-out, color 120ms ease-out;
