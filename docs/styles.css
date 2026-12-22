@@ -519,12 +519,6 @@ body {
   transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Defer off-screen rendering for long archive lists */
-.book-card:nth-child(n + 11) {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 370px;
-}
-
 .book-card-main:hover {
   transform: translateY(-3px);
 }
