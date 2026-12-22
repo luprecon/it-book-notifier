@@ -2,7 +2,7 @@
   color-scheme: light dark;
 
   /* 2-font editorial pairing + tabular numerals */
-  --font-display: "Crimson Pro", "Georgia", serif;
+  --font-display: "LG EI Headline TTF", "LG EI Headline", "Plus Jakarta Sans", "Noto Sans KR", sans-serif;
   --font-body: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   /* Strict 3-size body scale (nothing below 13px above the fold) */
@@ -211,17 +211,9 @@ body {
   font-size: clamp(1.75rem, 2.5vw, 2.25rem);
   font-weight: 700;
   line-height: 1.1;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   color: var(--ink-primary);
   text-wrap: balance;
-  white-space: nowrap;
-}
-
-.archive-summary {
-  margin: 0;
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -230,13 +222,6 @@ body {
   align-items: center;
   gap: var(--space-3);
   flex-shrink: 0;
-}
-
-.update-note {
-  font-size: var(--text-xs);
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 .view-toggle {
@@ -766,9 +751,6 @@ body {
 @media (max-width: 1180px) {
   .book-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  .update-note {
-    display: none;
   }
 }
 

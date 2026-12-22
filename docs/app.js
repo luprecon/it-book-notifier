@@ -26,7 +26,6 @@ const state = {
 };
 
 const elHeader = document.getElementById("site-header");
-const elSummary = document.getElementById("archive-summary");
 const elSearch = document.getElementById("archive-search");
 const elPeriodFilters = document.getElementById("period-filters");
 const elPublisherFilters = document.getElementById("publisher-filters");
@@ -286,12 +285,6 @@ function renderPublisherBar(countsByPub, baseTotal) {
 }
 
 function updateSummary() {
-  const years = state.books.map((b) => b.year).filter((y) => typeof y === "number");
-  const minYear = years.length ? Math.min(...years) : 2022;
-  const maxYear = years.length ? Math.max(...years) : 2026;
-  const rangeLabel = minYear === maxYear ? `${minYear}` : `${minYear}–${maxYear}`;
-  elSummary.textContent = `${rangeLabel} · ${state.publishers.length}개 출판사 · ${formatNumber(state.books.length)}권`;
-
   if (state.updatedAt) {
     const datePart = state.updatedAt.slice(0, 10).replace(/-/g, ".");
     elFooterUpdated.textContent = `마지막 갱신 ${datePart}`;
@@ -453,7 +446,6 @@ async function init() {
     render();
   } catch (err) {
     console.error("Failed to load archive data:", err);
-    elSummary.textContent = "데이터 로딩 실패";
     elError.hidden = false;
   }
 }
