@@ -1,4 +1,13 @@
-"""알라딘 도서 상세 정보(저자·정가·쪽수·ISBN·소개·목차) 수집 및 연도별 JSON 저장기."""
+"""알라딘 도서 상세 정보(저자·정가·쪽수·ISBN·소개·목차) 수집 및 연도별 JSON 저장기.
+
+유지보수 메모:
+  - 상세 페이지 인라인 HTML을 먼저 파싱하고, 잘리거나 비어 있는 소개·목차·저자소개만
+    `getContents.aspx` AJAX로 보강한다.
+  - `author_bio`는 인라인/AJAX 모두 `_extract_author_bio_blocks`를 사용해 긴 소개의
+    `*_Short` 중복 영역만 제거하고 이름·역할 헤더(`지은이`/`옮긴이`)를 보존한다.
+  - `edition_note`는 시리즈 목록·배너 오탐 방지를 위해 상단 정보 영역의 실제 개정 안내만 허용한다.
+  - 연도별 파일 키는 `books.json`의 `year` 버킷(`docs/data/details/{year}.json`)과 항상 일치해야 한다.
+"""
 
 import argparse
 import html as html_lib

@@ -1,4 +1,11 @@
-"""아카이브 JSON 저장소 (docs/data/books.json) 관리 및 날짜 정규화."""
+"""아카이브 JSON 저장소 (`docs/data/books.json`) 관리 및 날짜 정규화.
+
+유지보수 메모:
+  - 동일 도서 병합 시 `aladin_id`를 우선 키로 사용하고, 서점 ID와 더 이른 `discovered_at`을 보존한다.
+  - `year` 값은 상세 정보 지연 로드 경로(`docs/data/details/{year}.json`)와 직접 결합되어 있으므로,
+    출간 연도를 바꿀 때는 해당 상세 항목도 같은 연도 파일로 함께 이동해야 한다.
+  - 일부 기존 레코드는 구버전 공홈 `url`을 그대로 유지하지만 모든 레코드가 `aladin_id`를 보유한다.
+"""
 
 import hashlib
 import json

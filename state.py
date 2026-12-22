@@ -1,4 +1,9 @@
-"""신간 중복 알림 방지용 상태 저장소."""
+"""신간 중복 알림 방지용 상태 저장소 (`seen_books.json`).
+
+유지보수 메모:
+  - 키는 알라딘 정규 URL(`https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=...`) 기준이며,
+    최신순으로 앞에 삽입하고 `MAX_SEEN_KEYS` 초과 시 오래된 항목부터 제거한다.
+"""
 
 import json
 import logging

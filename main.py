@@ -1,4 +1,11 @@
-"""IT 출판사 신간 알림 실행 엔트리포인트."""
+"""IT 출판사 신간 알림 실행 엔트리포인트.
+
+실행 순서 불변식:
+  1. 알라딘 신간 피드 수집 (`fetch_all_books`)
+  2. 로컬 아카이브 병합 (`update_archive`)
+  3. 디스코드 알림 발송 및 `seen_books.json` 저장 (타임아웃으로 인한 알림 유실 방지)
+  4. 후순위 점진 보강 (`enrich_missing_store_links`, `enrich_missing_details`)
+"""
 
 import argparse
 import logging

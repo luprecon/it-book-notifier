@@ -1,4 +1,11 @@
-"""교보문고·예스24·알라딘 도서 상품 ID 수집 및 매칭기."""
+"""교보문고·예스24·알라딘 도서 상품 ID 수집 및 매칭기.
+
+유지보수 메모:
+  - `books.json`에는 전체 URL 대신 컴팩트 상품 ID(`kyobo_id`, `yes24_id`, `aladin_id`)만 저장한다.
+  - 일일 보강(`enrich_missing_store_links`)은 일자 기준 순환 슬라이스로 미매칭 도서를 훑고,
+    서점별 연속 네트워크 오류(`_MAX_CONSECUTIVE_ERRORS`) 발생 시 해당 서점 조회를 즉시 중단한다.
+  - 일요일 `--health-check`는 깨진 표지 복구 + 주간 순환 메타데이터 보완을 함께 수행한다.
+"""
 
 import argparse
 import logging

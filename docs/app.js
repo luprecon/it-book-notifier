@@ -1,3 +1,14 @@
+/**
+ * IT Book Archive 프론트엔드 로직 (정적 GitHub Pages 단일 스크립트)
+ *
+ * - 데이터: `./data/books.json` 초기 로드 + 모달 오픈 시 `./data/details/{year}.json` 지연 로드
+ * - URL 동기화: `?year=&pub=&q=&sort=&view=` (기본값은 쿼리에서 생략)
+ * - 주요 불변식:
+ *   1) 최신순(`sort === "latest"`)은 `YYYY.MM` / `YYYY.00` 그룹 키로 정렬해 월별 구분선·점프 바 중복 방지
+ *   2) DOM은 XSS 방지를 위해 `innerHTML` 없이 createElement / textContent만 사용
+ *   3) 미리보기 링크는 `aladin_id` 기준 알라딘 뷰어 단독 사용 (`wletslookViewer.aspx?ItemId=...`)
+ *   4) 모달/확대창 닫힘 전환 중 재오픈·재클릭 경합 방지를 위해 타이머와 `is-open` 클래스를 함께 관리
+ */
 const PUB_COLORS = {
   "제이펍": "var(--pub-jpub)",
   "인사이트": "var(--pub-insight)",

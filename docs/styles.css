@@ -1,3 +1,14 @@
+/*
+ * IT Book Archive 스타일시트
+ *
+ * - 폰트: LG EI Headline / LG EI Text (로컬 시스템 폰트, 미보유 시 Plus Jakarta Sans / Noto Sans KR 폴백)
+ * - 기준 크기: 16px (`body` 1rem), 한국어 단어 단위 줄바꿈(`word-break: keep-all`)
+ * - 라운딩 규칙: 표지·컨트롤 `2px`, 모달 외곽 `4px`, 필터 칩·원형 버튼 `9999px`
+ * - 테마: 라이트 기본, `meta[name="color-scheme"]`가 `dark`일 때 다크 전환 (`light-dark()`에는 색상값만 사용)
+ * - 반응형 기준점: `<=640px`(2열·모바일), `<=900px`(3열·전체 스크롤), `<=920px`(모달 화살표 숨김),
+ *   `<=1180px`(4열), `>=1181px`(5열), `>=1560px`(우측 고정 월별 점프 레일)
+ * - 모달 레이아웃: 데스크톱은 상단 `.modal-hero` 고정 + `.modal-scroll` 단독 스크롤 + `scrollbar-gutter: stable`
+ */
 @font-face {
   font-family: "LG EI Headline";
   src: local("LG EI Headline TTF Semibold"), local("LG EI Headline Semibold");
