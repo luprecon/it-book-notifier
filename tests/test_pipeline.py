@@ -430,7 +430,7 @@ class StoreLinksTests(unittest.TestCase):
         """
         k_entries = parse_kyobo_search_html(kyobo_html, publisher="한빛미디어")
         self.assertEqual(len(k_entries), 1)
-        self.assertEqual(k_entries[0].url, "https://product.kyobobook.co.kr/detail/S000221889884")
+        self.assertEqual(k_entries[0].item_id, "S000221889884")
 
         yes24_html = """
         <div>
@@ -450,7 +450,7 @@ class StoreLinksTests(unittest.TestCase):
         """
         y_entries = parse_yes24_search_html(yes24_html, publisher="한빛미디어")
         self.assertEqual(len(y_entries), 1)
-        self.assertEqual(y_entries[0].url, "https://www.yes24.com/Product/Goods/207034235")
+        self.assertEqual(y_entries[0].item_id, "207034235")
 
         aladin_html = """
         <div class="ss_book_box">
@@ -468,16 +468,16 @@ class StoreLinksTests(unittest.TestCase):
         """
         a_entries = parse_aladin_search_html(aladin_html, publisher="에이콘출판")
         self.assertEqual(len(a_entries), 1)
-        self.assertEqual(a_entries[0].url, "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=409238013")
+        self.assertEqual(a_entries[0].item_id, "409238013")
 
     def test_store_catalog_edition_aware_lookup(self) -> None:
         cat = StoreCatalog()
-        cat.add("데이터 중심 애플리케이션 설계 (2판)", "https://example.com/ed2")
-        cat.add("데이터 중심 애플리케이션 설계", "https://example.com/ed1")
-        self.assertEqual(cat.lookup("데이터 중심 애플리케이션 설계"), "https://example.com/ed1")
-        self.assertEqual(cat.lookup("데이터 중심 애플리케이션 설계 - 개정 2판"), "https://example.com/ed2")
+        cat.add("데이터 중심 애플리케이션 설계 (2판)", "ED2")
+        cat.add("데이터 중심 애플리케이션 설계", "ED1")
+        self.assertEqual(cat.lookup("데이터 중심 애플리케이션 설계"), "ED1")
+        self.assertEqual(cat.lookup("데이터 중심 애플리케이션 설계 - 개정 2판"), "ED2")
 
-    def test_merge_records_preserves_direct_store_urls(self) -> None:
+    def test_merge_records_preserves_direct_store_ids(self) -> None:
         existing = [
             {
                 "title": "파이썬 입문",
@@ -488,9 +488,9 @@ class StoreLinksTests(unittest.TestCase):
                 "sort_date": "2026-10-01",
                 "year": 2026,
                 "discovered_at": "2026-12-22",
-                "kyobo_url": "https://product.kyobobook.co.kr/detail/S0001",
-                "yes24_url": "https://www.yes24.com/Product/Goods/1",
-                "aladin_url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=1",
+                "kyobo_id": "S0001",
+                "yes24_id": "12345",
+                "aladin_id": "67890",
             }
         ]
         incoming = [
@@ -506,9 +506,9 @@ class StoreLinksTests(unittest.TestCase):
             }
         ]
         merged = merge_records(existing, incoming, min_year=2022)
-        self.assertEqual(merged[0]["kyobo_url"], "https://product.kyobobook.co.kr/detail/S0001")
-        self.assertEqual(merged[0]["yes24_url"], "https://www.yes24.com/Product/Goods/1")
-        self.assertEqual(merged[0]["aladin_url"], "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=1")
+        self.assertEqual(merged[0]["kyobo_id"], "S0001")
+        self.assertEqual(merged[0]["yes24_id"], "12345")
+        self.assertEqual(merged[0]["aladin_id"], "67890")
 
 
 if __name__ == "__main__":

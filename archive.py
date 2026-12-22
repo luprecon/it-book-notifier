@@ -115,7 +115,7 @@ def _prefer_record(current: dict, candidate: dict) -> dict:
     if not primary.get("cover_url") and secondary.get("cover_url"):
         primary["cover_url"] = secondary["cover_url"]
 
-    for field in ("kyobo_url", "yes24_url", "aladin_url"):
+    for field in ("kyobo_id", "yes24_id", "aladin_id"):
         if not primary.get(field) and secondary.get(field):
             primary[field] = secondary[field]
 
@@ -175,7 +175,7 @@ def book_item_to_record(
     if _is_aladin_url(url):
         m = re.search(r"ItemId=(\d+)", url, re.I)
         if m:
-            record["aladin_url"] = f"https://www.aladin.co.kr/shop/wproduct.aspx?ItemId={m.group(1)}"
+            record["aladin_id"] = m.group(1)
     return record
 
 
@@ -222,7 +222,7 @@ def merge_records(
             "year": raw.get("year"),
             "discovered_at": (raw.get("discovered_at") or "").strip(),
         }
-        for field in ("kyobo_url", "yes24_url", "aladin_url"):
+        for field in ("kyobo_id", "yes24_id", "aladin_id"):
             val = (raw.get(field) or "").strip()
             if val:
                 rec[field] = val

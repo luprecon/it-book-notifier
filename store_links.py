@@ -1,4 +1,4 @@
-"""교보문고·예스24·알라딘 도서 상세 페이지 직접 링크 수집 및 매칭기."""
+"""교보문고·예스24·알라딘 도서 상품 ID 수집 및 매칭기."""
 
 from __future__ import annotations
 
@@ -12,21 +12,41 @@ from urllib.parse import quote
 
 import requests
 from bs4 import BeautifulSoup
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 from archive import DEFAULT_ARCHIVE_PATH, load_archive, parse_published_date, save_archive
-from config import REQUEST_TIMEOUT_SECONDS
-from scrapers import _clean_text, _make_session, is_excluded
+from config import USER_AGENT
+from scrapers import _clean_text, is_excluded
 
 logger = logging.getLogger(__name__)
 
+_REQUEST_TIMEOUT = (6, 12)
 _PAGE_DELAY_SECONDS = 0.12
-_FALLBACK_DELAY_SECONDS = 0.15
+_KYOBO_PAGE_DELAY_SECONDS = 0.30
+_FALLBACK_DELAY_SECONDS = 0.20
+_MAX_CONSECUTIVE_ERRORS = 2
 
 STORE_FIELDS: Tuple[Tuple[str, str], ...] = (
-    ("kyobo", "kyobo_url"),
-    ("yes24", "yes24_url"),
-    ("aladin", "aladin_url"),
+    ("kyobo", "kyobo_id"),
+    ("yes24", "yes24_id"),
+    ("aladin", "aladin_id"),
 )
+
+LEGACY_URL_FIELDS: Tuple[str, ...] = ("kyobo_url", "yes24_url", "aladin_url")
+
+KYOBO_PBCM_CODES: Dict[str, str] = {
+    "길벗": "PB00947",
+    "에이콘출판": "PB12603",
+    "위키북스": "PB22134",
+    "이지스퍼블리싱": "PB26874",
+    "인사이트": "PB16000",
+    "제이펍": "PB25111",
+    "책만": "PB39179",
+    "프리렉": "PB14984",
+    "한빛미디어": "PB52669",
+    "한빛아카데미": "PB07976",
+}
 
 ALADIN_PUBLISHER_IDS: Dict[str, str] = {
     "길벗": "길벗@663",
@@ -62,19 +82,31 @@ _EDITION_TAIL_RE = re.compile(
 _EDITION_SIG_RE = re.compile(r"개정\s*(\d*)\s*판|(\d+)\s*판|(\d+)\s*/\s*e", re.I)
 _NON_KEY_RE = re.compile(r"[^0-9a-z가-힣]+")
 _TOKEN_RE = re.compile(r"[0-9a-z가-힣]{2,}")
-_KYOBO_DETAIL_RE = re.compile(r"https://product\.kyobobook\.co\.kr/detail/S\d+")
-_YES24_GOODS_RE = re.compile(r"/product/goods/(\d+)", re.I)
-_ALADIN_ITEM_RE = re.compile(r"ItemId=(\d+)", re.I)
+_KYOBO_ID_RE = re.compile(r"product\.kyobobook\.co\.kr/detail/(S\d+)")
+_YES24_ID_RE = re.compile(r"/product/goods/(\d+)", re.I)
+_ALADIN_ID_RE = re.compile(r"ItemId=(\d+)", re.I)
 _KR_YM_RE = re.compile(r"\d{4}년\s*\d{1,2}월")
-_STOP_TOKENS = frozenset({"입문", "기초", "실전", "완벽", "가이드", "프로그래밍", "개발", "활용", "위한", "배우는", "만드는", "개정", "개정판", "전면", "with"})
+_STOP_TOKENS = frozenset({
+    "입문", "기초", "실전", "완벽", "가이드", "프로그래밍", "개발", "활용",
+    "위한", "배우는", "만드는", "개정", "개정판", "전면", "with",
+})
 
 
-def canonical_aladin_url(url: str) -> str:
-    """알라딘 URL에서 ItemId를 추출해 정규 상세 페이지 URL 반환."""
-    m = _ALADIN_ITEM_RE.search(url or "")
-    if not m:
-        return ""
-    return f"https://www.aladin.co.kr/shop/wproduct.aspx?ItemId={m.group(1)}"
+def _make_fast_session() -> requests.Session:
+    """타임아웃/재시도 지연을 최소화한 서점 조회용 HTTP 세션."""
+    session = requests.Session()
+    session.headers.update({"User-Agent": USER_AGENT})
+    retry = Retry(total=1, connect=0, read=0, backoff_factor=0.3, status_forcelist=(502, 503, 504))
+    adapter = HTTPAdapter(max_retries=retry)
+    session.mount("https://", adapter)
+    session.mount("http://", adapter)
+    return session
+
+
+def extract_aladin_id(url: str) -> str:
+    """알라딘 URL에서 숫자 상품 ID(ItemId)를 추출."""
+    m = _ALADIN_ID_RE.search(url or "")
+    return m.group(1) if m else ""
 
 
 def _strip_leading_tag(title: str) -> str:
@@ -128,7 +160,7 @@ def _is_ebook_title(raw_title: str, badge_text: str = "") -> bool:
 @dataclass
 class StoreEntry:
     title: str
-    url: str
+    item_id: str
     publisher: str
     published: str = ""
 
@@ -138,21 +170,21 @@ class StoreCatalog:
     exact: Dict[str, str] = field(default_factory=dict)
     base_ed: Dict[Tuple[str, str], str] = field(default_factory=dict)
     base: Dict[str, str] = field(default_factory=dict)
-    items: List[Tuple[str, str, str]] = field(default_factory=list)  # (full_key, ed_sig, url)
+    items: List[Tuple[str, str, str]] = field(default_factory=list)  # (full_key, ed_sig, item_id)
 
-    def add(self, title: str, url: str) -> None:
-        if not title or not url:
+    def add(self, title: str, item_id: str) -> None:
+        if not title or not item_id:
             return
         full_key, base_key, ed_sig = normalize_title_parts(title)
         if not full_key:
             return
         if full_key not in self.exact:
-            self.exact[full_key] = url
+            self.exact[full_key] = item_id
         if (base_key, ed_sig) not in self.base_ed:
-            self.base_ed[(base_key, ed_sig)] = url
+            self.base_ed[(base_key, ed_sig)] = item_id
         if base_key not in self.base:
-            self.base[base_key] = url
-        self.items.append((full_key, ed_sig, url))
+            self.base[base_key] = item_id
+        self.items.append((full_key, ed_sig, item_id))
 
     def lookup(self, title: str) -> str:
         full_key, base_key, ed_sig = normalize_title_parts(title)
@@ -168,30 +200,28 @@ class StoreCatalog:
             hit = self.base.get(base_key)
             if hit:
                 return hit
-        # 제목 앞부분(부제 분리) 매칭 — 판수 일치 필수
         if len(full_key) >= 8:
-            for item_key, item_ed, item_url in self.items:
+            for item_key, item_ed, item_id in self.items:
                 if item_ed != ed_sig:
                     continue
                 if len(item_key) >= 8 and (full_key.startswith(item_key) or item_key.startswith(full_key)):
-                    return item_url
+                    return item_id
         return ""
 
 
 def parse_kyobo_search_html(html: str, publisher: Optional[str] = None) -> List[StoreEntry]:
     soup = BeautifulSoup(html, "html.parser")
     entries: List[StoreEntry] = []
-    seen_urls: Set[str] = set()
+    seen_ids: Set[str] = set()
     for item in soup.select("li.prod_item"):
         a = item.select_one("a.prod_info[href]")
         if a is None:
             continue
-        href = a.get("href", "")
-        m = _KYOBO_DETAIL_RE.search(href)
+        m = _KYOBO_ID_RE.search(a.get("href", ""))
         if not m:
             continue
-        detail_url = m.group(0)
-        if detail_url in seen_urls:
+        item_id = m.group(1)
+        if item_id in seen_ids:
             continue
         raw_title = _clean_text(a.get_text(" ", strip=True))
         if _is_ebook_title(raw_title):
@@ -205,25 +235,24 @@ def parse_kyobo_search_html(html: str, publisher: Optional[str] = None) -> List[
             continue
         date_el = item.select_one(".prod_publish .date")
         published = _clean_text(date_el.get_text(" ", strip=True) if date_el else "")
-        seen_urls.add(detail_url)
-        entries.append(StoreEntry(title=title, url=detail_url, publisher=found_pub, published=published))
+        seen_ids.add(item_id)
+        entries.append(StoreEntry(title=title, item_id=item_id, publisher=found_pub, published=published))
     return entries
 
 
 def parse_yes24_search_html(html: str, publisher: Optional[str] = None) -> List[StoreEntry]:
     soup = BeautifulSoup(html, "html.parser")
     entries: List[StoreEntry] = []
-    seen_urls: Set[str] = set()
+    seen_ids: Set[str] = set()
     for unit in soup.select("div.itemUnit"):
         a = unit.select_one("a.gd_name[href]")
         if a is None:
             continue
-        href = a.get("href", "")
-        m = _YES24_GOODS_RE.search(href)
+        m = _YES24_ID_RE.search(a.get("href", ""))
         if not m:
             continue
-        detail_url = f"https://www.yes24.com/Product/Goods/{m.group(1)}"
-        if detail_url in seen_urls:
+        item_id = m.group(1)
+        if item_id in seen_ids:
             continue
         res_el = unit.select_one(".gd_res")
         badge = _clean_text(res_el.get_text(" ", strip=True) if res_el else "")
@@ -239,21 +268,21 @@ def parse_yes24_search_html(html: str, publisher: Optional[str] = None) -> List[
             continue
         date_el = unit.select_one(".info_date")
         published = _clean_text(date_el.get_text(" ", strip=True) if date_el else "")
-        seen_urls.add(detail_url)
-        entries.append(StoreEntry(title=title, url=detail_url, publisher=found_pub, published=published))
+        seen_ids.add(item_id)
+        entries.append(StoreEntry(title=title, item_id=item_id, publisher=found_pub, published=published))
     return entries
 
 
 def parse_aladin_search_html(html: str, publisher: Optional[str] = None) -> List[StoreEntry]:
     soup = BeautifulSoup(html, "html.parser")
     entries: List[StoreEntry] = []
-    seen_urls: Set[str] = set()
+    seen_ids: Set[str] = set()
     for box in soup.select("div.ss_book_box"):
         a = box.select_one('a.bo3[href*="wproduct.aspx?ItemId="]')
         if a is None:
             continue
-        detail_url = canonical_aladin_url(a.get("href", ""))
-        if not detail_url or detail_url in seen_urls:
+        item_id = extract_aladin_id(a.get("href", ""))
+        if not item_id or item_id in seen_ids:
             continue
         raw_title = _clean_text(a.get_text(" ", strip=True))
         if _is_ebook_title(raw_title):
@@ -269,8 +298,8 @@ def parse_aladin_search_html(html: str, publisher: Optional[str] = None) -> List
                 continue
         dm = _KR_YM_RE.search(meta)
         published = _clean_text(dm.group(0)) if dm else ""
-        seen_urls.add(detail_url)
-        entries.append(StoreEntry(title=title, url=detail_url, publisher=publisher or "", published=published))
+        seen_ids.add(item_id)
+        entries.append(StoreEntry(title=title, item_id=item_id, publisher=publisher or "", published=published))
     return entries
 
 
@@ -279,7 +308,7 @@ def _warmup_yes24(session: requests.Session, warmed: Set[int]) -> None:
     if sid in warmed:
         return
     try:
-        session.get("https://www.yes24.com/Main/default.aspx", timeout=REQUEST_TIMEOUT_SECONDS)
+        session.get("https://www.yes24.com/Main/default.aspx", timeout=_REQUEST_TIMEOUT)
     except Exception as exc:
         logger.warning("예스24 세션 워밍업 실패: %s", exc)
     warmed.add(sid)
@@ -292,35 +321,43 @@ def fetch_kyobo_catalog(
     max_pages: int = 12,
 ) -> StoreCatalog:
     catalog = StoreCatalog()
-    seen_urls: Set[str] = set()
+    seen_ids: Set[str] = set()
+    pbcm_code = KYOBO_PBCM_CODES.get(publisher, "")
+    pbcm_param = f"&pbcmCode={pbcm_code}" if pbcm_code else ""
+    consecutive_errors = 0
+
     for page in range(1, max_pages + 1):
         url = (
             "https://search.kyobobook.co.kr/search"
-            f"?keyword={quote(publisher)}&gbCode=TOT&target=kyobo&ra=date&len=100&page={page}"
+            f"?keyword={quote(publisher)}&gbCode=TOT&target=kyobo{pbcm_param}&ra=date&len=100&page={page}"
         )
         try:
-            resp = session.get(url, timeout=REQUEST_TIMEOUT_SECONDS)
+            resp = session.get(url, timeout=_REQUEST_TIMEOUT)
             resp.raise_for_status()
             entries = parse_kyobo_search_html(resp.content.decode("utf-8", errors="replace"), publisher=publisher)
+            consecutive_errors = 0
         except Exception as exc:
-            logger.warning("교보문고 카탈로그 조회 실패 (%s p%d): %s", publisher, page, exc)
-            break
+            consecutive_errors += 1
+            logger.warning("교보문고 카탈로그 조회 실패 (%s p%d, 연속 %d회): %s", publisher, page, consecutive_errors, exc)
+            if consecutive_errors >= _MAX_CONSECUTIVE_ERRORS:
+                break
+            continue
         if not entries:
             break
         new_cnt = 0
         years: List[int] = []
         for entry in entries:
-            if entry.url in seen_urls:
+            if entry.item_id in seen_ids:
                 continue
-            seen_urls.add(entry.url)
+            seen_ids.add(entry.item_id)
             new_cnt += 1
-            catalog.add(entry.title, entry.url)
+            catalog.add(entry.title, entry.item_id)
             _, _, y = parse_published_date(entry.published)
             if y is not None:
                 years.append(y)
         if new_cnt == 0 or (years and max(years) < min_year - 1):
             break
-        time.sleep(_PAGE_DELAY_SECONDS)
+        time.sleep(_KYOBO_PAGE_DELAY_SECONDS)
     return catalog
 
 
@@ -334,29 +371,35 @@ def fetch_yes24_catalog(
     if warmed is not None:
         _warmup_yes24(session, warmed)
     catalog = StoreCatalog()
-    seen_urls: Set[str] = set()
+    seen_ids: Set[str] = set()
+    consecutive_errors = 0
+
     for page in range(1, max_pages + 1):
         url = (
             "https://www.yes24.com/Product/Search"
             f"?domain=BOOK&query={quote(publisher)}&order=RECENT&size=120&page={page}"
         )
         try:
-            resp = session.get(url, timeout=REQUEST_TIMEOUT_SECONDS)
+            resp = session.get(url, timeout=_REQUEST_TIMEOUT)
             resp.raise_for_status()
             entries = parse_yes24_search_html(resp.content.decode("utf-8", errors="replace"), publisher=publisher)
+            consecutive_errors = 0
         except Exception as exc:
-            logger.warning("예스24 카탈로그 조회 실패 (%s p%d): %s", publisher, page, exc)
-            break
+            consecutive_errors += 1
+            logger.warning("예스24 카탈로그 조회 실패 (%s p%d, 연속 %d회): %s", publisher, page, consecutive_errors, exc)
+            if consecutive_errors >= _MAX_CONSECUTIVE_ERRORS:
+                break
+            continue
         if not entries:
             break
         new_cnt = 0
         years: List[int] = []
         for entry in entries:
-            if entry.url in seen_urls:
+            if entry.item_id in seen_ids:
                 continue
-            seen_urls.add(entry.url)
+            seen_ids.add(entry.item_id)
             new_cnt += 1
-            catalog.add(entry.title, entry.url)
+            catalog.add(entry.title, entry.item_id)
             _, _, y = parse_published_date(entry.published)
             if y is not None:
                 years.append(y)
@@ -376,29 +419,35 @@ def fetch_aladin_catalog(
     pub_id = ALADIN_PUBLISHER_IDS.get(publisher)
     if not pub_id:
         return catalog
-    seen_urls: Set[str] = set()
+    seen_ids: Set[str] = set()
+    consecutive_errors = 0
+
     for page in range(1, max_pages + 1):
         url = (
             "https://www.aladin.co.kr/search/wsearchresult.aspx"
             f"?PublisherSearch={quote(pub_id)}&BranchType=1&SortOrder=5&page={page}"
         )
         try:
-            resp = session.get(url, timeout=REQUEST_TIMEOUT_SECONDS)
+            resp = session.get(url, timeout=_REQUEST_TIMEOUT)
             resp.raise_for_status()
             entries = parse_aladin_search_html(resp.content.decode("utf-8", errors="replace"), publisher=publisher)
+            consecutive_errors = 0
         except Exception as exc:
-            logger.warning("알라딘 카탈로그 조회 실패 (%s p%d): %s", publisher, page, exc)
-            break
+            consecutive_errors += 1
+            logger.warning("알라딘 카탈로그 조회 실패 (%s p%d, 연속 %d회): %s", publisher, page, consecutive_errors, exc)
+            if consecutive_errors >= _MAX_CONSECUTIVE_ERRORS:
+                break
+            continue
         if not entries:
             break
         new_cnt = 0
         years: List[int] = []
         for entry in entries:
-            if entry.url in seen_urls:
+            if entry.item_id in seen_ids:
                 continue
-            seen_urls.add(entry.url)
+            seen_ids.add(entry.item_id)
             new_cnt += 1
-            catalog.add(entry.title, entry.url)
+            catalog.add(entry.title, entry.item_id)
             _, _, y = parse_published_date(entry.published)
             if y is not None:
                 years.append(y)
@@ -413,16 +462,15 @@ def _best_entry_match(target_title: str, entries: List[StoreEntry]) -> str:
         return ""
     catalog = StoreCatalog()
     for entry in entries:
-        catalog.add(entry.title, entry.url)
+        catalog.add(entry.title, entry.item_id)
     hit = catalog.lookup(target_title)
     if hit:
         return hit
 
-    # 토큰 겹침 보조 매칭 (오매칭 방지를 위해 의미 있는 토큰 50% 이상 일치 필수)
     target_tokens = {t for t in _TOKEN_RE.findall(_base_search_title(target_title).lower()) if t not in _STOP_TOKENS}
     if not target_tokens:
         return ""
-    best_url = ""
+    best_id = ""
     best_score = 0.0
     for entry in entries:
         cand_tokens = {t for t in _TOKEN_RE.findall(_base_search_title(entry.title).lower()) if t not in _STOP_TOKENS}
@@ -432,8 +480,8 @@ def _best_entry_match(target_title: str, entries: List[StoreEntry]) -> str:
         score = overlap / len(target_tokens)
         if overlap >= 1 and score >= 0.5 and score > best_score:
             best_score = score
-            best_url = entry.url
-    return best_url
+            best_id = entry.item_id
+    return best_id
 
 
 def lookup_single_book(
@@ -442,11 +490,14 @@ def lookup_single_book(
     title: str,
     session: requests.Session,
     warmed: Optional[Set[int]] = None,
-) -> str:
+) -> Optional[str]:
+    """단건 조회. 네트워크 오류 시 None, 정상 응답이지만 미발견 시 '' 반환."""
     query_title = _base_search_title(title)
     q = quote(f"{query_title} {publisher}".strip())
     if store == "kyobo":
-        url = f"https://search.kyobobook.co.kr/search?keyword={q}&gbCode=TOT&target=kyobo"
+        pbcm_code = KYOBO_PBCM_CODES.get(publisher, "")
+        pbcm_param = f"&pbcmCode={pbcm_code}" if pbcm_code else ""
+        url = f"https://search.kyobobook.co.kr/search?keyword={q}&gbCode=TOT&target=kyobo{pbcm_param}"
         parser = parse_kyobo_search_html
     elif store == "yes24":
         if warmed is not None:
@@ -460,12 +511,12 @@ def lookup_single_book(
         return ""
 
     try:
-        resp = session.get(url, timeout=REQUEST_TIMEOUT_SECONDS)
+        resp = session.get(url, timeout=_REQUEST_TIMEOUT)
         resp.raise_for_status()
         entries = parser(resp.content.decode("utf-8", errors="replace"), publisher=publisher)
     except Exception as exc:
         logger.debug("단건 조회 실패 (%s / %s / %s): %s", store, publisher, title, exc)
-        return ""
+        return None
     return _best_entry_match(title, entries)
 
 
@@ -473,27 +524,30 @@ def enrich_records_bulk(
     records: List[dict],
     session: Optional[requests.Session] = None,
     min_year: int = 2022,
-    fallback_limit_per_store: int = 250,
+    fallback_limit_per_store: int = 40,
 ) -> Dict[str, int]:
     own_session = session is None
-    sess = session or _make_session()
+    sess = session or _make_fast_session()
     warmed: Set[int] = set()
     updated = 0
 
     try:
-        # 1) 이미 알라딘 상세 URL을 가진 도서는 즉시 aladin_url 채움
+        # 1) 레거시 *_url 키 제거 및 알라딘 원본 URL에서 aladin_id 즉시 추출
         for rec in records:
-            if not rec.get("aladin_url") and "aladin.co.kr" in (rec.get("url") or ""):
-                canon = canonical_aladin_url(rec.get("url", ""))
-                if canon:
-                    rec["aladin_url"] = canon
+            for legacy in LEGACY_URL_FIELDS:
+                if legacy in rec:
+                    del rec[legacy]
+                    updated += 1
+            if not rec.get("aladin_id") and "aladin.co.kr" in (rec.get("url") or ""):
+                aid = extract_aladin_id(rec.get("url", ""))
+                if aid:
+                    rec["aladin_id"] = aid
                     updated += 1
 
         publishers = sorted({r.get("publisher", "") for r in records if r.get("publisher")})
 
-        # 2) 출판사별 카탈로그 벌크 수집 후 매칭
+        # 2) 출판사별 카탈로그 벌크 수집 후 ID 매칭
         for store, field_name in STORE_FIELDS:
-            fallback_used = 0
             for pub in publishers:
                 needs = [r for r in records if r.get("publisher") == pub and not r.get(field_name)]
                 if not needs:
@@ -514,14 +568,16 @@ def enrich_records_bulk(
                         updated += 1
                 logger.info("[%s] %s 카탈로그 매칭: %d/%d", store, pub, matched_pub, len(needs))
 
-            # 3) 미매칭 도서 단건 보충 검색
+            # 3) 소수 미매칭 도서 단건 보충 검색 (연속 오류 2회 시 즉시 중단)
             still_missing = [r for r in records if not r.get(field_name)]
             if still_missing and fallback_limit_per_store > 0:
+                fb_used = 0
                 fb_matched = 0
+                consecutive_errors = 0
                 for rec in still_missing:
-                    if fallback_used >= fallback_limit_per_store:
+                    if fb_used >= fallback_limit_per_store:
                         break
-                    fallback_used += 1
+                    fb_used += 1
                     hit = lookup_single_book(
                         store=store,
                         publisher=rec.get("publisher", ""),
@@ -529,6 +585,13 @@ def enrich_records_bulk(
                         session=sess,
                         warmed=warmed,
                     )
+                    if hit is None:
+                        consecutive_errors += 1
+                        if consecutive_errors >= _MAX_CONSECUTIVE_ERRORS:
+                            logger.warning("[%s] 연속 네트워크 오류 %d회로 단건 보충 중단.", store, consecutive_errors)
+                            break
+                        continue
+                    consecutive_errors = 0
                     if hit:
                         rec[field_name] = hit
                         fb_matched += 1
@@ -538,15 +601,15 @@ def enrich_records_bulk(
                     "[%s] 단건 보충 매칭: %d/%d (남은 미매칭 %d건)",
                     store,
                     fb_matched,
-                    fallback_used,
+                    fb_used,
                     max(0, len(still_missing) - fb_matched),
                 )
 
         return {
             "total": len(records),
-            "kyobo": sum(1 for r in records if r.get("kyobo_url")),
-            "yes24": sum(1 for r in records if r.get("yes24_url")),
-            "aladin": sum(1 for r in records if r.get("aladin_url")),
+            "kyobo": sum(1 for r in records if r.get("kyobo_id")),
+            "yes24": sum(1 for r in records if r.get("yes24_id")),
+            "aladin": sum(1 for r in records if r.get("aladin_id")),
             "updated": updated,
         }
     finally:
@@ -558,7 +621,7 @@ def enrich_missing_store_links(
     path: Path = DEFAULT_ARCHIVE_PATH,
     max_books: int = 20,
 ) -> bool:
-    """일일 실행용 경량 보강: 서점 직접 링크가 비어 있는 최신 도서만 조회."""
+    """일일 실행용 경량 보강: 서점 상품 ID가 비어 있는 최신 도서만 조회."""
     records = load_archive(path)
     if not records:
         return False
@@ -571,14 +634,14 @@ def enrich_missing_store_links(
 
     changed = False
     warmed: Set[int] = set()
-    with _make_session() as sess:
+    with _make_fast_session() as sess:
         for rec in targets:
             pub = rec.get("publisher", "")
             title = rec.get("title", "")
-            if not rec.get("aladin_url") and "aladin.co.kr" in (rec.get("url") or ""):
-                canon = canonical_aladin_url(rec.get("url", ""))
-                if canon:
-                    rec["aladin_url"] = canon
+            if not rec.get("aladin_id") and "aladin.co.kr" in (rec.get("url") or ""):
+                aid = extract_aladin_id(rec.get("url", ""))
+                if aid:
+                    rec["aladin_id"] = aid
                     changed = True
             for store, field_name in STORE_FIELDS:
                 if rec.get(field_name):
@@ -591,7 +654,7 @@ def enrich_missing_store_links(
 
     if changed:
         save_archive(records, path=path)
-        logger.info("서점 직접 링크 보강 저장 완료 (대상 %d건).", len(targets))
+        logger.info("서점 상품 ID 보강 저장 완료 (대상 %d건).", len(targets))
     return changed
 
 
