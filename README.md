@@ -1,6 +1,8 @@
 # IT Book Notifier
 
-주요 IT 출판사 신간을 매일 밤 10시(KST)에 확인해 디스코드 웹훅으로 알려주는 GitHub Actions 봇입니다.
+주요 IT 출판사 신간을 매일 밤 10시(KST)에 확인해 디스코드 웹훅으로 알리고, **2022년 이후 신간 아카이브**를 GitHub Pages에 자동 배포하는 프로젝트입니다.
+
+- **아카이브 사이트**: https://luprecon.github.io/it-book-notifier/
 
 ## 대상 출판사 (10곳 / 11개 피드)
 
@@ -9,11 +11,14 @@
 ## 파일 구성
 
 - `config.py`: 출판사 목록, 제외 키워드(`EXCLUDE_KEYWORDS`), 요청 설정
-- `scrapers.py`: 출판사별 신간 수집 및 필터링
+- `scrapers.py`: 출판사별 신간 및 표지 이미지 수집·필터링
+- `archive.py` / `docs/data/books.json`: 아카이브 중복 제거·병합 및 저장소
+- `backfill.py`: 2022년~현재 과거 도서 1회 백필 스크립트
 - `notifier.py`: 디스코드 알림 및 수집 실패 경고 전송
 - `state.py` / `seen_books.json`: 중복 알림 방지 상태 저장
 - `main.py`: 실행 진입점 (`--dry-run`, `--init-state`, `--limit`)
-- `.github/workflows/check_books.yml`: 매일 밤 10시(KST) 자동 실행
+- `docs/`: GitHub Pages 정적 웹 아카이브 (`index.html`, `styles.css`, `app.js`)
+- `.github/workflows/check_books.yml`: 매일 밤 10시(KST) 자동 수집·알림·배포
 
 ## 실행
 
@@ -24,6 +29,7 @@ pip install -r requirements.txt
 
 python main.py --dry-run    # 전송 없이 확인
 python main.py --init-state # 현재 목록 기준선 저장
+python backfill.py          # 2022년~현재 아카이브 백필
 ```
 
 GitHub Repository Secrets에 `DISCORD_WEBHOOK_URL`을 등록하면 Actions가 자동으로 실행됩니다.
