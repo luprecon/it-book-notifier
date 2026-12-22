@@ -896,7 +896,7 @@ function getStoreRootDomain(url) {
 
 function createModalPreviewLink(book) {
   const previewLink = document.createElement("a");
-  previewLink.className = "modal-preview-btn";
+  previewLink.className = "modal-store-btn modal-preview-btn";
   previewLink.href = `https://www.aladin.co.kr/shop/book/wletslookViewer.aspx?ItemId=${encodeURIComponent(book.aladin_id)}`;
   previewLink.target = "_blank";
   previewLink.rel = "noopener noreferrer";
@@ -963,6 +963,9 @@ function renderModalStores(book) {
     a.appendChild(label);
 
     frag.appendChild(a);
+  }
+  if (book.aladin_id) {
+    frag.appendChild(createModalPreviewLink(book));
   }
   elModalStores.replaceChildren(frag);
 }
@@ -1449,9 +1452,6 @@ async function openBookModal(book, triggerEl, isNav = false) {
     elModalCover.appendChild(coverBtn);
   } else {
     elModalCover.appendChild(createFallbackCover(book));
-  }
-  if (book.aladin_id) {
-    elModalCover.appendChild(createModalPreviewLink(book));
   }
 
   // 출판사 배지
