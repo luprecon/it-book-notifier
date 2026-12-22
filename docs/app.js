@@ -17,7 +17,6 @@ const PAGE_BATCH_SIZE = 60;
 const state = {
   books: [],
   publishers: [],
-  updatedAt: "",
   period: "전체",
   publisher: "전체",
   query: "",
@@ -38,7 +37,6 @@ const elLoadMoreWrap = document.getElementById("load-more-wrap");
 const elLoadMoreBtn = document.getElementById("load-more-btn");
 const elEmpty = document.getElementById("empty-state");
 const elError = document.getElementById("error-state");
-const elFooterUpdated = document.getElementById("footer-updated");
 const elThemeToggle = document.getElementById("theme-toggle");
 const viewButtons = Array.from(document.querySelectorAll(".view-btn"));
 const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
@@ -231,7 +229,7 @@ function renderPeriodTabs() {
   elPeriodFilters.replaceChildren(frag);
 }
 
-function renderPublisherBar(countsByPub, baseTotal) {
+function renderPublisherBar() {
   const frag = document.createDocumentFragment();
 
   const allBtn = document.createElement("button");
@@ -239,12 +237,7 @@ function renderPublisherBar(countsByPub, baseTotal) {
   allBtn.className = "pub-pill";
   allBtn.setAttribute("role", "radio");
   allBtn.setAttribute("aria-checked", state.publisher === "전체" ? "true" : "false");
-  const allLabel = document.createElement("span");
-  allLabel.textContent = "전체 출판사";
-  const allCount = document.createElement("span");
-  allCount.className = "pub-count";
-  allCount.textContent = formatNumber(baseTotal);
-  allBtn.append(allLabel, allCount);
+  allBtn.textContent = "전체 출판사";
   allBtn.addEventListener("click", () => {
     if (state.publisher === "전체") return;
     state.publisher = "전체";
@@ -268,11 +261,7 @@ function renderPublisherBar(countsByPub, baseTotal) {
     const name = document.createElement("span");
     name.textContent = pub;
 
-    const count = document.createElement("span");
-    count.className = "pub-count";
-    count.textContent = formatNumber(countsByPub.get(pub) || 0);
-
-    btn.append(dot, name, count);
+    btn.append(dot, name);
     btn.addEventListener("click", () => {
       if (state.publisher === pub) return;
       state.publisher = pub;
@@ -284,27 +273,15 @@ function renderPublisherBar(countsByPub, baseTotal) {
   elPublisherFilters.replaceChildren(frag);
 }
 
-function updateSummary() {
-  if (state.updatedAt) {
-    const datePart = state.updatedAt.slice(0, 10).replace(/-/g, ".");
-    elFooterUpdated.textContent = `마지막 갱신 ${datePart}`;
-  }
-}
-
 function render() {
   const queryLower = state.query.trim().toLowerCase();
 
-  // Compute counts across period + search so publisher chips stay informative
   const periodMatched = state.books.filter((b) =>
     matchesPeriodAndQuery(b, state.period, queryLower)
   );
-  const countsByPub = new Map();
-  for (const b of periodMatched) {
-    countsByPub.set(b.publisher, (countsByPub.get(b.publisher) || 0) + 1);
-  }
 
   renderPeriodTabs();
-  renderPublisherBar(countsByPub, periodMatched.length);
+  renderPublisherBar();
 
   const filtered =
     state.publisher === "전체"
@@ -314,10 +291,8 @@ function render() {
   const hasActiveFilter =
     state.period !== "전체" || state.publisher !== "전체" || queryLower.length > 0;
 
-  elResultMeta.hidden = state.books.length === 0;
-  elResultCount.textContent = hasActiveFilter
-    ? `필터 결과 ${formatNumber(filtered.length)}권 / 전체 ${formatNumber(state.books.length)}권`
-    : `전체 ${formatNumber(filtered.length)}권 (최신순)`;
+  elResultMeta.hidden = !hasActiveFilter;
+  elResultCount.textContent = `${formatNumber(filtered.length)}권`;
   elResetFilters.hidden = !hasActiveFilter;
 
   const visible = filtered.slice(0, state.visibleLimit);
@@ -338,10 +313,6 @@ function render() {
   }
 
   elLoadMoreWrap.hidden = remaining <= 0;
-  if (remaining > 0) {
-    const nextBatch = Math.min(remaining, PAGE_BATCH_SIZE);
-    elLoadMoreBtn.textContent = `더 보기 (${formatNumber(nextBatch)}권 / 남은 ${formatNumber(remaining)}권)`;
-  }
 
   for (const btn of viewButtons) {
     btn.setAttribute("aria-pressed", btn.dataset.view === state.view ? "true" : "false");
@@ -440,9 +411,7 @@ async function init() {
     const data = await resp.json();
     state.books = Array.isArray(data.books) ? data.books : [];
     state.publishers = Array.isArray(data.publishers) ? data.publishers : [];
-    state.updatedAt = typeof data.updated_at === "string" ? data.updated_at : "";
     elError.hidden = true;
-    updateSummary();
     render();
   } catch (err) {
     console.error("Failed to load archive data:", err);
