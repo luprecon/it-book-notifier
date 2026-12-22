@@ -7,6 +7,7 @@ from typing import List
 
 from dotenv import load_dotenv
 
+from archive import update_archive
 from notifier import send_discord_notifications
 from scrapers import BookItem, fetch_all_books
 from state import load_seen_keys, save_seen_keys
@@ -63,6 +64,9 @@ def main() -> None:
         save_seen_keys(seen_keys, [b.key for b in all_books])
         logger.info("초기 상태 저장 완료 (%d건 기준).", len(all_books))
         return
+
+    if not args.dry_run and all_books:
+        update_archive(all_books)
 
     if args.limit > 0:
         new_books = new_books[: args.limit]

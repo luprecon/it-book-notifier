@@ -5,11 +5,13 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+from archive import merge_records, parse_published_date, update_archive
 from config import MAX_SEEN_KEYS, PublisherFeed
 from notifier import _book_to_embed, send_discord_notifications
 from scrapers import (
     BookItem,
     PublisherResult,
+    _normalize_cover_url,
     _normalize_url,
     fetch_aladin,
     fetch_easyspub,
@@ -247,6 +249,86 @@ class NewScraperParserTests(unittest.TestCase):
             items[0].url,
             "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=409238013",
         )
+
+
+class ArchiveAndCoverTests(unittest.TestCase):
+    def test_normalize_cover_url_unwraps_nextjs_proxy_and_protocol_relative(self) -> None:
+        proxied = (
+            "/_next/image?url=https%3A%2F%2Fcdn-prod.hanbit.co.kr%2Fbooks%2Fabc.jpg"
+            "&w=828&q=100"
+        )
+        self.assertEqual(
+            _normalize_cover_url(proxied, "https://www.hanbit.co.kr/books/it-programming"),
+            "https://cdn-prod.hanbit.co.kr/books/abc.jpg",
+        )
+        self.assertEqual(
+            _normalize_cover_url("//gimg.gilbut.co.kr/book/BN1.jpg"),
+            "https://gimg.gilbut.co.kr/book/BN1.jpg",
+        )
+
+    def test_parse_published_date_formats(self) -> None:
+        self.assertEqual(parse_published_date("2026.12.15"), ("2026.12", "2026-12-15", 2026))
+        self.assertEqual(parse_published_date("2026-09-20"), ("2026.09", "2026-09-20", 2026))
+        self.assertEqual(parse_published_date("2026년 8월"), ("2026.08", "2026-08-01", 2026))
+        self.assertEqual(
+            parse_published_date("Wed, 9 Dec 2026 08:53:40 +0900"),
+            ("2026.12", "2026-12-09", 2026),
+        )
+        self.assertEqual(parse_published_date("2025.04"), ("2025.04", "2025-04-01", 2025))
+        self.assertEqual(parse_published_date(""), ("", "", None))
+
+    def test_merge_records_prefers_official_url_and_filters_old_years(self) -> None:
+        aladin_rec = {
+            "title": "AI 엔지니어를 위한 트랜스포머",
+            "publisher": "한빛미디어",
+            "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=123",
+            "cover_url": "https://image.aladin.co.kr/cover.jpg",
+            "published": "2026.11",
+            "sort_date": "2026-11-01",
+            "year": 2026,
+            "discovered_at": "2026-12-22",
+        }
+        official_rec = {
+            "title": "AI 엔지니어를 위한 트랜스포머",
+            "publisher": "한빛미디어",
+            "url": "https://www.hanbit.co.kr/books/ai-transformer?code=B123",
+            "cover_url": "",
+            "published": "",
+            "sort_date": "2026-12-22",
+            "year": 2026,
+            "discovered_at": "2026-12-22",
+        }
+        old_rec = {
+            "title": "오래된 책",
+            "publisher": "길벗",
+            "url": "https://www.gilbut.co.kr/book/view?bookcode=BN0001",
+            "cover_url": "",
+            "published": "2021.12",
+            "sort_date": "2021-12-01",
+            "year": 2021,
+            "discovered_at": "2026-12-22",
+        }
+        merged = merge_records([aladin_rec, old_rec], [official_rec], min_year=2022)
+        self.assertEqual(len(merged), 1)
+        self.assertIn("hanbit.co.kr", merged[0]["url"])
+        self.assertEqual(merged[0]["cover_url"], "https://image.aladin.co.kr/cover.jpg")
+        self.assertEqual(merged[0]["published"], "2026.11")
+
+    def test_update_archive_skips_write_when_unchanged(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            archive_path = Path(tmpdir) / "books.json"
+            sample = [
+                BookItem(
+                    publisher="길벗",
+                    title="테스트 도서",
+                    url="https://www.gilbut.co.kr/book/view?bookcode=BN9999",
+                    color=0x3498DB,
+                    published="2026.12.01",
+                    cover_url="https://gimg.gilbut.co.kr/book/BN9999.jpg",
+                )
+            ]
+            self.assertTrue(update_archive(sample, path=archive_path, discovered_at="2026-12-22"))
+            self.assertFalse(update_archive(sample, path=archive_path, discovered_at="2026-12-23"))
 
 
 if __name__ == "__main__":
