@@ -486,10 +486,12 @@ body {
 }
 
 .cover-frame {
+  --cover-pad: 14px;
   position: relative;
   width: 100%;
   aspect-ratio: 3 / 4;
-  padding: 14px;
+  flex-shrink: 0;
+  padding: var(--cover-pad);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -504,8 +506,13 @@ body {
 }
 
 .cover-img {
-  max-width: 100%;
-  max-height: 100%;
+  position: absolute;
+  inset: var(--cover-pad);
+  margin: auto;
+  max-width: calc(100% - (var(--cover-pad) * 2));
+  max-height: calc(100% - (var(--cover-pad) * 2));
+  width: auto;
+  height: auto;
   display: block;
   border-radius: var(--radius-cover);
   box-shadow: 0 0 0 1px var(--cover-ring),
@@ -516,12 +523,12 @@ body {
 }
 
 .cover-img.is-portrait {
-  height: 100%;
+  height: calc(100% - (var(--cover-pad) * 2));
   width: auto;
 }
 
 .cover-img.is-wide {
-  width: 100%;
+  width: calc(100% - (var(--cover-pad) * 2));
   height: auto;
 }
 
@@ -910,7 +917,7 @@ body {
     row-gap: 22px;
   }
   .cover-frame {
-    padding: 10px;
+    --cover-pad: 10px;
   }
   .book-row {
     padding: 4px 2px;
