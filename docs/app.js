@@ -326,9 +326,10 @@ function renderPeriodTabs() {
     btn.dataset.period = period;
     btn.textContent = period;
     btn.addEventListener("click", () => {
-      if (state.period === period) return;
-      state.period = period;
-        render();
+      const nextPeriod = state.period === period ? "전체" : period;
+      if (state.period === nextPeriod) return;
+      state.period = nextPeriod;
+      render();
       scrollToTopInstant();
     });
     frag.appendChild(btn);
@@ -372,9 +373,10 @@ function renderPublisherBar() {
 
     btn.append(dot, name);
     btn.addEventListener("click", () => {
-      if (state.publisher === pub) return;
-      state.publisher = pub;
-        render();
+      const nextPublisher = state.publisher === pub ? "전체" : pub;
+      if (state.publisher === nextPublisher) return;
+      state.publisher = nextPublisher;
+      render();
       scrollToTopInstant();
     });
     frag.appendChild(btn);
