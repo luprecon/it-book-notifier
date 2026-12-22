@@ -816,6 +816,56 @@ function renderModalDescription(rawDesc) {
 const BIO_RECENT_LINE_RE = /^최근작\s*:/;
 const BIO_INLINE_TOGGLE_RE = /\s+(?:접기|더보기|펼쳐보기)\s*$/;
 const BIO_ROLE_HEADER_RE = /\((?:지은이|옮긴이|감수|엮은이|그림|글|역)\)\s*$/;
+const BIO_SUBHEAD_RE = /^(?:지은\s*책들?|옮긴\s*책들?|대표\s*저서|주요\s*저서|저서|역서|주요\s*경력|주요\s*약력|경력|약력|학력|활동|경력\s*및\s*활동|약력\s*및\s*경력|SNS|연락처|홈페이지|블로그|채널|수상\s*경력|수상|강의\s*경력|현재|현)\s*[:：]?\s*$/i;
+const BIO_BRACKET_HEAD_RE = /^\[([^\]]{2,18})\]$/;
+const BIO_BULLET_RE = /^([●○■□◆◇▶▷►▸★☆✓✔☑•‣▪▫◎⊙\-·?])\s+(\S.*)$/;
+const BIO_WORK_LINE_RE = /^《[^》]+》/;
+const BIO_URL_RE = /(https?:\/\/[^\s,)>\]」』]+|(?:www\.)?(?:youtube\.com|youtu\.be|instagram\.com|threads\.com|threads\.net|blog\.naver\.com|brunch\.co\.kr|github\.com|gitlab\.com|inflearn\.com|linkedin\.com|facebook\.com|medium\.com|tistory\.com|velog\.io|notion\.so|notion\.site|x\.com|twitter\.com)\/[^\s,)>\]」』]+)/gi;
+
+function appendTextWithLinks(parent, text) {
+  const src = String(text || "");
+  BIO_URL_RE.lastIndex = 0;
+  let lastIndex = 0;
+  let match;
+
+  while ((match = BIO_URL_RE.exec(src)) !== null) {
+    const start = match.index;
+    if (start > 0 && /[@\w]/.test(src[start - 1])) {
+      continue;
+    }
+
+    let display = match[0];
+    const trimmed = display
+      .replace(/(?:입니다|이다|이며|이고)?[.,;!?]+$/, "")
+      .replace(/(?:입니다|이다)$/, "");
+    const suffix = display.slice(trimmed.length);
+    display = trimmed;
+
+    if (!display) continue;
+
+    if (start > lastIndex) {
+      parent.appendChild(document.createTextNode(src.slice(lastIndex, start)));
+    }
+
+    const href = /^https?:\/\//i.test(display) ? display : `https://${display}`;
+    const a = document.createElement("a");
+    a.className = "bio-link";
+    a.href = href;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = display;
+    parent.appendChild(a);
+
+    if (suffix) {
+      parent.appendChild(document.createTextNode(suffix));
+    }
+    lastIndex = match.index + match[0].length;
+  }
+
+  if (lastIndex < src.length) {
+    parent.appendChild(document.createTextNode(src.slice(lastIndex)));
+  }
+}
 
 function renderModalAuthorBio(rawBio) {
   const container = document.createElement("div");
@@ -824,6 +874,8 @@ function renderModalAuthorBio(rawBio) {
   const lines = String(rawBio || "").split(/\r?\n/);
   let hasContent = false;
   let currentGroup = null;
+  let currentBulletList = null;
+  let currentWorkList = null;
 
   const ensureGroup = () => {
     if (!currentGroup) {
@@ -834,12 +886,18 @@ function renderModalAuthorBio(rawBio) {
     return currentGroup;
   };
 
+  const closeLists = () => {
+    currentBulletList = null;
+    currentWorkList = null;
+  };
+
   for (const raw of lines) {
     const cleaned = raw.trim().replace(BIO_INLINE_TOGGLE_RE, "").trim();
     if (!cleaned || BIO_RECENT_LINE_RE.test(cleaned)) continue;
     if (cleaned === "접기" || cleaned === "더보기" || cleaned === "펼쳐보기") continue;
 
     if (cleaned.length <= 120 && BIO_ROLE_HEADER_RE.test(cleaned)) {
+      closeLists();
       currentGroup = document.createElement("div");
       currentGroup.className = "bio-entry";
       const heading = document.createElement("p");
@@ -851,10 +909,67 @@ function renderModalAuthorBio(rawBio) {
       continue;
     }
 
+    const bracketHead = cleaned.match(BIO_BRACKET_HEAD_RE);
+    if (BIO_SUBHEAD_RE.test(cleaned) || bracketHead) {
+      closeLists();
+      const group = ensureGroup();
+      const sub = document.createElement("p");
+      sub.className = "bio-subheading";
+      sub.textContent = bracketHead ? bracketHead[1].trim() : cleaned.replace(/\s*[:：]\s*$/, "");
+      group.appendChild(sub);
+      hasContent = true;
+      continue;
+    }
+
+    const bulletMatch = cleaned.match(BIO_BULLET_RE);
+    if (bulletMatch) {
+      currentWorkList = null;
+      const group = ensureGroup();
+      if (!currentBulletList) {
+        currentBulletList = document.createElement("ul");
+        currentBulletList.className = "desc-bullet-list bio-bullet-list";
+        group.appendChild(currentBulletList);
+      }
+      const li = document.createElement("li");
+      li.className = "desc-bullet-item bio-bullet-item";
+
+      const marker = document.createElement("span");
+      marker.className = "desc-bullet-marker";
+      marker.setAttribute("aria-hidden", "true");
+      // 알라딘 등록 시 깨져 '?'로 저장된 목록 기호는 일반 불릿('•')으로 복원
+      marker.textContent = bulletMatch[1] === "?" ? "•" : bulletMatch[1];
+
+      const body = document.createElement("span");
+      body.className = "desc-bullet-text";
+      appendTextWithLinks(body, bulletMatch[2]);
+
+      li.append(marker, body);
+      currentBulletList.appendChild(li);
+      hasContent = true;
+      continue;
+    }
+
+    if (cleaned.length <= 120 && BIO_WORK_LINE_RE.test(cleaned)) {
+      currentBulletList = null;
+      const group = ensureGroup();
+      if (!currentWorkList) {
+        currentWorkList = document.createElement("ul");
+        currentWorkList.className = "bio-work-list";
+        group.appendChild(currentWorkList);
+      }
+      const li = document.createElement("li");
+      li.className = "bio-work-item";
+      appendTextWithLinks(li, cleaned);
+      currentWorkList.appendChild(li);
+      hasContent = true;
+      continue;
+    }
+
+    closeLists();
     const group = ensureGroup();
     const para = document.createElement("p");
     para.className = cleaned.startsWith("SNS :") ? "bio-para bio-meta" : "bio-para";
-    para.textContent = cleaned;
+    appendTextWithLinks(para, cleaned);
     group.appendChild(para);
     hasContent = true;
   }
