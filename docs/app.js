@@ -18,17 +18,23 @@ const state = {
   filtered: [],
   renderedCount: 0,
   lastGroup: "",
+  months: [],
+  monthCounts: new Map(),
+  activeMonth: "",
+  activeBookIndex: -1,
   publishers: [],
   periods: ["전체"],
   period: "전체",
   publisher: "전체",
   query: "",
+  sort: "latest",
   view: "grid",
 };
 
 const elHeader = document.getElementById("site-header");
 const elMainScroll = document.getElementById("main-scroll");
 const elSearch = document.getElementById("archive-search");
+const elSortSelect = document.getElementById("sort-select");
 const elPeriodFilters = document.getElementById("period-filters");
 const elPublisherFilters = document.getElementById("publisher-filters");
 const elResultMeta = document.getElementById("result-meta");
@@ -41,6 +47,10 @@ const elEmpty = document.getElementById("empty-state");
 const elError = document.getElementById("error-state");
 const elThemeToggle = document.getElementById("theme-toggle");
 const elScrollTop = document.getElementById("scroll-top");
+const elMonthJump = document.getElementById("month-jump");
+const elMonthJumpToggle = document.getElementById("month-jump-toggle");
+const elMonthJumpCurrent = document.getElementById("month-jump-current");
+const elMonthJumpList = document.getElementById("month-jump-list");
 const viewButtons = Array.from(document.querySelectorAll(".view-btn"));
 const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
 
@@ -86,6 +96,11 @@ function readStateFromUrl() {
     state.query = q;
     elSearch.value = q;
   }
+  const sort = params.get("sort");
+  if (sort === "latest" || sort === "title" || sort === "publisher") {
+    state.sort = sort;
+    elSortSelect.value = sort;
+  }
   const view = params.get("view");
   if (view === "grid" || view === "list") {
     state.view = view;
@@ -98,6 +113,7 @@ function syncUrlFromState() {
   if (state.publisher !== "전체") params.set("pub", state.publisher);
   const trimmedQ = state.query.trim();
   if (trimmedQ) params.set("q", trimmedQ);
+  if (state.sort !== "latest") params.set("sort", state.sort);
   if (state.view !== "grid") params.set("view", state.view);
   const qs = params.toString();
   const nextUrl = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
@@ -375,6 +391,32 @@ function syncFilterButtons() {
   }
 }
 
+function createMonthDivider(group, isList) {
+  const el = document.createElement(isList ? "li" : "div");
+  el.className = isList ? "list-month-divider" : "month-divider";
+  el.dataset.month = group;
+
+  const label = document.createElement("span");
+  label.className = "month-label";
+  label.textContent = group;
+
+  const count = state.monthCounts.get(group) || 0;
+  const countEl = document.createElement("span");
+  countEl.className = "month-count";
+  countEl.textContent = `${formatNumber(count)}권`;
+
+  if (isList) {
+    el.setAttribute("aria-hidden", "true");
+    el.append(label, countEl);
+  } else {
+    const rule = document.createElement("span");
+    rule.className = "month-rule";
+    rule.setAttribute("aria-hidden", "true");
+    el.append(label, rule, countEl);
+  }
+  return el;
+}
+
 function appendNextBatch() {
   const start = state.renderedCount;
   if (start >= state.filtered.length) {
@@ -386,30 +428,28 @@ function appendNextBatch() {
   const batch = state.filtered.slice(start, end);
   const frag = document.createDocumentFragment();
   let prevGroup = state.lastGroup;
+  const showMonths = state.sort === "latest";
 
   if (state.view === "grid") {
     batch.forEach((book, i) => {
-      const group = getBookMonthGroup(book);
-      if (group && group !== prevGroup) {
-        const divider = document.createElement("div");
-        divider.className = "month-divider";
-        divider.textContent = group;
-        frag.appendChild(divider);
-        prevGroup = group;
+      if (showMonths) {
+        const group = getBookMonthGroup(book);
+        if (group && group !== prevGroup) {
+          frag.appendChild(createMonthDivider(group, false));
+          prevGroup = group;
+        }
       }
       frag.appendChild(createBookCard(book, start + i));
     });
     elGrid.appendChild(frag);
   } else {
     batch.forEach((book) => {
-      const group = getBookMonthGroup(book);
-      if (group && group !== prevGroup) {
-        const divider = document.createElement("li");
-        divider.className = "list-month-divider";
-        divider.setAttribute("aria-hidden", "true");
-        divider.textContent = group;
-        frag.appendChild(divider);
-        prevGroup = group;
+      if (showMonths) {
+        const group = getBookMonthGroup(book);
+        if (group && group !== prevGroup) {
+          frag.appendChild(createMonthDivider(group, true));
+          prevGroup = group;
+        }
       }
       frag.appendChild(createBookRow(book));
     });
@@ -419,6 +459,109 @@ function appendNextBatch() {
   state.renderedCount = end;
   state.lastGroup = prevGroup;
   elSentinel.hidden = end >= state.filtered.length;
+}
+
+function renderMonthJump() {
+  if (state.sort !== "latest" || state.months.length < 2) {
+    elMonthJump.hidden = true;
+    elMonthJump.classList.remove("is-open");
+    elMonthJumpToggle.setAttribute("aria-expanded", "false");
+    elMonthJumpList.replaceChildren();
+    state.activeMonth = "";
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+  for (const month of state.months) {
+    const li = document.createElement("li");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "month-jump-btn";
+    btn.dataset.month = month;
+    btn.textContent = month;
+    btn.setAttribute("aria-current", month === state.activeMonth ? "true" : "false");
+    btn.addEventListener("click", () => jumpToMonth(month));
+    li.appendChild(btn);
+    frag.appendChild(li);
+  }
+
+  elMonthJumpList.replaceChildren(frag);
+  state.activeMonth = "";
+  setActiveJumpMonth(state.months[0]);
+  elMonthJump.hidden = false;
+}
+
+function setActiveJumpMonth(month) {
+  if (!month || month === state.activeMonth) return;
+  state.activeMonth = month;
+  elMonthJumpCurrent.textContent = month;
+  for (const btn of elMonthJumpList.querySelectorAll(".month-jump-btn")) {
+    btn.setAttribute("aria-current", btn.dataset.month === month ? "true" : "false");
+  }
+}
+
+function jumpToMonth(month) {
+  const container = state.view === "grid" ? elGrid : elList;
+  const selector = `[data-month="${CSS.escape(month)}"]`;
+  let target = container.querySelector(selector);
+  while (!target && state.renderedCount < state.filtered.length) {
+    appendNextBatch();
+    target = container.querySelector(selector);
+  }
+
+  elMonthJump.classList.remove("is-open");
+  elMonthJumpToggle.setAttribute("aria-expanded", "false");
+  if (!target) return;
+
+  setActiveJumpMonth(month);
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const behavior = reduceMotion ? "auto" : "smooth";
+
+  if (window.matchMedia("(min-width: 901px)").matches) {
+    const topOffset =
+      target.getBoundingClientRect().top - elMainScroll.getBoundingClientRect().top + elMainScroll.scrollTop - 16;
+    elMainScroll.scrollTo({ top: Math.max(0, topOffset), behavior });
+  } else {
+    const headerHeight = elHeader.getBoundingClientRect().height;
+    const topOffset = target.getBoundingClientRect().top + window.scrollY - headerHeight - 12;
+    window.scrollTo({ top: Math.max(0, topOffset), behavior });
+  }
+}
+
+function updateActiveMonthFromScroll() {
+  if (elMonthJump.hidden || state.sort !== "latest") return;
+  const container = state.view === "grid" ? elGrid : elList;
+  const dividers = container.querySelectorAll("[data-month]");
+  if (!dividers.length) return;
+
+  const isSplitScroll = window.matchMedia("(min-width: 901px)").matches;
+  const threshold = isSplitScroll
+    ? elMainScroll.getBoundingClientRect().top + 96
+    : elHeader.getBoundingClientRect().bottom + 48;
+
+  let current = dividers[0].dataset.month;
+  for (const el of dividers) {
+    if (el.getBoundingClientRect().top <= threshold) {
+      current = el.dataset.month;
+    } else {
+      break;
+    }
+  }
+  setActiveJumpMonth(current);
+}
+
+function sortBooks(list) {
+  if (state.sort === "title") {
+    return [...list].sort((a, b) => (a.title || "").localeCompare(b.title || "", "ko"));
+  }
+  if (state.sort === "publisher") {
+    return [...list].sort((a, b) => {
+      const pubDiff = (a.publisher || "").localeCompare(b.publisher || "", "ko");
+      if (pubDiff !== 0) return pubDiff;
+      return (b.sort_date || "").localeCompare(a.sort_date || "");
+    });
+  }
+  return list;
 }
 
 function render() {
@@ -433,13 +576,34 @@ function render() {
   syncFilterButtons();
   syncUrlFromState();
 
-  const filtered =
+  const pubFiltered =
     state.publisher === "전체"
       ? periodMatched
       : periodMatched.filter((b) => b.publisher === state.publisher);
 
+  const filtered = sortBooks(pubFiltered);
+
+  const monthCounts = new Map();
+  const months = [];
+  if (state.sort === "latest") {
+    for (const b of filtered) {
+      const group = getBookMonthGroup(b);
+      if (!group) continue;
+      if (!monthCounts.has(group)) {
+        monthCounts.set(group, 0);
+        months.push(group);
+      }
+      monthCounts.set(group, monthCounts.get(group) + 1);
+    }
+  }
+  state.monthCounts = monthCounts;
+  state.months = months;
+
   const hasActiveFilter =
-    state.period !== "전체" || state.publisher !== "전체" || queryLower.length > 0;
+    state.period !== "전체" ||
+    state.publisher !== "전체" ||
+    queryLower.length > 0 ||
+    state.sort !== "latest";
 
   elResultMeta.hidden = !hasActiveFilter;
   elResultCount.textContent = `${formatNumber(filtered.length)}권`;
@@ -447,6 +611,7 @@ function render() {
   state.filtered = filtered;
   state.renderedCount = 0;
   state.lastGroup = "";
+  state.activeBookIndex = -1;
 
   elEmpty.hidden = filtered.length > 0;
   elGrid.hidden = state.view !== "grid" || filtered.length === 0;
@@ -455,6 +620,7 @@ function render() {
   elGrid.replaceChildren();
   elList.replaceChildren();
   appendNextBatch();
+  renderMonthJump();
 
   for (const btn of viewButtons) {
     btn.setAttribute("aria-pressed", btn.dataset.view === state.view ? "true" : "false");
@@ -516,14 +682,35 @@ function scrollToTopInstant() {
   }
 }
 
+let scrollRaf = 0;
+
 function handleScroll() {
   const y = getScrollY();
   elHeader.classList.toggle("is-scrolled", y > 4);
   elScrollTop.classList.toggle("is-visible", y > 500);
+  if (!scrollRaf) {
+    scrollRaf = requestAnimationFrame(() => {
+      scrollRaf = 0;
+      updateActiveMonthFromScroll();
+    });
+  }
 }
 
 window.addEventListener("scroll", handleScroll, { passive: true });
 elMainScroll.addEventListener("scroll", handleScroll, { passive: true });
+
+elMonthJumpToggle.addEventListener("click", () => {
+  const nextOpen = !elMonthJump.classList.contains("is-open");
+  elMonthJump.classList.toggle("is-open", nextOpen);
+  elMonthJumpToggle.setAttribute("aria-expanded", nextOpen ? "true" : "false");
+});
+
+document.addEventListener("click", (e) => {
+  if (elMonthJump.classList.contains("is-open") && !elMonthJump.contains(e.target)) {
+    elMonthJump.classList.remove("is-open");
+    elMonthJumpToggle.setAttribute("aria-expanded", "false");
+  }
+});
 
 elScrollTop.addEventListener("click", () => {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -548,9 +735,17 @@ elSearch.addEventListener("input", (e) => {
   }, 120);
 });
 
+elSortSelect.addEventListener("change", () => {
+  state.sort = elSortSelect.value;
+  render();
+  scrollToTopInstant();
+});
+
 /* Book Detail Modal & Lazy Year Details Loader */
 const elModal = document.getElementById("book-modal");
 const elModalClose = document.getElementById("modal-close");
+const elModalPrev = document.getElementById("modal-prev");
+const elModalNext = document.getElementById("modal-next");
 const elModalCover = document.getElementById("modal-cover");
 const elModalPub = document.getElementById("modal-pub");
 const elModalTitle = document.getElementById("modal-title");
@@ -567,10 +762,16 @@ const elModalTocDetails = document.getElementById("modal-toc-details");
 const elModalToc = document.getElementById("modal-toc");
 const elModalNoDetail = document.getElementById("modal-no-detail");
 const elModalStores = document.getElementById("modal-stores");
+const elLightbox = document.getElementById("cover-lightbox");
+const elLightboxClose = document.getElementById("lightbox-close");
+const elLightboxImg = document.getElementById("lightbox-img");
 
 const yearDetailsCache = new Map();
 let modalRequestToken = 0;
 let lastFocusedElement = null;
+let lastLightboxTrigger = null;
+let modalCloseTimer = 0;
+let lightboxCloseTimer = 0;
 
 function getBookYearBucket(book) {
   if (typeof book.year === "number" && book.year >= 1990 && book.year <= 2035) {
@@ -752,15 +953,78 @@ function renderModalStores(book) {
   elModalStores.replaceChildren(frag);
 }
 
+function openCoverLightbox(src, alt, triggerEl) {
+  if (!src) return;
+  clearTimeout(lightboxCloseTimer);
+  lastLightboxTrigger = triggerEl || document.activeElement;
+  elLightboxImg.src = src;
+  elLightboxImg.alt = alt || "";
+  elLightbox.hidden = false;
+  requestAnimationFrame(() => {
+    elLightbox.classList.add("is-open");
+  });
+  elLightboxClose.focus();
+}
+
+function closeCoverLightbox() {
+  if (elLightbox.hidden) return;
+  clearTimeout(lightboxCloseTimer);
+  elLightbox.classList.remove("is-open");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finish = () => {
+    elLightbox.hidden = true;
+    elLightboxImg.removeAttribute("src");
+    if (lastLightboxTrigger && typeof lastLightboxTrigger.focus === "function") {
+      lastLightboxTrigger.focus();
+    }
+    lastLightboxTrigger = null;
+  };
+  if (reduceMotion) {
+    finish();
+  } else {
+    lightboxCloseTimer = setTimeout(finish, 180);
+  }
+}
+
 function closeBookModal() {
   if (elModal.hidden) return;
-  modalRequestToken += 1;
-  elModal.hidden = true;
-  document.body.classList.remove("modal-open");
-  if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
-    lastFocusedElement.focus();
+  if (!elLightbox.hidden) {
+    elLightbox.hidden = true;
+    elLightbox.classList.remove("is-open");
+    elLightboxImg.removeAttribute("src");
   }
-  lastFocusedElement = null;
+  clearTimeout(modalCloseTimer);
+  modalRequestToken += 1;
+  state.activeBookIndex = -1;
+  elModal.classList.remove("is-open");
+  document.body.classList.remove("modal-open");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const finish = () => {
+    elModal.hidden = true;
+    if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
+      lastFocusedElement.focus();
+    }
+    lastFocusedElement = null;
+  };
+  if (reduceMotion) {
+    finish();
+  } else {
+    modalCloseTimer = setTimeout(finish, 200);
+  }
+}
+
+function syncModalNavButtons() {
+  const idx = state.activeBookIndex;
+  const total = state.filtered.length;
+  elModalPrev.disabled = idx <= 0;
+  elModalNext.disabled = idx < 0 || idx >= total - 1;
+}
+
+function navigateModal(delta) {
+  if (elModal.hidden || !elLightbox.hidden) return;
+  const nextIdx = state.activeBookIndex + delta;
+  if (nextIdx < 0 || nextIdx >= state.filtered.length) return;
+  openBookModal(state.filtered[nextIdx], lastFocusedElement, true);
 }
 
 /* Shared text-structuring helpers (single source of truth for description, bio, and TOC) */
@@ -1137,22 +1401,36 @@ function renderModalToc(rawToc) {
   elModalToc.replaceChildren(list);
 }
 
-async function openBookModal(book, triggerEl) {
+async function openBookModal(book, triggerEl, isNav = false) {
   const token = ++modalRequestToken;
-  lastFocusedElement = triggerEl || document.activeElement;
+  clearTimeout(modalCloseTimer);
+  if (!isNav) {
+    lastFocusedElement = triggerEl || document.activeElement;
+  }
+  state.activeBookIndex = state.filtered.indexOf(book);
+  syncModalNavButtons();
 
-  // 표지 렌더링
+  // 표지 렌더링 (클릭 시 확대 보기)
   elModalCover.replaceChildren();
   if (book.cover_url) {
+    const coverBtn = document.createElement("button");
+    coverBtn.type = "button";
+    coverBtn.className = "modal-cover-btn";
+    coverBtn.setAttribute("aria-label", `${book.title} 표지 크게 보기`);
+    coverBtn.addEventListener("click", () => {
+      openCoverLightbox(book.cover_url, `${book.title} 표지`, coverBtn);
+    });
+
     const img = document.createElement("img");
     img.className = "modal-cover-img";
     img.src = book.cover_url;
     img.alt = `${book.title} 표지`;
     img.referrerPolicy = "no-referrer";
     img.addEventListener("error", () => {
-      img.replaceWith(createFallbackCover(book));
+      coverBtn.replaceWith(createFallbackCover(book));
     }, { once: true });
-    elModalCover.appendChild(img);
+    coverBtn.appendChild(img);
+    elModalCover.appendChild(coverBtn);
   } else {
     elModalCover.appendChild(createFallbackCover(book));
   }
@@ -1180,11 +1458,17 @@ async function openBookModal(book, triggerEl) {
   elModalNoDetail.hidden = true;
   elModalLoading.hidden = false;
 
+  const wasHidden = elModal.hidden;
   elModal.hidden = false;
   document.body.classList.add("modal-open");
   const modalScroll = elModal.querySelector(".modal-scroll");
   if (modalScroll) modalScroll.scrollTop = 0;
-  elModalClose.focus();
+  if (wasHidden) {
+    requestAnimationFrame(() => {
+      elModal.classList.add("is-open");
+    });
+    elModalClose.focus();
+  }
 
   const yearBucket = getBookYearBucket(book);
   const yearDetails = await fetchYearDetails(yearBucket);
@@ -1225,19 +1509,36 @@ async function openBookModal(book, triggerEl) {
 }
 
 elModalClose.addEventListener("click", closeBookModal);
+elModalPrev.addEventListener("click", () => navigateModal(-1));
+elModalNext.addEventListener("click", () => navigateModal(1));
 elModal.addEventListener("click", (e) => {
   if (e.target === elModal) {
     closeBookModal();
   }
 });
+elLightboxClose.addEventListener("click", closeCoverLightbox);
+elLightbox.addEventListener("click", closeCoverLightbox);
 
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && !elModal.hidden) {
+  if (e.key === "Escape" && !elLightbox.hidden) {
     e.preventDefault();
-    closeBookModal();
+    closeCoverLightbox();
     return;
   }
-  if (!elModal.hidden) return;
+  if (!elLightbox.hidden) return;
+  if (!elModal.hidden) {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeBookModal();
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      navigateModal(-1);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      navigateModal(1);
+    }
+    return;
+  }
   if (e.key === "/" && document.activeElement !== elSearch && !e.ctrlKey && !e.metaKey) {
     e.preventDefault();
     elSearch.focus();
@@ -1262,7 +1563,9 @@ elResetFilters.addEventListener("click", () => {
   state.period = "전체";
   state.publisher = "전체";
   state.query = "";
+  state.sort = "latest";
   elSearch.value = "";
+  elSortSelect.value = "latest";
   render();
 });
 

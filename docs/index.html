@@ -84,19 +84,30 @@
         </div>
 
         <div class="controls-row">
-          <form class="search-form" role="search" onsubmit="return false;">
-            <label for="archive-search" class="sr-only">도서 제목, 출판사 검색</label>
-            <input
-              id="archive-search"
-              type="search"
-              autocomplete="off"
-              placeholder="도서 제목, 출판사 검색..."
-            >
-            <svg class="search-icon icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-              <circle cx="9" cy="9" r="5.5"/>
-              <line x1="13.2" y1="13.2" x2="17" y2="17"/>
-            </svg>
-          </form>
+          <div class="search-sort-group">
+            <form class="search-form" role="search" onsubmit="return false;">
+              <label for="archive-search" class="sr-only">도서 제목, 출판사 검색</label>
+              <input
+                id="archive-search"
+                type="search"
+                autocomplete="off"
+                placeholder="도서 제목, 출판사 검색..."
+              >
+              <svg class="search-icon icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                <circle cx="9" cy="9" r="5.5"/>
+                <line x1="13.2" y1="13.2" x2="17" y2="17"/>
+              </svg>
+            </form>
+
+            <label class="sort-control" for="sort-select">
+              <span class="sr-only">정렬 기준</span>
+              <select id="sort-select" class="sort-select" aria-label="정렬 기준">
+                <option value="latest">최신순</option>
+                <option value="title">제목순</option>
+                <option value="publisher">출판사순</option>
+              </select>
+            </label>
+          </div>
 
           <div class="period-tabs" role="radiogroup" aria-label="연도 필터" id="period-filters"></div>
         </div>
@@ -127,6 +138,13 @@
       </main>
     </div>
 
+    <nav class="month-jump" id="month-jump" aria-label="월별 빠른 이동" hidden>
+      <button type="button" class="month-jump-toggle" id="month-jump-toggle" aria-expanded="false" aria-controls="month-jump-list" aria-label="월별 이동 메뉴 열기">
+        <span class="month-jump-current" id="month-jump-current">월 이동</span>
+      </button>
+      <ul class="month-jump-list" id="month-jump-list"></ul>
+    </nav>
+
     <button type="button" class="scroll-top-btn" id="scroll-top" aria-label="맨 위로 이동">
       <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M10 15V5"/>
@@ -136,6 +154,12 @@
   </div>
 
   <div class="modal-backdrop" id="book-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <button type="button" class="modal-nav-btn modal-nav-btn--prev" id="modal-prev" aria-label="이전 도서">
+      <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12.5 4.5 7 10l5.5 5.5"/>
+      </svg>
+    </button>
+
     <div class="modal-dialog" role="document">
       <button type="button" class="modal-close-btn" id="modal-close" aria-label="닫기">
         <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
@@ -185,6 +209,22 @@
 
       <footer class="modal-footer" id="modal-stores" aria-label="서점 바로가기"></footer>
     </div>
+
+    <button type="button" class="modal-nav-btn modal-nav-btn--next" id="modal-next" aria-label="다음 도서">
+      <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M7.5 4.5 13 10l-5.5 5.5"/>
+      </svg>
+    </button>
+  </div>
+
+  <div class="cover-lightbox" id="cover-lightbox" role="dialog" aria-modal="true" aria-label="표지 확대 보기" hidden>
+    <button type="button" class="lightbox-close-btn" id="lightbox-close" aria-label="확대 보기 닫기">
+      <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <line x1="5" y1="5" x2="15" y2="15"/>
+        <line x1="15" y1="5" x2="5" y2="15"/>
+      </svg>
+    </button>
+    <img class="lightbox-img" id="lightbox-img" alt="">
   </div>
 
   <script type="module" src="./app.js"></script>
