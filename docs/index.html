@@ -135,6 +135,58 @@
     </button>
   </div>
 
+  <div class="modal-backdrop" id="book-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-dialog" role="document">
+      <button type="button" class="modal-close-btn" id="modal-close" aria-label="닫기">
+        <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <line x1="5" y1="5" x2="15" y2="15"/>
+          <line x1="15" y1="5" x2="5" y2="15"/>
+        </svg>
+      </button>
+
+      <div class="modal-scroll">
+        <div class="modal-hero">
+          <div class="modal-cover-wrap" id="modal-cover"></div>
+          <div class="modal-header-info">
+            <div class="modal-pub-badge" id="modal-pub"></div>
+            <h2 class="modal-title" id="modal-title"></h2>
+            <p class="modal-authors" id="modal-authors" hidden></p>
+            <dl class="modal-meta-list" id="modal-meta" hidden></dl>
+          </div>
+        </div>
+
+        <div class="modal-body">
+          <p class="modal-status" id="modal-loading" hidden>상세 정보를 불러오는 중...</p>
+
+          <section class="modal-section" id="modal-desc-section" hidden>
+            <h3 class="modal-section-title">책 소개</h3>
+            <div class="modal-text" id="modal-desc"></div>
+          </section>
+
+          <section class="modal-section" id="modal-author-bio-section" hidden>
+            <details class="modal-toc-details" id="modal-author-bio-details">
+              <summary class="modal-section-title modal-toc-summary">저자 · 역자 소개</summary>
+              <div class="modal-text modal-toc-text" id="modal-author-bio"></div>
+            </details>
+          </section>
+
+          <section class="modal-section" id="modal-toc-section" hidden>
+            <details class="modal-toc-details" id="modal-toc-details" open>
+              <summary class="modal-section-title modal-toc-summary">목차</summary>
+              <div class="modal-text modal-toc-text" id="modal-toc"></div>
+            </details>
+          </section>
+
+          <p class="modal-status" id="modal-no-detail" hidden>
+            아직 상세 소개·목차 정보가 수집되지 않았습니다. 아래 서점 링크에서 자세한 내용을 확인해 주세요.
+          </p>
+        </div>
+      </div>
+
+      <footer class="modal-footer" id="modal-stores" aria-label="서점 바로가기"></footer>
+    </div>
+  </div>
+
   <script type="module" src="./app.js"></script>
 </body>
 </html>

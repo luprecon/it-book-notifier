@@ -180,42 +180,15 @@ function getBookstoreLinks(book) {
   ];
 }
 
-function createStoreLinks(book, className) {
-  const nav = document.createElement("div");
-  nav.className = className;
-  nav.setAttribute("aria-label", "서점 바로가기");
-
-  const stores = getBookstoreLinks(book);
-  stores.forEach((store, idx) => {
-    if (idx > 0) {
-      const sep = document.createElement("span");
-      sep.className = "store-sep";
-      sep.setAttribute("aria-hidden", "true");
-      sep.textContent = "·";
-      nav.appendChild(sep);
-    }
-    const a = document.createElement("a");
-    a.className = "store-link";
-    a.href = store.url;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.setAttribute("aria-label", `${book.title} ${store.name}에서 보기`);
-    a.textContent = store.label;
-    nav.appendChild(a);
-  });
-
-  return nav;
-}
-
 function createBookCard(book, index) {
   const card = document.createElement("article");
   card.className = "book-card";
 
-  const mainLink = document.createElement("a");
-  mainLink.className = "book-card-main";
-  mainLink.href = book.url;
-  mainLink.target = "_blank";
-  mainLink.rel = "noopener noreferrer";
+  const mainBtn = document.createElement("button");
+  mainBtn.type = "button";
+  mainBtn.className = "book-card-main";
+  mainBtn.setAttribute("aria-label", `${book.title} 상세 정보 보기`);
+  mainBtn.addEventListener("click", () => openBookModal(book, mainBtn));
 
   const frame = document.createElement("div");
   frame.className = "cover-frame";
@@ -281,8 +254,8 @@ function createBookCard(book, index) {
   }
 
   meta.append(titleEl, sub);
-  mainLink.append(frame, meta);
-  card.append(mainLink, createStoreLinks(book, "store-links"));
+  mainBtn.append(frame, meta);
+  card.appendChild(mainBtn);
   return card;
 }
 
@@ -290,11 +263,11 @@ function createBookRow(book) {
   const li = document.createElement("li");
   li.className = "book-row";
 
-  const link = document.createElement("a");
-  link.className = "book-row-link";
-  link.href = book.url;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
+  const rowBtn = document.createElement("button");
+  rowBtn.type = "button";
+  rowBtn.className = "book-row-link";
+  rowBtn.setAttribute("aria-label", `${book.title} 상세 정보 보기`);
+  rowBtn.addEventListener("click", () => openBookModal(book, rowBtn));
 
   const main = document.createElement("div");
   main.className = "row-main";
@@ -321,8 +294,8 @@ function createBookRow(book) {
   date.textContent = book.published || "";
 
   side.append(pub, date);
-  link.append(main, side);
-  li.append(link, createStoreLinks(book, "row-stores"));
+  rowBtn.append(main, side);
+  li.appendChild(rowBtn);
   return li;
 }
 
@@ -575,7 +548,294 @@ elSearch.addEventListener("input", (e) => {
   }, 120);
 });
 
+/* Book Detail Modal & Lazy Year Details Loader */
+const elModal = document.getElementById("book-modal");
+const elModalClose = document.getElementById("modal-close");
+const elModalCover = document.getElementById("modal-cover");
+const elModalPub = document.getElementById("modal-pub");
+const elModalTitle = document.getElementById("modal-title");
+const elModalAuthors = document.getElementById("modal-authors");
+const elModalMeta = document.getElementById("modal-meta");
+const elModalLoading = document.getElementById("modal-loading");
+const elModalDescSection = document.getElementById("modal-desc-section");
+const elModalDesc = document.getElementById("modal-desc");
+const elModalAuthorBioSection = document.getElementById("modal-author-bio-section");
+const elModalAuthorBioDetails = document.getElementById("modal-author-bio-details");
+const elModalAuthorBio = document.getElementById("modal-author-bio");
+const elModalTocSection = document.getElementById("modal-toc-section");
+const elModalTocDetails = document.getElementById("modal-toc-details");
+const elModalToc = document.getElementById("modal-toc");
+const elModalNoDetail = document.getElementById("modal-no-detail");
+const elModalStores = document.getElementById("modal-stores");
+
+const yearDetailsCache = new Map();
+let modalRequestToken = 0;
+let lastFocusedElement = null;
+
+function getBookYearBucket(book) {
+  if (typeof book.year === "number" && book.year >= 1990 && book.year <= 2035) {
+    return String(book.year);
+  }
+  const prefix = String(book.published || "").slice(0, 4);
+  return /^\d{4}$/.test(prefix) ? prefix : "unknown";
+}
+
+function fetchYearDetails(yearBucket) {
+  if (yearDetailsCache.has(yearBucket)) {
+    return yearDetailsCache.get(yearBucket);
+  }
+  const promise = fetch(`./data/details/${yearBucket}.json`, { cache: "no-cache" })
+    .then((resp) => (resp.ok ? resp.json() : null))
+    .then((data) => (data && typeof data.details === "object" && data.details ? data.details : {}))
+    .catch(() => ({}));
+  yearDetailsCache.set(yearBucket, promise);
+  return promise;
+}
+
+function formatPrice(price) {
+  const num = Number(price);
+  if (!Number.isFinite(num) || num <= 0) return "";
+  return `${num.toLocaleString("ko-KR")}원`;
+}
+
+function renderModalMeta(book, detail) {
+  const rows = [];
+  const pubDate = (detail && detail.published_date) || book.published || "";
+  if (pubDate) rows.push({ label: "출간일", value: pubDate });
+  if (detail && detail.price) {
+    const formatted = formatPrice(detail.price);
+    if (formatted) rows.push({ label: "정가", value: formatted });
+  }
+  if (detail && detail.pages) {
+    rows.push({ label: "쪽수", value: `${formatNumber(detail.pages)}쪽` });
+  }
+  if (detail && (detail.size || detail.weight)) {
+    const dims = [detail.size, detail.weight].filter(Boolean).join(" · ");
+    rows.push({ label: "크기/무게", value: dims });
+  }
+  if (detail && detail.isbn13) {
+    rows.push({ label: "ISBN", value: detail.isbn13 });
+  }
+  if (detail && detail.original_title) {
+    rows.push({ label: "원서명", value: detail.original_title, wide: true });
+  }
+  if (detail && detail.has_ebook) {
+    const ebookPrice = detail.ebook_price ? ` (${formatPrice(detail.ebook_price)})` : "";
+    rows.push({
+      label: "eBook",
+      value: `출간됨${ebookPrice}`,
+      href: detail.ebook_url || "",
+      accent: "ebook",
+    });
+  }
+  if (detail && detail.edition_note) {
+    rows.push({ label: "개정", value: detail.edition_note, wide: true, accent: "edition" });
+  }
+
+  elModalMeta.replaceChildren();
+  if (rows.length === 0) {
+    elModalMeta.hidden = true;
+    return;
+  }
+
+  for (const row of rows) {
+    const item = document.createElement("div");
+    item.className = "modal-meta-item";
+    if (row.wide) item.classList.add("modal-meta-item--wide");
+    if (row.accent) item.classList.add(`modal-meta-item--${row.accent}`);
+
+    const dt = document.createElement("dt");
+    dt.textContent = row.label;
+
+    const dd = document.createElement("dd");
+    if (row.href) {
+      const a = document.createElement("a");
+      a.className = "modal-meta-link";
+      a.href = row.href;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = row.value;
+      dd.appendChild(a);
+    } else {
+      dd.textContent = row.value;
+    }
+
+    item.append(dt, dd);
+    elModalMeta.appendChild(item);
+  }
+  elModalMeta.hidden = false;
+}
+
+const STORE_FAVICON_API = ["https:", "", "www.google.com", "s2", "favicons"].join("/");
+
+function getStoreRootDomain(url) {
+  try {
+    const host = new URL(url).hostname;
+    if (host.endsWith("kyobobook.co.kr")) return "kyobobook.co.kr";
+    if (host.endsWith("yes24.com")) return "yes24.com";
+    if (host.endsWith("aladin.co.kr")) return "aladin.co.kr";
+    return host;
+  } catch (_) {
+    return "";
+  }
+}
+
+function renderModalStores(book) {
+  const stores = getBookstoreLinks(book);
+  const frag = document.createDocumentFragment();
+  for (const store of stores) {
+    const a = document.createElement("a");
+    a.className = "modal-store-btn";
+    a.href = store.url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.setAttribute("aria-label", `${book.title} ${store.name}에서 보기`);
+
+    const domain = getStoreRootDomain(store.url);
+    if (domain) {
+      const icon = document.createElement("img");
+      icon.className = "modal-store-icon";
+      icon.width = 16;
+      icon.height = 16;
+      icon.alt = "";
+      icon.setAttribute("aria-hidden", "true");
+      icon.decoding = "async";
+      icon.referrerPolicy = "no-referrer";
+      icon.src = `${STORE_FAVICON_API}?domain=${encodeURIComponent(domain)}&sz=64`;
+      icon.addEventListener("error", () => {
+        if (!icon.dataset.fallbackTried) {
+          icon.dataset.fallbackTried = "1";
+          icon.src = `https://www.${domain}/favicon.ico`;
+        } else {
+          icon.remove();
+        }
+      });
+      a.appendChild(icon);
+    }
+
+    const label = document.createElement("span");
+    label.textContent = store.name;
+    a.appendChild(label);
+
+    frag.appendChild(a);
+  }
+  elModalStores.replaceChildren(frag);
+}
+
+function closeBookModal() {
+  if (elModal.hidden) return;
+  modalRequestToken += 1;
+  elModal.hidden = true;
+  document.body.classList.remove("modal-open");
+  if (lastFocusedElement && typeof lastFocusedElement.focus === "function") {
+    lastFocusedElement.focus();
+  }
+  lastFocusedElement = null;
+}
+
+async function openBookModal(book, triggerEl) {
+  const token = ++modalRequestToken;
+  lastFocusedElement = triggerEl || document.activeElement;
+
+  // 표지 렌더링
+  elModalCover.replaceChildren();
+  if (book.cover_url) {
+    const img = document.createElement("img");
+    img.className = "modal-cover-img";
+    img.src = book.cover_url;
+    img.alt = `${book.title} 표지`;
+    img.referrerPolicy = "no-referrer";
+    img.addEventListener("error", () => {
+      img.replaceWith(createFallbackCover(book));
+    }, { once: true });
+    elModalCover.appendChild(img);
+  } else {
+    elModalCover.appendChild(createFallbackCover(book));
+  }
+
+  // 출판사 배지
+  elModalPub.replaceChildren();
+  const dot = document.createElement("span");
+  dot.className = "pub-dot";
+  dot.style.setProperty("--dot-color", getPubColor(book.publisher));
+  dot.setAttribute("aria-hidden", "true");
+  const pubText = document.createElement("span");
+  pubText.textContent = book.publisher;
+  elModalPub.append(dot, pubText);
+
+  // 기본 제목·메타·서점 버튼 즉시 표시
+  elModalTitle.textContent = book.title;
+  elModalAuthors.textContent = "";
+  elModalAuthors.hidden = true;
+  renderModalMeta(book, null);
+  renderModalStores(book);
+
+  elModalDescSection.hidden = true;
+  elModalAuthorBioSection.hidden = true;
+  elModalTocSection.hidden = true;
+  elModalNoDetail.hidden = true;
+  elModalLoading.hidden = false;
+
+  elModal.hidden = false;
+  document.body.classList.add("modal-open");
+  const modalScroll = elModal.querySelector(".modal-scroll");
+  if (modalScroll) modalScroll.scrollTop = 0;
+  elModalClose.focus();
+
+  const yearBucket = getBookYearBucket(book);
+  const yearDetails = await fetchYearDetails(yearBucket);
+  if (token !== modalRequestToken) return;
+
+  const detail =
+    (book.aladin_id && yearDetails[book.aladin_id]) ||
+    (book.id && yearDetails[book.id]) ||
+    null;
+
+  elModalLoading.hidden = true;
+
+  if (detail && detail.authors) {
+    elModalAuthors.textContent = detail.authors;
+    elModalAuthors.hidden = false;
+  }
+  renderModalMeta(book, detail);
+
+  const hasDesc = Boolean(detail && detail.description);
+  const hasAuthorBio = Boolean(detail && detail.author_bio);
+  const hasToc = Boolean(detail && detail.toc);
+
+  if (hasDesc) {
+    elModalDesc.textContent = detail.description;
+    elModalDescSection.hidden = false;
+  }
+  if (hasAuthorBio) {
+    elModalAuthorBio.textContent = detail.author_bio;
+    elModalAuthorBioDetails.open = false;
+    elModalAuthorBioSection.hidden = false;
+  }
+  if (hasToc) {
+    elModalToc.textContent = detail.toc;
+    elModalTocDetails.open = true;
+    elModalTocSection.hidden = false;
+  }
+  if (!hasDesc && !hasAuthorBio && !hasToc) {
+    elModalNoDetail.hidden = false;
+  }
+}
+
+elModalClose.addEventListener("click", closeBookModal);
+elModal.addEventListener("click", (e) => {
+  if (e.target === elModal) {
+    closeBookModal();
+  }
+});
+
 document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !elModal.hidden) {
+    e.preventDefault();
+    closeBookModal();
+    return;
+  }
+  if (!elModal.hidden) return;
   if (e.key === "/" && document.activeElement !== elSearch && !e.ctrlKey && !e.metaKey) {
     e.preventDefault();
     elSearch.focus();
