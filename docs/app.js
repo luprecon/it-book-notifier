@@ -11,12 +11,12 @@ const PUB_COLORS = {
   "책만": "var(--pub-chaekman)",
 };
 
-const PERIOD_OPTIONS = ["전체", "2026", "2025", "2024", "2023", "2022"];
 const PAGE_BATCH_SIZE = 60;
 
 const state = {
   books: [],
   publishers: [],
+  periods: ["전체"],
   period: "전체",
   publisher: "전체",
   query: "",
@@ -73,7 +73,7 @@ function getBookMonthGroup(book) {
 function readStateFromUrl() {
   const params = new URLSearchParams(window.location.search);
   const year = params.get("year");
-  if (year && PERIOD_OPTIONS.includes(year)) {
+  if (year && state.periods.includes(year)) {
     state.period = year;
   }
   const pub = params.get("pub");
@@ -327,7 +327,7 @@ function createBookRow(book) {
 
 function renderPeriodTabs() {
   const frag = document.createDocumentFragment();
-  for (const period of PERIOD_OPTIONS) {
+  for (const period of state.periods) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "period-tab";
@@ -604,6 +604,16 @@ async function init() {
         _pubChoNoSpace: toChosung(pubLower).replace(/\s+/g, ""),
       };
     });
+    const years = Array.from(
+      new Set(
+        state.books
+          .map((b) => b.year)
+          .filter((y) => typeof y === "number" && y >= 2022)
+      )
+    )
+      .sort((a, b) => b - a)
+      .map(String);
+    state.periods = ["전체", ...years];
     state.publishers = Array.isArray(data.publishers)
       ? [...data.publishers].sort((a, b) => a.localeCompare(b, "ko"))
       : [];
