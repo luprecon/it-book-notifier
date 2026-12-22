@@ -1342,12 +1342,6 @@ body.modal-open {
   gap: 8px;
 }
 
-@media (min-width: 641px) {
-  .modal-head-group {
-    min-height: 112px;
-  }
-}
-
 .modal-pub-badge {
   display: inline-flex;
   align-items: center;
