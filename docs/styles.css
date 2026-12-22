@@ -1179,6 +1179,13 @@ body.modal-open {
   overflow-wrap: anywhere;
 }
 
+@media (min-width: 641px) {
+  .desc-para {
+    text-align: justify;
+    text-justify: inter-word;
+  }
+}
+
 .desc-subheading {
   margin: 8px 0 0;
   font-family: var(--font-display);
