@@ -550,6 +550,11 @@ function updateActiveMonthFromScroll() {
   setActiveJumpMonth(current);
 }
 
+function getBookMonthSortKey(book) {
+  if (book.published) return book.published;
+  return book.year ? `${book.year}.00` : "";
+}
+
 function sortBooks(list) {
   if (state.sort === "title") {
     return [...list].sort((a, b) => (a.title || "").localeCompare(b.title || "", "ko"));
@@ -561,7 +566,13 @@ function sortBooks(list) {
       return (b.sort_date || "").localeCompare(a.sort_date || "");
     });
   }
-  return list;
+  return [...list].sort((a, b) => {
+    const groupDiff = getBookMonthSortKey(b).localeCompare(getBookMonthSortKey(a));
+    if (groupDiff !== 0) return groupDiff;
+    const dateDiff = (b.sort_date || "").localeCompare(a.sort_date || "");
+    if (dateDiff !== 0) return dateDiff;
+    return (a.title || "").localeCompare(b.title || "", "ko");
+  });
 }
 
 function render() {
