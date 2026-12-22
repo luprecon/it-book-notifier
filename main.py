@@ -7,7 +7,7 @@ from typing import List
 
 from dotenv import load_dotenv
 
-from archive import update_archive
+from archive import load_archive, update_archive
 from notifier import send_discord_notifications
 from scrapers import BookItem, fetch_all_books
 from state import load_seen_keys, save_seen_keys
@@ -80,11 +80,18 @@ def main() -> None:
         logger.info("오늘은 새로 올라온 책이 없습니다.")
         return
 
+    store_ids_by_url = None
+    if not args.dry_run and new_books:
+        store_ids_by_url = {
+            r["url"].strip().rstrip("/"): r for r in load_archive() if r.get("url")
+        }
+
     send_discord_notifications(
         webhook_url=webhook_url,
         books=new_books,
         warnings=warnings,
         dry_run=args.dry_run,
+        store_ids_by_url=store_ids_by_url,
     )
 
     if not args.dry_run and new_books:

@@ -107,7 +107,7 @@ class HealthcheckTests(unittest.TestCase):
 
 
 class NotifierTests(unittest.TestCase):
-    def test_book_embed_omits_empty_description(self) -> None:
+    def test_book_embed_includes_bookstore_links_and_optional_thumbnail(self) -> None:
         book = BookItem(
             publisher="위키북스",
             title="데이터베이스 입문",
@@ -115,7 +115,26 @@ class NotifierTests(unittest.TestCase):
             color=0x1ABC9C,
         )
         embed = _book_to_embed(book)
-        self.assertNotIn("description", embed)
+        self.assertIn("교보문고", embed["description"])
+        self.assertIn("예스24", embed["description"])
+        self.assertIn("알라딘", embed["description"])
+        self.assertNotIn("thumbnail", embed)
+
+        book_with_cover = BookItem(
+            publisher="한빛미디어",
+            title="클로드 입문",
+            url="https://www.hanbit.co.kr/books/claude",
+            color=0xE67E22,
+            cover_url="https://cdn-prod.hanbit.co.kr/books/claude.jpg",
+        )
+        embed2 = _book_to_embed(
+            book_with_cover,
+            store_ids={"kyobo_id": "S0001", "yes24_id": "22222", "aladin_id": "33333"},
+        )
+        self.assertEqual(embed2["thumbnail"]["url"], "https://cdn-prod.hanbit.co.kr/books/claude.jpg")
+        self.assertIn("https://product.kyobobook.co.kr/detail/S0001", embed2["description"])
+        self.assertIn("https://www.yes24.com/Product/Goods/22222", embed2["description"])
+        self.assertIn("https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=33333", embed2["description"])
 
     def test_book_embed_has_no_star_prefix_and_includes_published_date(self) -> None:
         book = BookItem(
@@ -127,7 +146,7 @@ class NotifierTests(unittest.TestCase):
         )
         embed = _book_to_embed(book)
         self.assertEqual(embed["title"], "AI 에이전트와 클로드 코드")
-        self.assertEqual(embed["description"], "게시/출간일: 2026-12-21")
+        self.assertTrue(embed["description"].startswith("게시/출간일: 2026-12-21\n"))
 
     def test_missing_webhook_raises_when_not_dry_run(self) -> None:
         book = BookItem(
