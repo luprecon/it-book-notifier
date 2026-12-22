@@ -162,8 +162,8 @@ function createBookCard(book, index) {
     const fitCover = () => {
       if (!img.naturalWidth || !img.naturalHeight) return;
       const ratio = img.naturalWidth / img.naturalHeight;
-      img.classList.toggle("is-portrait", ratio < 0.75);
-      img.classList.toggle("is-wide", ratio >= 0.75);
+      img.classList.toggle("is-portrait", ratio < 0.727);
+      img.classList.toggle("is-wide", ratio >= 0.727);
     };
     img.addEventListener("load", fitCover, { once: true });
     img.addEventListener("error", () => {
