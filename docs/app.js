@@ -448,7 +448,9 @@ async function init() {
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const data = await resp.json();
     state.books = Array.isArray(data.books) ? data.books : [];
-    state.publishers = Array.isArray(data.publishers) ? data.publishers : [];
+    state.publishers = Array.isArray(data.publishers)
+      ? [...data.publishers].sort((a, b) => a.localeCompare(b, "ko"))
+      : [];
     elError.hidden = true;
     render();
   } catch (err) {
