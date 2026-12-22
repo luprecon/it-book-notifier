@@ -211,11 +211,6 @@ body {
   text-decoration: none;
   display: inline-block;
   border-radius: 4px;
-  transition: opacity 140ms ease-out;
-}
-
-.brand-link:hover {
-  opacity: 0.78;
 }
 
 .brand-link:focus-visible {
@@ -1924,7 +1919,6 @@ body.modal-open {
 
 @media (prefers-reduced-motion: reduce) {
   .site-header,
-  .brand-link,
   .cover-frame,
   .cover-img,
   .cover-fallback,

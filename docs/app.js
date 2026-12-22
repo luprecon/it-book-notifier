@@ -1572,39 +1572,30 @@ for (const btn of viewButtons) {
   });
 }
 
-function resetToHome() {
+function resetFilters(resetView = false) {
   clearTimeout(searchTimer);
   state.period = "전체";
   state.publisher = "전체";
   state.query = "";
   state.sort = "latest";
-  state.view = "grid";
+  if (resetView) {
+    state.view = "grid";
+    elMonthJump.classList.remove("is-open");
+    elMonthJumpToggle.setAttribute("aria-expanded", "false");
+  }
   elSearch.value = "";
   elSortSelect.value = "latest";
-  elMonthJump.classList.remove("is-open");
-  elMonthJumpToggle.setAttribute("aria-expanded", "false");
   render();
-  scrollToTopInstant();
+  if (resetView) scrollToTopInstant();
 }
 
 elBrandHome.addEventListener("click", (e) => {
-  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
-    return;
-  }
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
   e.preventDefault();
-  resetToHome();
+  resetFilters(true);
 });
 
-elResetFilters.addEventListener("click", () => {
-  clearTimeout(searchTimer);
-  state.period = "전체";
-  state.publisher = "전체";
-  state.query = "";
-  state.sort = "latest";
-  elSearch.value = "";
-  elSortSelect.value = "latest";
-  render();
-});
+elResetFilters.addEventListener("click", () => resetFilters(false));
 
 async function init() {
   try {
