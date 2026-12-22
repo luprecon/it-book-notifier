@@ -56,25 +56,25 @@
   --radius-control: 6px;
   --radius-pill: 9999px;
 
-  /* Editorial Archival Library Tokens (warm paper palette) */
-  --bg: light-dark(#FAF9F6, #121210);
-  --surface: light-dark(#FFFFFF, #1B1B18);
-  --surface-subtle: light-dark(#F3F1EC, #22221E);
-  --surface-hover: light-dark(#ECE9E2, #2B2B26);
+  /* Editorial Tech Library Tokens (Stitch DESIGN.md) */
+  --bg: light-dark(#FAF9FC, #121316);
+  --surface: light-dark(#FFFFFF, #1A1C1E);
+  --surface-subtle: light-dark(#F4F3F7, #1E2022);
+  --surface-hover: light-dark(#EFEDF1, #292A2D);
   --ink-primary: light-dark(#032448, #AEC8F4);
   --ink-on-primary: light-dark(#FFFFFF, #143155);
   --ink-secondary-bg: light-dark(#D7E0F4, #2B3442);
   --ink-secondary-text: light-dark(#1F3A5F, #DCE6F7);
-  --text: light-dark(#1C1B19, #E5E3DC);
-  --text-muted: light-dark(#4F4C46, #B5B1A7);
-  --border: light-dark(#D0CCC2, #3D3C36);
-  --border-subtle: light-dark(#E8E5DD, #2D2C27);
-  --cover-mat: light-dark(#F2F0EB, #1C1C19);
-  --cover-ring: light-dark(rgba(28, 27, 25, 0.08), rgba(255, 255, 255, 0.1));
-  --cover-shadow-a: light-dark(rgba(28, 27, 25, 0.11), rgba(0, 0, 0, 0.45));
-  --cover-shadow-b: light-dark(rgba(28, 27, 25, 0.06), rgba(0, 0, 0, 0.28));
-  --cover-shadow-hover: light-dark(rgba(28, 27, 25, 0.17), rgba(0, 0, 0, 0.58));
-  --header-shadow-color: light-dark(rgba(28, 27, 25, 0.06), rgba(0, 0, 0, 0.35));
+  --text: light-dark(#1A1C1E, #E3E2E5);
+  --text-muted: light-dark(#43474E, #B7BBC4);
+  --border: light-dark(#C4C6CF, #3B3F46);
+  --border-subtle: light-dark(#E3E2E5, #2C2F35);
+  --cover-mat: light-dark(#F1F1F5, #1B1D21);
+  --cover-ring: light-dark(rgba(15, 23, 42, 0.08), rgba(255, 255, 255, 0.1));
+  --cover-shadow-a: light-dark(rgba(3, 36, 72, 0.12), rgba(0, 0, 0, 0.45));
+  --cover-shadow-b: light-dark(rgba(3, 36, 72, 0.07), rgba(0, 0, 0, 0.28));
+  --cover-shadow-hover: light-dark(rgba(3, 36, 72, 0.18), rgba(0, 0, 0, 0.58));
+  --header-shadow-color: light-dark(rgba(3, 36, 72, 0.06), rgba(0, 0, 0, 0.35));
   --shadow-header-scrolled: 0 2px 12px var(--header-shadow-color);
 
   /* Muted editorial publisher hues */
