@@ -32,6 +32,7 @@ const state = {
 };
 
 const elHeader = document.getElementById("site-header");
+const elBrandHome = document.getElementById("brand-home");
 const elMainScroll = document.getElementById("main-scroll");
 const elSearch = document.getElementById("archive-search");
 const elSortSelect = document.getElementById("sort-select");
@@ -1570,6 +1571,29 @@ for (const btn of viewButtons) {
     render();
   });
 }
+
+function resetToHome() {
+  clearTimeout(searchTimer);
+  state.period = "전체";
+  state.publisher = "전체";
+  state.query = "";
+  state.sort = "latest";
+  state.view = "grid";
+  elSearch.value = "";
+  elSortSelect.value = "latest";
+  elMonthJump.classList.remove("is-open");
+  elMonthJumpToggle.setAttribute("aria-expanded", "false");
+  render();
+  scrollToTopInstant();
+}
+
+elBrandHome.addEventListener("click", (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+    return;
+  }
+  e.preventDefault();
+  resetToHome();
+});
 
 elResetFilters.addEventListener("click", () => {
   clearTimeout(searchTimer);

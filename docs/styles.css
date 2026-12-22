@@ -206,6 +206,23 @@ body {
   white-space: nowrap;
 }
 
+.brand-link {
+  color: inherit;
+  text-decoration: none;
+  display: inline-block;
+  border-radius: 4px;
+  transition: opacity 140ms ease-out;
+}
+
+.brand-link:hover {
+  opacity: 0.78;
+}
+
+.brand-link:focus-visible {
+  outline: 2px solid var(--ink-primary);
+  outline-offset: 4px;
+}
+
 .header-actions {
   display: flex;
   align-items: center;
@@ -1907,6 +1924,7 @@ body.modal-open {
 
 @media (prefers-reduced-motion: reduce) {
   .site-header,
+  .brand-link,
   .cover-frame,
   .cover-img,
   .cover-fallback,
