@@ -159,9 +159,19 @@ function createBookCard(book, index) {
     if (index >= 5) {
       img.loading = "lazy";
     }
+    const fitCover = () => {
+      if (!img.naturalWidth || !img.naturalHeight) return;
+      const ratio = img.naturalWidth / img.naturalHeight;
+      img.classList.toggle("is-portrait", ratio < 0.75);
+      img.classList.toggle("is-wide", ratio >= 0.75);
+    };
+    img.addEventListener("load", fitCover, { once: true });
     img.addEventListener("error", () => {
       img.replaceWith(createFallbackCover(book));
     }, { once: true });
+    if (img.complete && img.naturalWidth) {
+      fitCover();
+    }
     frame.appendChild(img);
   } else {
     frame.appendChild(createFallbackCover(book));
