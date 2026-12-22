@@ -18,14 +18,22 @@ class PublisherFeed:
 PUBLISHERS: Tuple[PublisherFeed, ...] = (
     PublisherFeed(
         name="제이펍",
-        url="https://jpub.tistory.com/rss",
-        kind="rss",
+        url=(
+            "https://www.aladin.co.kr/search/wsearchresult.aspx"
+            "?PublisherSearch=%EC%A0%9C%EC%9D%B4%ED%8E%8D@33202"
+            "&BranchType=1&CategorySearch=351,0@0&SortOrder=5"
+        ),
+        kind="aladin",
         color=0x2ECC71,
     ),
     PublisherFeed(
         name="인사이트",
-        url="https://blog.insightbook.co.kr/feed/",
-        kind="rss",
+        url=(
+            "https://www.aladin.co.kr/search/wsearchresult.aspx"
+            "?PublisherSearch=%EC%9D%B8%EC%82%AC%EC%9D%B4%ED%8A%B8@10799"
+            "&BranchType=1&CategorySearch=351,0@0&SortOrder=5"
+        ),
+        kind="aladin",
         color=0x9B59B6,
     ),
     PublisherFeed(
@@ -74,8 +82,8 @@ PUBLISHERS: Tuple[PublisherFeed, ...] = (
         name="에이콘출판",
         url=(
             "https://www.aladin.co.kr/search/wsearchresult.aspx"
-            "?SearchTarget=Book&KeyPublisher=%EC%97%90%EC%9D%B4%EC%BD%98%EC%B6%9C%ED%8C%90"
-            "&SortOrder=5"
+            "?PublisherSearch=%EC%97%90%EC%9D%B4%EC%BD%98%EC%B6%9C%ED%8C%90@7509"
+            "&BranchType=1&CategorySearch=351,0@0&SortOrder=5"
         ),
         kind="aladin",
         color=0xF39C12,
@@ -111,6 +119,13 @@ EXCLUDE_KEYWORDS: Tuple[str, ...] = (
     "오탈자",
     "정오표",
     "서평단",
+    "큰글자책",
+    "큰글자도서",
+    "[세트]",
+    "[ebook",
+    "전자책",
+    "전2권",
+    "전3권",
 )
 
 # 수집 및 HTTP 요청 설정

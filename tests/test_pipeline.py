@@ -31,6 +31,9 @@ class KeywordAndFilterTests(unittest.TestCase):
             ("신간 출간 기념 이벤트 증정", ""),
             ("[공지] 배송 지연 안내", ""),
             ("단행본 안내", "오탈자 정보"),
+            ("[큰글자책] 업무와 일상을 혁신하는 새로운 방법 노션 AI", ""),
+            ("[세트] 낢이 사는 이야기 1~2 세트 - 전2권", ""),
+            ("[eBook] 파이썬 입문", ""),
         ]
         for title, tags in excluded_cases:
             with self.subTest(title=title, tags=tags):
