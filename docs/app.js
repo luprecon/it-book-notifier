@@ -620,10 +620,9 @@ function renderModalMeta(book, detail) {
     rows.push({ label: "원서명", value: detail.original_title, wide: true });
   }
   if (detail && detail.has_ebook) {
-    const ebookPrice = detail.ebook_price ? ` (${formatPrice(detail.ebook_price)})` : "";
     rows.push({
       label: "eBook",
-      value: `출간됨${ebookPrice}`,
+      value: "출간됨",
       href: detail.ebook_url || "",
       accent: "ebook",
     });
@@ -683,6 +682,37 @@ function getStoreRootDomain(url) {
 function renderModalStores(book) {
   const stores = getBookstoreLinks(book);
   const frag = document.createDocumentFragment();
+
+  if (book.kyobo_id) {
+    const previewLink = document.createElement("a");
+    previewLink.className = "modal-store-btn modal-preview-btn";
+    previewLink.href = `https://product.kyobobook.co.kr/book/preview/${encodeURIComponent(book.kyobo_id)}`;
+    previewLink.target = "_blank";
+    previewLink.rel = "noopener noreferrer";
+    previewLink.setAttribute("aria-label", `${book.title} 미리보기`);
+
+    const svgNS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(svgNS, "svg");
+    svg.setAttribute("class", "modal-preview-icon");
+    svg.setAttribute("viewBox", "0 0 20 20");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.7");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    const p1 = document.createElementNS(svgNS, "path");
+    p1.setAttribute("d", "M2.5 4.5h4.5a3 3 0 0 1 3 3v8.5a2.25 2.25 0 0 0-2.25-2.25H2.5z");
+    const p2 = document.createElementNS(svgNS, "path");
+    p2.setAttribute("d", "M17.5 4.5H13a3 3 0 0 0-3 3v8.5a2.25 2.25 0 0 1 2.25-2.25h5.25z");
+    svg.append(p1, p2);
+
+    const previewLabel = document.createElement("span");
+    previewLabel.textContent = "미리보기";
+    previewLink.append(svg, previewLabel);
+    frag.appendChild(previewLink);
+  }
+
   for (const store of stores) {
     const a = document.createElement("a");
     a.className = "modal-store-btn";
