@@ -1460,6 +1460,10 @@ body.modal-open {
   padding: 14px var(--space-6);
   border-top: 1px solid var(--border-subtle);
   background-color: var(--surface);
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
 }
 
 .modal-store-btn {
