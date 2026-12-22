@@ -969,6 +969,12 @@ body.modal-open {
   overflow: hidden;
 }
 
+@media (min-width: 641px) {
+  .modal-dialog {
+    height: min(88dvh, 840px);
+  }
+}
+
 .modal-close-btn {
   position: absolute;
   top: 14px;
