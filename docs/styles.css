@@ -1170,11 +1170,13 @@ body.modal-open {
   background-color: rgba(15, 20, 28, 0.56);
   backdrop-filter: blur(5px);
   opacity: 0;
+  pointer-events: none;
   transition: opacity 200ms ease-out;
 }
 
 .modal-backdrop.is-open {
   opacity: 1;
+  pointer-events: auto;
 }
 
 .modal-dialog {
@@ -1898,11 +1900,13 @@ body.modal-open {
   backdrop-filter: blur(8px);
   cursor: zoom-out;
   opacity: 0;
+  pointer-events: none;
   transition: opacity 180ms ease-out;
 }
 
 .cover-lightbox.is-open {
   opacity: 1;
+  pointer-events: auto;
 }
 
 .lightbox-img {

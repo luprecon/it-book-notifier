@@ -1002,10 +1002,12 @@ function closeCoverLightbox() {
 
 function closeBookModal() {
   if (elModal.hidden) return;
-  if (!elLightbox.hidden) {
+  if (!elLightbox.hidden || elLightbox.classList.contains("is-open")) {
+    clearTimeout(lightboxCloseTimer);
     elLightbox.hidden = true;
     elLightbox.classList.remove("is-open");
     elLightboxImg.removeAttribute("src");
+    lastLightboxTrigger = null;
   }
   clearTimeout(modalCloseTimer);
   modalRequestToken += 1;
@@ -1475,16 +1477,18 @@ async function openBookModal(book, triggerEl, isNav = false) {
   elModalNoDetail.hidden = true;
   elModalLoading.hidden = false;
 
-  const wasHidden = elModal.hidden;
+  const wasClosed = elModal.hidden || !elModal.classList.contains("is-open");
   elModal.hidden = false;
   document.body.classList.add("modal-open");
   const modalScroll = elModal.querySelector(".modal-scroll");
   if (modalScroll) modalScroll.scrollTop = 0;
-  if (wasHidden) {
+  if (wasClosed) {
     requestAnimationFrame(() => {
       elModal.classList.add("is-open");
     });
-    elModalClose.focus();
+    if (!isNav) {
+      elModalClose.focus();
+    }
   }
 
   const yearBucket = getBookYearBucket(book);
