@@ -183,6 +183,8 @@ body {
   font-family: var(--font-body);
   font-size: var(--text-body);
   line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
@@ -592,8 +594,6 @@ body {
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-wrap: pretty;
-  word-break: keep-all;
-  overflow-wrap: break-word;
 }
 
 .cover-fallback-date {
@@ -622,8 +622,6 @@ body {
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-wrap: pretty;
-  word-break: keep-all;
-  overflow-wrap: break-word;
   transition: color 140ms ease-out;
 }
 
