@@ -11,7 +11,7 @@ from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Tuple
 
-from scrapers import BookItem
+from scrapers import BookItem, canonical_aladin_url, extract_aladin_item_id
 
 logger = logging.getLogger(__name__)
 
@@ -38,7 +38,7 @@ _CANON_RE = re.compile(r"[^0-9a-z가-힣]+")
 
 
 def normalize_publisher(name: str) -> str:
-    """길벗(IT대학교재) 등 세부 피드명을 대표 출판사명으로 통합."""
+    """길벗(캠퍼스)·길벗(IT대학교재) 등 세부 피드명을 대표 출판사명으로 통합."""
     if name.startswith("길벗"):
         return "길벗"
     return name
@@ -47,6 +47,17 @@ def normalize_publisher(name: str) -> str:
 def canonical_title(title: str) -> str:
     """공식 페이지와 알라딘 간 제목 매칭·중복 제거용 정규화 문자열."""
     return _CANON_RE.sub("", (title or "").lower())
+
+
+def detail_key_for_record(record: dict) -> str:
+    """상세 JSON(docs/data/details/{year}.json) 조회·저장용 안정 키 반환."""
+    aladin_id = (record.get("aladin_id") or "").strip()
+    if aladin_id:
+        return aladin_id
+    extracted = extract_aladin_item_id(record.get("url") or "")
+    if extracted:
+        return extracted
+    return (record.get("id") or "").strip()
 
 
 def parse_published_date(raw: str) -> Tuple[str, str, Optional[int]]:
@@ -99,15 +110,13 @@ def _is_aladin_url(url: str) -> bool:
 
 
 def _prefer_record(current: dict, candidate: dict) -> dict:
-    """동일 도서 충돌 시 공식 출판사 URL 우선, 누락된 메타데이터는 상호 보완."""
-    pub = current.get("publisher") or candidate.get("publisher") or ""
+    """동일 도서 충돌 시 알라딘 표준 URL 우선, 누락된 메타데이터와 서점 ID는 상호 보완."""
     cur_is_aladin = _is_aladin_url(current.get("url", ""))
     cand_is_aladin = _is_aladin_url(candidate.get("url", ""))
 
-    # 에이콘출판은 알라딘이 기본 소스이므로 공식 URL 우선 규칙에서 제외
-    if pub != "에이콘출판" and cur_is_aladin and not cand_is_aladin:
+    if not cur_is_aladin and cand_is_aladin:
         primary, secondary = dict(candidate), current
-    elif pub != "에이콘출판" and not cur_is_aladin and cand_is_aladin:
+    elif cur_is_aladin and not cand_is_aladin:
         primary, secondary = dict(current), candidate
     else:
         primary, secondary = dict(current), candidate
@@ -118,6 +127,13 @@ def _prefer_record(current: dict, candidate: dict) -> dict:
     for field in ("kyobo_id", "yes24_id", "aladin_id"):
         if not primary.get(field) and secondary.get(field):
             primary[field] = secondary[field]
+
+    # 알라딘 URL이면서 aladin_id가 있으면 표준 URL 형태로 정리
+    aladin_id = primary.get("aladin_id") or extract_aladin_item_id(primary.get("url", ""))
+    if aladin_id:
+        primary["aladin_id"] = aladin_id
+        if _is_aladin_url(primary.get("url", "")):
+            primary["url"] = canonical_aladin_url(aladin_id)
 
     # 실제 출간일이 있는 쪽이 없을 경우보다 우선
     prim_has_pub = bool(primary.get("published"))
@@ -150,7 +166,8 @@ def book_item_to_record(
 ) -> dict:
     """BookItem을 아카이브 JSON 레코드 딕셔너리로 변환."""
     publisher = normalize_publisher(book.publisher)
-    url = book.url.strip().rstrip("/")
+    aladin_id = (book.aladin_id or extract_aladin_item_id(book.url)).strip()
+    url = canonical_aladin_url(aladin_id) if (aladin_id and _is_aladin_url(book.url)) else book.url.strip().rstrip("/")
     display_date, sort_date, year = parse_published_date(book.published)
 
     if not sort_date:
@@ -172,10 +189,8 @@ def book_item_to_record(
         "year": year,
         "discovered_at": discovered_at,
     }
-    if _is_aladin_url(url):
-        m = re.search(r"ItemId=(\d+)", url, re.I)
-        if m:
-            record["aladin_id"] = m.group(1)
+    if aladin_id:
+        record["aladin_id"] = aladin_id
     return record
 
 
@@ -200,8 +215,9 @@ def merge_records(
     incoming: Iterable[dict],
     min_year: int = 2022,
 ) -> List[dict]:
-    """URL 및 (출판사, 정규화 제목) 기준으로 중복 제거·병합 후 최신순 정렬."""
+    """URL, aladin_id, (출판사, 정규화 제목) 기준으로 중복 제거·병합 후 최신순 정렬."""
     by_url: Dict[str, dict] = {}
+    url_by_aladin_id: Dict[str, str] = {}
     url_by_key: Dict[Tuple[str, str], str] = {}
 
     for raw in (*existing, *incoming):
@@ -210,6 +226,10 @@ def merge_records(
         publisher = normalize_publisher(raw.get("publisher") or "")
         if not url or not title or not publisher:
             continue
+
+        aladin_id = (raw.get("aladin_id") or extract_aladin_item_id(url)).strip()
+        if aladin_id and _is_aladin_url(url):
+            url = canonical_aladin_url(aladin_id)
 
         rec = {
             "id": _make_record_id(publisher, url),
@@ -226,22 +246,36 @@ def merge_records(
             val = (raw.get(field) or "").strip()
             if val:
                 rec[field] = val
+        if aladin_id and not rec.get("aladin_id"):
+            rec["aladin_id"] = aladin_id
+
         ctitle = canonical_title(title)
         dedup_key = (publisher, ctitle)
 
+        matched_url: Optional[str] = None
         if url in by_url:
-            merged = _prefer_record(by_url[url], rec)
-            by_url[url] = merged
-            url_by_key[dedup_key] = merged["url"]
+            matched_url = url
+        elif aladin_id and aladin_id in url_by_aladin_id:
+            matched_url = url_by_aladin_id[aladin_id]
         elif ctitle and dedup_key in url_by_key:
-            old_url = url_by_key[dedup_key]
-            merged = _prefer_record(by_url[old_url], rec)
-            if merged["url"] != old_url:
-                del by_url[old_url]
+            matched_url = url_by_key[dedup_key]
+
+        if matched_url is not None and matched_url in by_url:
+            merged = _prefer_record(by_url[matched_url], rec)
+            if merged["url"] != matched_url:
+                del by_url[matched_url]
             by_url[merged["url"]] = merged
-            url_by_key[dedup_key] = merged["url"]
+            if merged.get("aladin_id"):
+                url_by_aladin_id[merged["aladin_id"]] = merged["url"]
+            if ctitle:
+                url_by_key[dedup_key] = merged["url"]
+            merged_ctitle = canonical_title(merged.get("title", ""))
+            if merged_ctitle:
+                url_by_key[(merged["publisher"], merged_ctitle)] = merged["url"]
         else:
             by_url[url] = rec
+            if aladin_id:
+                url_by_aladin_id[aladin_id] = url
             if ctitle:
                 url_by_key[dedup_key] = url
 

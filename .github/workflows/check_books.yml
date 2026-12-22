@@ -42,16 +42,17 @@ jobs:
         run: |
           if [ "$(date -u +%u)" = "7" ]; then
             python store_links.py --health-check --max-books 30 || true
+            python book_details.py --max-books 30 || true
           fi
 
       - name: Commit updated state and archive
         run: |
-          if git diff --quiet seen_books.json docs/data/books.json; then
+          if [ -z "$(git status --porcelain seen_books.json docs/data/books.json docs/data/details)" ]; then
             echo "No state or archive changes to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add seen_books.json docs/data/books.json
+          git add seen_books.json docs/data/books.json docs/data/details
           git commit -m "chore: update seen_books.json and archive data"
           git push

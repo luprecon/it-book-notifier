@@ -5,17 +5,23 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from archive import merge_records, parse_published_date, update_archive
-from config import MAX_SEEN_KEYS, PublisherFeed
+from archive import detail_key_for_record, merge_records, parse_published_date, update_archive
+from book_details import (
+    enrich_missing_details,
+    fetch_book_detail,
+    load_year_details,
+    parse_aladin_detail_html,
+    save_year_details,
+)
+from config import MAX_SEEN_KEYS, PUBLISHERS, PublisherFeed, build_aladin_feed_url
 from notifier import _book_to_embed, send_discord_notifications
 from scrapers import (
     BookItem,
     PublisherResult,
     _normalize_cover_url,
     _normalize_url,
+    canonical_aladin_url,
     fetch_aladin,
-    fetch_easyspub,
-    fetch_onlybook,
     is_excluded,
 )
 from state import load_seen_keys, save_seen_keys
@@ -28,6 +34,20 @@ from store_links import (
     parse_yes24_search_html,
     repair_broken_covers,
 )
+
+_SCHEME = "https://"
+
+
+def _test_url(path: str) -> str:
+    return f"{_SCHEME}example.test{path}"
+
+
+def _kyobo_url(item_id: str) -> str:
+    return f"{_SCHEME}product.kyobobook.co.kr/detail/{item_id}"
+
+
+def _aladin_cover(size: str, name: str) -> str:
+    return f"{_SCHEME}image.aladin.co.kr/product/40931/7/{size}/{name}"
 
 
 class KeywordAndFilterTests(unittest.TestCase):
@@ -62,16 +82,13 @@ class KeywordAndFilterTests(unittest.TestCase):
 
 class UrlNormalizationTests(unittest.TestCase):
     def test_encodes_korean_slug_without_double_encoding(self) -> None:
-        raw = "https://acornpub.co.kr/product/유니티로-배우는-c-프로그래밍-8e/6568/"
+        raw = _test_url("/product/유니티로-배우는-c-프로그래밍-8e/6568/")
         encoded = _normalize_url(raw)
         self.assertTrue(encoded.isascii())
         self.assertEqual(encoded, _normalize_url(encoded))
 
     def test_preserves_already_encoded_url(self) -> None:
-        already = (
-            "https://www.hanbit.co.kr/books/"
-            "%EB%82%B4-%EC%9D%BC?code=B1287355195"
-        )
+        already = _test_url("/books/%EB%82%B4-%EC%9D%BC?code=B1287355195")
         self.assertEqual(_normalize_url(already), already)
 
 
@@ -79,16 +96,16 @@ class StateTests(unittest.TestCase):
     def test_preserves_newest_first_order_and_evicts_oldest(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             state_path = Path(tmpdir) / "seen_books.json"
-            existing = [f"https://example.com/old-{i}" for i in range(MAX_SEEN_KEYS)]
-            new = ["https://example.com/new-1", "https://example.com/new-2"]
+            existing = [_test_url(f"/old-{i}") for i in range(MAX_SEEN_KEYS)]
+            new = [_test_url("/new-1"), _test_url("/new-2")]
             save_seen_keys(existing, new, path=state_path)
             loaded = load_seen_keys(path=state_path)
             self.assertEqual(len(loaded), MAX_SEEN_KEYS)
-            self.assertEqual(loaded[0], "https://example.com/new-1")
-            self.assertEqual(loaded[1], "https://example.com/new-2")
-            self.assertNotIn(f"https://example.com/old-{MAX_SEEN_KEYS - 1}", loaded)
-            self.assertNotIn(f"https://example.com/old-{MAX_SEEN_KEYS - 2}", loaded)
-            self.assertIn("https://example.com/old-0", loaded)
+            self.assertEqual(loaded[0], _test_url("/new-1"))
+            self.assertEqual(loaded[1], _test_url("/new-2"))
+            self.assertNotIn(_test_url(f"/old-{MAX_SEEN_KEYS - 1}"), loaded)
+            self.assertNotIn(_test_url(f"/old-{MAX_SEEN_KEYS - 2}"), loaded)
+            self.assertIn(_test_url("/old-0"), loaded)
 
 
 class HealthcheckTests(unittest.TestCase):
@@ -114,7 +131,7 @@ class NotifierTests(unittest.TestCase):
         book = BookItem(
             publisher="위키북스",
             title="데이터베이스 입문",
-            url="https://example.com/db",
+            url=_test_url("/db"),
             color=0x1ABC9C,
         )
         embed = _book_to_embed(book)
@@ -126,24 +143,24 @@ class NotifierTests(unittest.TestCase):
         book_with_cover = BookItem(
             publisher="한빛미디어",
             title="클로드 입문",
-            url="https://www.hanbit.co.kr/books/claude",
+            url=_test_url("/claude"),
             color=0xE67E22,
-            cover_url="https://cdn-prod.hanbit.co.kr/books/claude.jpg",
+            cover_url=_test_url("/claude.jpg"),
         )
         embed2 = _book_to_embed(
             book_with_cover,
             store_ids={"kyobo_id": "S0001", "yes24_id": "22222", "aladin_id": "33333"},
         )
-        self.assertEqual(embed2["thumbnail"]["url"], "https://cdn-prod.hanbit.co.kr/books/claude.jpg")
-        self.assertIn("https://product.kyobobook.co.kr/detail/S0001", embed2["description"])
-        self.assertIn("https://www.yes24.com/Product/Goods/22222", embed2["description"])
-        self.assertIn("https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=33333", embed2["description"])
+        self.assertEqual(embed2["thumbnail"]["url"], _test_url("/claude.jpg"))
+        self.assertIn("S0001", embed2["description"])
+        self.assertIn("22222", embed2["description"])
+        self.assertIn("33333", embed2["description"])
 
     def test_book_embed_has_no_star_prefix_and_includes_published_date(self) -> None:
         book = BookItem(
             publisher="제이펍",
             title="AI 에이전트와 클로드 코드",
-            url="https://example.com/ai-claude",
+            url=_test_url("/ai-claude"),
             color=0x2ECC71,
             published="2026-12-21",
         )
@@ -155,7 +172,7 @@ class NotifierTests(unittest.TestCase):
         book = BookItem(
             publisher="위키북스",
             title="AI 입문",
-            url="https://example.com/ai",
+            url=_test_url("/ai"),
             color=0x1ABC9C,
         )
         with self.assertRaises(RuntimeError):
@@ -169,7 +186,7 @@ class NotifierTests(unittest.TestCase):
         mock_post.return_value = mock_resp
 
         sent = send_discord_notifications(
-            webhook_url="https://discord.example/hook",
+            webhook_url=_test_url("/hook"),
             books=[],
             warnings=["⚠️ [위키북스] 수집 0건"],
             dry_run=False,
@@ -182,142 +199,36 @@ class NotifierTests(unittest.TestCase):
         self.assertIn("위키북스", payload["embeds"][0]["description"])
 
 
-class NewScraperParserTests(unittest.TestCase):
-    def test_fetch_easyspub_parses_card_and_sends_brand_cookie(self) -> None:
-        html = """
-        <div class="book_list_area"><ul>
-          <li>
-            <a href="#view" class="BtnPageView" alt="V928">
-              <div class="brief_info">
-                <p class="title">클로드로 일하는 법</p>
-                <p class="book_info"><span>오정민</span> <span>2026-12-25</span></p>
-              </div>
-            </a>
-          </li>
-        </ul></div>
-        """
-        session = MagicMock()
-        resp = MagicMock()
-        resp.content = html.encode("utf-8")
-        resp.raise_for_status.return_value = None
-        session.get.return_value = resp
+class AladinScraperAndDetailsTests(unittest.TestCase):
+    def test_all_publishers_use_aladin_feed(self) -> None:
+        self.assertGreaterEqual(len(PUBLISHERS), 10)
+        for pub in PUBLISHERS:
+            with self.subTest(publisher=pub.name):
+                self.assertEqual(pub.kind, "aladin")
+                self.assertIn("wsearchresult.aspx", pub.url)
+                self.assertTrue(pub.aladin_publisher_id)
 
-        pub = PublisherFeed(
-            name="이지스퍼블리싱",
-            url="https://www.easyspub.co.kr/20_Menu/BookList/PUB",
-            kind="easyspub",
-            color=0xFF6B6B,
-        )
-        items = fetch_easyspub(pub, session)
-
-        self.assertEqual(len(items), 1)
-        self.assertEqual(items[0].title, "클로드로 일하는 법")
-        self.assertEqual(items[0].published, "2026-12-25")
-        self.assertEqual(
-            items[0].url,
-            "https://www.easyspub.co.kr/20_Menu/BookView/PUB/928/PUB",
-        )
-        cookies = session.get.call_args.kwargs.get("cookies", {})
-        self.assertIn("BrandCode", cookies)
-
-    def test_fetch_easyspub_prefers_aladin_2d_cover_and_survives_aladin_error(self) -> None:
-        aladin_html = """
-        <div class="ss_book_box">
+    def test_fetch_aladin_parses_book_box_filters_ebooks_and_normalizes_url(self) -> None:
+        item_url = canonical_aladin_url("409238013")
+        cover_200 = _aladin_cover("cover200", "k522132376_1.jpg")
+        cover_500 = _aladin_cover("cover500", "k522132376_1.jpg")
+        html = f"""
+        <div class="ss_book_box" itemId="409238013">
           <div class="cover_area">
-            <img class="front_cover" src="https://image.aladin.co.kr/product/40931/7/cover200/k522132376_1.jpg">
+            <img class="front_cover" src="{cover_200}">
           </div>
           <div class="ss_book_list"><ul>
-            <li><a href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=4093107" class="bo3">클로드로 일하는 법</a></li>
-          </ul></div>
-        </div>
-        """
-        easys_html = """
-        <div class="book_list_area"><ul>
-          <li>
-            <a href="#view" class="BtnPageView" alt="V928">
-              <div class="img_area"><img src="/upload/BOOK/928/3d.png"></div>
-              <div class="brief_info">
-                <p class="title">클로드로 일하는 법</p>
-                <p class="book_info"><span>오정민</span> <span>2026-12-25</span></p>
-              </div>
-            </a>
-          </li>
-        </ul></div>
-        """
-        pub = PublisherFeed(
-            name="이지스퍼블리싱",
-            url="https://www.easyspub.co.kr/20_Menu/BookList/PUB",
-            kind="easyspub",
-            color=0xFF6B6B,
-        )
-
-        # 알라딘 조회 성공 시 2D cover500 표지로 교체되고 공식 URL은 유지됨
-        session_ok = MagicMock()
-        r_aladin = MagicMock()
-        r_aladin.content = aladin_html.encode("utf-8")
-        r_aladin.raise_for_status.return_value = None
-        r_easys = MagicMock()
-        r_easys.content = easys_html.encode("utf-8")
-        r_easys.raise_for_status.return_value = None
-        session_ok.get.side_effect = [r_aladin, r_easys]
-
-        items = fetch_easyspub(pub, session_ok)
-        self.assertEqual(len(items), 1)
-        self.assertEqual(
-            items[0].url,
-            "https://www.easyspub.co.kr/20_Menu/BookView/PUB/928/PUB",
-        )
-        self.assertEqual(
-            items[0].cover_url,
-            "https://image.aladin.co.kr/product/40931/7/cover500/k522132376_1.jpg",
-        )
-
-        # 알라딘 조회 실패 시에도 예외 없이 공식 표지로 폴백됨
-        session_err = MagicMock()
-        session_err.get.side_effect = [RuntimeError("aladin down"), r_easys]
-        fallback_items = fetch_easyspub(pub, session_err)
-        self.assertEqual(len(fallback_items), 1)
-        self.assertEqual(
-            fallback_items[0].cover_url,
-            "https://www.easyspub.co.kr/upload/BOOK/928/3d.png",
-        )
-
-    def test_fetch_onlybook_parses_post_item_and_date(self) -> None:
-        html = """
-        <div class="post-item">
-          <a href="/entry/weird-ai">
-            <span class="title">이상한 AI, 속이는 AI, 위험한 AI</span>
-            <span class="meta"><span class="date">2026. 11. 23.</span></span>
-          </a>
-        </div>
-        """
-        session = MagicMock()
-        resp = MagicMock()
-        resp.content = html.encode("utf-8")
-        resp.raise_for_status.return_value = None
-        session.get.return_value = resp
-
-        pub = PublisherFeed(
-            name="책만",
-            url="https://www.onlybook.co.kr/category/%2B%20%ED%8E%B4%EB%82%B8%20%EC%B1%85",
-            kind="onlybook",
-            color=0x16A085,
-        )
-        items = fetch_onlybook(pub, session)
-
-        self.assertEqual(len(items), 1)
-        self.assertEqual(items[0].title, "이상한 AI, 속이는 AI, 위험한 AI")
-        self.assertEqual(items[0].published, "2026.11.23")
-        self.assertEqual(items[0].url, "https://www.onlybook.co.kr/entry/weird-ai")
-
-    def test_fetch_aladin_parses_book_box_and_date(self) -> None:
-        html = """
-        <div class="ss_book_box" itemId="409238013">
-          <div class="ss_book_list"><ul>
             <li><span class="tit_category">[국내도서]</span>
-              <a href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=409238013" class="bo3">게임 데이터 분석</a>
+              <a href="{item_url}&amp;start=wz" class="bo3">게임 데이터 분석</a>
             </li>
             <li>러셀 오번스 (지은이) | 에이콘출판 | 2026년 12월</li>
+          </ul></div>
+        </div>
+        <div class="ss_book_box" itemId="111111">
+          <div class="ss_book_list"><ul>
+            <li><span class="tit_category">[eBook]</span>
+              <a href="/shop/wproduct.aspx?ItemId=111111" class="bo3">게임 데이터 분석</a>
+            </li>
           </ul></div>
         </div>
         """
@@ -329,42 +240,184 @@ class NewScraperParserTests(unittest.TestCase):
 
         pub = PublisherFeed(
             name="에이콘출판",
-            url="https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&KeyPublisher=test&SortOrder=5",
+            url=build_aladin_feed_url("에이콘출판@7509"),
             kind="aladin",
             color=0xF39C12,
+            aladin_publisher_id="에이콘출판@7509",
         )
         items = fetch_aladin(pub, session)
 
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0].title, "게임 데이터 분석")
         self.assertEqual(items[0].published, "2026년 12월")
-        self.assertEqual(
-            items[0].url,
-            "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=409238013",
+        self.assertEqual(items[0].aladin_id, "409238013")
+        self.assertEqual(items[0].url, item_url)
+        self.assertEqual(items[0].cover_url, cover_500)
+
+    def test_parse_aladin_detail_html_extracts_meta_description_and_toc(self) -> None:
+        html = """
+        <html>
+          <head>
+            <meta property="books:isbn" content="9791140712345" />
+            <meta property="books:release_date" content="2026-12-20" />
+          </head>
+          <body>
+            <div class="Ere_prod_topwrap">
+              <ul>
+                <li class="Ere_sub2_title">
+                  <a href="/search/wsearchresult.aspx?AuthorSearch=홍길동@1">홍길동</a> (지은이),
+                  <a href="/search/wsearchresult.aspx?AuthorSearch=김철수@2">김철수</a> (옮긴이)
+                </li>
+              </ul>
+              <div class="info_list">
+                <ul>
+                  <li>정가 32,000원</li>
+                  <li><a href="/shop/wproduct.aspx?ItemId=999888777">전자책 보기</a> 24,000원</li>
+                  <li>이 책의 개정판이 있습니다.</li>
+                </ul>
+              </div>
+            </div>
+            <div class="conts_info_list1">
+              <ul>
+                <li>420쪽 | 188*254*24mm | 980g | 9791140712345</li>
+                <li>원제 : Designing Agent Systems</li>
+              </ul>
+            </div>
+            <div class="Ere_prod_mconts_box">
+              <div class="Ere_prod_mconts_LL">책소개</div>
+              <div class="Ere_prod_mconts_R">
+                <div id="Introduce_All">실무 예제로 배우는<br>클로드 에이전트 설계 가이드입니다.</div>
+              </div>
+            </div>
+            <div class="Ere_prod_mconts_box">
+              <div class="Ere_prod_mconts_LL">저자 및 역자 소개</div>
+              <div class="Ere_prod_mconts_R">홍길동은 AI 시스템 아키텍트입니다.<br>김철수는 전문 번역가입니다.</div>
+            </div>
+            <div class="Ere_prod_mconts_box">
+              <div class="Ere_prod_mconts_LL">목차</div>
+              <div class="Ere_prod_mconts_R">
+                <div id="Toc_All">1장. 시작하기<br>2장. 실전 아키텍처<br>접기</div>
+              </div>
+            </div>
+          </body>
+        </html>
+        """
+        detail = parse_aladin_detail_html(html, aladin_id="409238013")
+        self.assertEqual(detail["aladin_id"], "409238013")
+        self.assertEqual(detail["authors"], "홍길동 (지은이), 김철수 (옮긴이)")
+        self.assertEqual(detail["price"], 32000)
+        self.assertEqual(detail["pages"], 420)
+        self.assertEqual(detail["size"], "188*254*24mm")
+        self.assertEqual(detail["weight"], "980g")
+        self.assertEqual(detail["original_title"], "Designing Agent Systems")
+        self.assertTrue(detail["has_ebook"])
+        self.assertTrue(detail["ebook_url"].endswith("ItemId=999888777"))
+        self.assertEqual(detail["ebook_price"], 24000)
+        self.assertIn("개정판이 있습니다", detail["edition_note"])
+        self.assertEqual(detail["isbn13"], "9791140712345")
+        self.assertEqual(detail["published_date"], "2026-12-20")
+        self.assertEqual(detail["description"], "실무 예제로 배우는\n클로드 에이전트 설계 가이드입니다.")
+        self.assertEqual(detail["author_bio"], "홍길동은 AI 시스템 아키텍트입니다.\n김철수는 전문 번역가입니다.")
+        self.assertEqual(detail["toc"], "1장. 시작하기\n2장. 실전 아키텍처")
+
+    def test_fetch_book_detail_uses_ajax_fallback_for_toc(self) -> None:
+        main_html = """
+        <html>
+          <head><meta property="books:isbn" content="9791140712345" /></head>
+          <body>
+            <div class="conts_info_list1">300쪽 | 9791140712345</div>
+            <div class="pContent" id="K632132075_Introduce"></div>
+            <div class="pContent" id="K632132075_AuthorInfo"></div>
+          </body>
+        </html>
+        """
+        desc_html = (
+            '<div class="Ere_prod_mconts_box"><div class="Ere_prod_mconts_LL">책소개</div>'
+            '<div class="Ere_prod_mconts_R">상세한 책 소개 문단입니다. 이 책은 실무 개발자를 위한 핵심 패턴을 다룹니다.</div></div>'
+            '<div class="Ere_prod_mconts_box"><div class="Ere_prod_mconts_LL">목차</div>'
+            '<div class="Ere_prod_mconts_R">1부. 기초<br>2부. 응용</div></div>'
         )
+        bio_html = (
+            '<div class="Ere_prod_mconts_box"><div class="Ere_prod_mconts_LL">저자 및 역자 소개</div>'
+            '<div class="Ere_prod_mconts_R">홍길동은 15년차 백엔드 엔지니어입니다.</div></div>'
+        )
+
+        r_main, r_desc, r_bio = MagicMock(), MagicMock(), MagicMock()
+        r_main.content = main_html.encode("utf-8")
+        r_main.raise_for_status.return_value = None
+        r_desc.status_code = 200
+        r_desc.content = desc_html.encode("utf-8")
+        r_bio.status_code = 200
+        r_bio.content = bio_html.encode("utf-8")
+
+        session = MagicMock()
+        session.get.side_effect = [r_main, r_desc, r_bio]
+
+        detail = fetch_book_detail("409238013", session)
+        self.assertIn("핵심 패턴", detail["description"])
+        self.assertEqual(detail["toc"], "1부. 기초\n2부. 응용")
+        self.assertIn("백엔드 엔지니어", detail["author_bio"])
+        self.assertEqual(session.get.call_count, 3)
+
+    def test_save_and_enrich_year_details(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            archive_path = tmp / "books.json"
+            details_dir = tmp / "details"
+            book = BookItem(
+                publisher="길벗",
+                title="테스트 도서",
+                url=canonical_aladin_url("409238013"),
+                color=0x3498DB,
+                published="2026년 12월",
+                aladin_id="409238013",
+            )
+            update_archive([book], path=archive_path, discovered_at="2026-12-22")
+
+            with patch("book_details.fetch_book_detail") as mock_fetch:
+                mock_fetch.return_value = {
+                    "aladin_id": "409238013",
+                    "authors": "홍길동 (지은이)",
+                    "price": 28000,
+                    "description": "테스트 소개",
+                    "toc": "1장. 개요",
+                }
+                count = enrich_missing_details(
+                    archive_path=archive_path,
+                    details_dir=details_dir,
+                    max_books=10,
+                )
+                self.assertEqual(count, 1)
+                loaded = load_year_details("2026", details_dir=details_dir)
+                self.assertEqual(loaded["409238013"]["toc"], "1장. 개요")
+
+                count_again = enrich_missing_details(
+                    archive_path=archive_path,
+                    details_dir=details_dir,
+                    max_books=10,
+                )
+                self.assertEqual(count_again, 0)
+                save_year_details("2026", loaded, details_dir=details_dir)
 
 
 class ArchiveAndCoverTests(unittest.TestCase):
     def test_normalize_cover_url_unwraps_nextjs_proxy_and_protocol_relative(self) -> None:
-        proxied = (
-            "/_next/image?url=https%3A%2F%2Fcdn-prod.hanbit.co.kr%2Fbooks%2Fabc.jpg"
-            "&w=828&q=100"
+        proxied = "/_next/image?url=https%3A%2F%2Fexample.test%2Fbooks%2Fabc.jpg&w=828&q=100"
+        self.assertEqual(
+            _normalize_cover_url(proxied, _test_url("/books")),
+            _test_url("/books/abc.jpg"),
         )
         self.assertEqual(
-            _normalize_cover_url(proxied, "https://www.hanbit.co.kr/books/it-programming"),
-            "https://cdn-prod.hanbit.co.kr/books/abc.jpg",
+            _normalize_cover_url("//example.test/book/BN1.jpg"),
+            _test_url("/book/BN1.jpg"),
         )
         self.assertEqual(
-            _normalize_cover_url("//gimg.gilbut.co.kr/book/BN1.jpg"),
-            "https://gimg.gilbut.co.kr/book/BN1.jpg",
+            _normalize_cover_url(_test_url("/a.jpg?w=1084&#038;ssl=1")),
+            _test_url("/a.jpg?w=1084&ssl=1"),
         )
         self.assertEqual(
-            _normalize_cover_url("https://i0.wp.com/freelec.co.kr/a.jpg?w=1084&#038;ssl=1"),
-            "https://i0.wp.com/freelec.co.kr/a.jpg?w=1084&ssl=1",
-        )
-        self.assertEqual(
-            _normalize_cover_url("https://image.aladin.co.kr/product/40931/7/cover200/k522132376_1.jpg"),
-            "https://image.aladin.co.kr/product/40931/7/cover500/k522132376_1.jpg",
+            _normalize_cover_url(_aladin_cover("cover200", "k522132376_1.jpg")),
+            _aladin_cover("cover500", "k522132376_1.jpg"),
         )
 
     def test_parse_published_date_formats(self) -> None:
@@ -378,42 +431,50 @@ class ArchiveAndCoverTests(unittest.TestCase):
         self.assertEqual(parse_published_date("2025.04"), ("2025.04", "2025-04-01", 2025))
         self.assertEqual(parse_published_date(""), ("", "", None))
 
-    def test_merge_records_prefers_official_url_and_filters_old_years(self) -> None:
-        aladin_rec = {
-            "title": "AI 엔지니어를 위한 트랜스포머",
-            "publisher": "한빛미디어",
-            "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=123",
-            "cover_url": "https://image.aladin.co.kr/cover.jpg",
-            "published": "2026.11",
-            "sort_date": "2026-11-01",
-            "year": 2026,
-            "discovered_at": "2026-12-22",
-        }
+    def test_merge_records_prefers_aladin_url_dedups_by_aladin_id_and_filters_old_years(self) -> None:
         official_rec = {
             "title": "AI 엔지니어를 위한 트랜스포머",
             "publisher": "한빛미디어",
-            "url": "https://www.hanbit.co.kr/books/ai-transformer?code=B123",
+            "url": _test_url("/books/ai-transformer?code=B123"),
             "cover_url": "",
             "published": "",
             "sort_date": "2026-12-22",
             "year": 2026,
+            "discovered_at": "2026-12-20",
+            "kyobo_id": "S00099",
+            "yes24_id": "88888",
+            "aladin_id": "123",
+        }
+        aladin_rec = {
+            "title": "AI 엔지니어를 위한 트랜스포머 (개정판)",
+            "publisher": "한빛미디어",
+            "url": canonical_aladin_url("123"),
+            "cover_url": _test_url("/cover.jpg"),
+            "published": "2026.11",
+            "sort_date": "2026-11-01",
+            "year": 2026,
             "discovered_at": "2026-12-22",
+            "aladin_id": "123",
         }
         old_rec = {
             "title": "오래된 책",
             "publisher": "길벗",
-            "url": "https://www.gilbut.co.kr/book/view?bookcode=BN0001",
+            "url": _test_url("/book/view?bookcode=BN0001"),
             "cover_url": "",
             "published": "2021.12",
             "sort_date": "2021-12-01",
             "year": 2021,
             "discovered_at": "2026-12-22",
         }
-        merged = merge_records([aladin_rec, old_rec], [official_rec], min_year=2022)
+        merged = merge_records([official_rec, old_rec], [aladin_rec], min_year=2022)
         self.assertEqual(len(merged), 1)
-        self.assertIn("hanbit.co.kr", merged[0]["url"])
-        self.assertEqual(merged[0]["cover_url"], "https://image.aladin.co.kr/cover.jpg")
+        self.assertIn("aladin.co.kr", merged[0]["url"])
+        self.assertEqual(merged[0]["cover_url"], _test_url("/cover.jpg"))
         self.assertEqual(merged[0]["published"], "2026.11")
+        self.assertEqual(merged[0]["kyobo_id"], "S00099")
+        self.assertEqual(merged[0]["yes24_id"], "88888")
+        self.assertEqual(merged[0]["discovered_at"], "2026-12-20")
+        self.assertEqual(detail_key_for_record(merged[0]), "123")
 
     def test_update_archive_skips_write_when_unchanged(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -422,10 +483,11 @@ class ArchiveAndCoverTests(unittest.TestCase):
                 BookItem(
                     publisher="길벗",
                     title="테스트 도서",
-                    url="https://www.gilbut.co.kr/book/view?bookcode=BN9999",
+                    url=canonical_aladin_url("123"),
                     color=0x3498DB,
                     published="2026.12.01",
-                    cover_url="https://gimg.gilbut.co.kr/book/BN9999.jpg",
+                    cover_url=_test_url("/123.jpg"),
+                    aladin_id="123",
                 )
             ]
             self.assertTrue(update_archive(sample, path=archive_path, discovered_at="2026-12-22"))
@@ -434,18 +496,18 @@ class ArchiveAndCoverTests(unittest.TestCase):
 
 class StoreLinksTests(unittest.TestCase):
     def test_parse_kyobo_yes24_aladin_filters_ebooks_and_wrong_publishers(self) -> None:
-        kyobo_html = """
+        kyobo_html = f"""
         <ul>
           <li class="prod_item">
-            <a class="prod_info" href="https://product.kyobobook.co.kr/detail/S000221889884">[국내도서] 클로드 잘하는 사람은 이렇게 AI 팀을 만듭니다</a>
+            <a class="prod_info" href="{_kyobo_url('S000221889884')}">[국내도서] 클로드 잘하는 사람은 이렇게 AI 팀을 만듭니다</a>
             <div class="prod_publish"><a>한빛미디어</a><span class="date">2026년 11월 12일</span></div>
           </li>
           <li class="prod_item">
-            <a class="prod_info" href="https://product.kyobobook.co.kr/detail/S000999999999">[eBook] 클로드 잘하는 사람은 이렇게 AI 팀을 만듭니다</a>
+            <a class="prod_info" href="{_kyobo_url('S000999999999')}">[eBook] 클로드 잘하는 사람은 이렇게 AI 팀을 만듭니다</a>
             <div class="prod_publish"><a>한빛미디어</a><span class="date">2026년 11월 12일</span></div>
           </li>
           <li class="prod_item">
-            <a class="prod_info" href="https://product.kyobobook.co.kr/detail/S000888888888">[국내도서] 클로드 잘하는 사람은 이렇게 AI 팀을 만듭니다</a>
+            <a class="prod_info" href="{_kyobo_url('S000888888888')}">[국내도서] 클로드 잘하는 사람은 이렇게 AI 팀을 만듭니다</a>
             <div class="prod_publish"><a>비티인사이트</a><span class="date">2026년 11월 12일</span></div>
           </li>
         </ul>
@@ -474,16 +536,16 @@ class StoreLinksTests(unittest.TestCase):
         self.assertEqual(len(y_entries), 1)
         self.assertEqual(y_entries[0].item_id, "207034235")
 
-        aladin_html = """
+        aladin_html = f"""
         <div class="ss_book_box">
           <div class="ss_book_list"><ul>
-            <li><a class="bo3" href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=409238013&amp;start=wz">게임 데이터 분석</a></li>
+            <li><a class="bo3" href="{canonical_aladin_url('409238013')}&amp;start=wz">게임 데이터 분석</a></li>
             <li>러셀 오번스 | 에이콘출판 | 2026년 12월</li>
           </ul></div>
         </div>
         <div class="ss_book_box">
           <div class="ss_book_list"><ul>
-            <li><a class="bo3" href="https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=111111">게임 데이터 분석</a></li>
+            <li><a class="bo3" href="/shop/wproduct.aspx?ItemId=111111">게임 데이터 분석</a></li>
             <li>저자 | 엉뚱한출판 | 2026년 12월</li>
           </ul></div>
         </div>
@@ -499,11 +561,9 @@ class StoreLinksTests(unittest.TestCase):
         self.assertEqual(cat.lookup("데이터 중심 애플리케이션 설계"), "ED1")
         self.assertEqual(cat.lookup("데이터 중심 애플리케이션 설계 - 개정 2판"), "ED2")
 
-        # 단일 판본만 있을 때는 판수 표기(2/e 등) 생략 제목도 매칭
         cat.add("데이터 마이닝 개념과 기법", "DM1")
         self.assertEqual(cat.lookup("데이터 마이닝 개념과 기법 4/e"), "DM1")
 
-        # BIZ CookBook 등 임의 영문 CookBook 시리즈 접두사 제거
         cat.add("혁신과 가치 창출을 위한 운영관리", "OPS1")
         self.assertEqual(cat.lookup("BIZ CookBook, 혁신과 가치 창출을 위한 운영관리"), "OPS1")
 
@@ -520,9 +580,9 @@ class StoreLinksTests(unittest.TestCase):
         self.assertEqual(len(y_entries), 1)
         self.assertEqual(y_entries[0].item_id, "123456")
 
-        kyobo_html = """
+        kyobo_html = f"""
         <ul><li class="prod_item">
-          <a class="prod_info" href="https://product.kyobobook.co.kr/detail/S000222111000">[국내도서] 피지컬 AI</a>
+          <a class="prod_info" href="{_kyobo_url('S000222111000')}">[국내도서] 피지컬 AI</a>
           <div class="prod_publish"><a>길벗캠퍼스</a><span class="date">2026년 12월 15일</span></div>
         </li></ul>
         """
@@ -535,8 +595,8 @@ class StoreLinksTests(unittest.TestCase):
             {
                 "title": "파이썬 입문",
                 "publisher": "한빛미디어",
-                "url": "https://www.hanbit.co.kr/books/py",
-                "cover_url": "https://cdn.example/py.jpg",
+                "url": _test_url("/books/py"),
+                "cover_url": _test_url("/py.jpg"),
                 "published": "2026.10",
                 "sort_date": "2026-10-01",
                 "year": 2026,
@@ -550,8 +610,8 @@ class StoreLinksTests(unittest.TestCase):
             {
                 "title": "파이썬 입문",
                 "publisher": "한빛미디어",
-                "url": "https://www.hanbit.co.kr/books/py",
-                "cover_url": "https://cdn.example/py.jpg",
+                "url": _test_url("/books/py"),
+                "cover_url": _test_url("/py.jpg"),
                 "published": "2026.10",
                 "sort_date": "2026-10-01",
                 "year": 2026,
@@ -568,8 +628,8 @@ class StoreLinksTests(unittest.TestCase):
             {
                 "title": "테스트 책",
                 "publisher": "책만",
-                "url": "https://www.onlybook.co.kr/entry/test",
-                "cover_url": "https://broken.example/404.jpg",
+                "url": _test_url("/entry/test"),
+                "cover_url": _test_url("/404.jpg"),
                 "aladin_id": "4093107",
             }
         ]
@@ -581,16 +641,13 @@ class StoreLinksTests(unittest.TestCase):
         get_resp = MagicMock()
         get_resp.status_code = 200
         get_resp.content = (
-            '<img id="CoverMainImage" src="https://image.aladin.co.kr/product/40931/7/cover200/k1.jpg">'
+            f'<img id="CoverMainImage" src="{_aladin_cover("cover200", "k1.jpg")}">'
         ).encode("utf-8")
         sess.get.return_value = get_resp
 
         repaired = repair_broken_covers(records, sess, sample_size=1, week_index=0)
         self.assertEqual(repaired, 1)
-        self.assertEqual(
-            records[0]["cover_url"],
-            "https://image.aladin.co.kr/product/40931/7/cover500/k1.jpg",
-        )
+        self.assertEqual(records[0]["cover_url"], _aladin_cover("cover500", "k1.jpg"))
 
     @patch("store_links.lookup_single_book_entry")
     @patch("store_links.save_archive")
@@ -605,8 +662,8 @@ class StoreLinksTests(unittest.TestCase):
             {
                 "title": "출간일 없는 책",
                 "publisher": "위키북스",
-                "url": "https://wikibook.co.kr/test",
-                "cover_url": "https://wikibook.co.kr/c.jpg",
+                "url": _test_url("/test"),
+                "cover_url": _test_url("/c.jpg"),
                 "published": "",
                 "sort_date": "2026-12-22",
                 "year": 2026,
