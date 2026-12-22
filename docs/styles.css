@@ -464,7 +464,6 @@ body {
 .theme-btn:focus-visible,
 .period-tab:focus-visible,
 .pub-pill:focus-visible,
-.load-more-btn:focus-visible,
 .reset-link:focus-visible,
 .scroll-top-btn:focus-visible {
   outline: 2px solid var(--ink-primary);
@@ -756,30 +755,10 @@ body {
   white-space: nowrap;
 }
 
-/* Load More & States */
-.load-more-wrap {
-  display: flex;
-  justify-content: center;
-  margin-top: var(--space-8);
-}
-
-.load-more-btn {
-  padding: 10px 28px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background-color: var(--surface);
-  color: var(--text);
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  cursor: pointer;
-  transition: background-color 140ms ease-out, border-color 140ms ease-out;
-}
-
-.load-more-btn:hover {
-  background-color: var(--surface-hover);
-  border-color: var(--ink-primary);
+/* Infinite scroll sentinel & states */
+.scroll-sentinel {
+  height: 1px;
+  margin-top: var(--space-4);
 }
 
 .state-message {
@@ -995,7 +974,6 @@ body {
   .pub-pill,
   .book-row,
   .store-link,
-  .load-more-btn,
   .scroll-top-btn,
   .search-form input[type="search"] {
     transition: none;

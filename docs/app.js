@@ -15,13 +15,15 @@ const PAGE_BATCH_SIZE = 60;
 
 const state = {
   books: [],
+  filtered: [],
+  renderedCount: 0,
+  lastGroup: "",
   publishers: [],
   periods: ["전체"],
   period: "전체",
   publisher: "전체",
   query: "",
   view: "grid",
-  visibleLimit: PAGE_BATCH_SIZE,
 };
 
 const elHeader = document.getElementById("site-header");
@@ -34,8 +36,7 @@ const elResultCount = document.getElementById("result-count");
 const elResetFilters = document.getElementById("reset-filters");
 const elGrid = document.getElementById("book-grid");
 const elList = document.getElementById("book-list");
-const elLoadMoreWrap = document.getElementById("load-more-wrap");
-const elLoadMoreBtn = document.getElementById("load-more-btn");
+const elSentinel = document.getElementById("scroll-sentinel");
 const elEmpty = document.getElementById("empty-state");
 const elError = document.getElementById("error-state");
 const elThemeToggle = document.getElementById("theme-toggle");
@@ -338,8 +339,7 @@ function renderPeriodTabs() {
     btn.addEventListener("click", () => {
       if (state.period === period) return;
       state.period = period;
-      state.visibleLimit = PAGE_BATCH_SIZE;
-      render();
+        render();
       scrollToTopInstant();
     });
     frag.appendChild(btn);
@@ -360,7 +360,6 @@ function renderPublisherBar() {
   allBtn.addEventListener("click", () => {
     if (state.publisher === "전체") return;
     state.publisher = "전체";
-    state.visibleLimit = PAGE_BATCH_SIZE;
     render();
     scrollToTopInstant();
   });
@@ -386,8 +385,7 @@ function renderPublisherBar() {
     btn.addEventListener("click", () => {
       if (state.publisher === pub) return;
       state.publisher = pub;
-      state.visibleLimit = PAGE_BATCH_SIZE;
-      render();
+        render();
       scrollToTopInstant();
     });
     frag.appendChild(btn);
@@ -402,6 +400,52 @@ function syncFilterButtons() {
   for (const btn of elPublisherFilters.querySelectorAll(".pub-pill")) {
     btn.setAttribute("aria-checked", btn.dataset.publisher === state.publisher ? "true" : "false");
   }
+}
+
+function appendNextBatch() {
+  const start = state.renderedCount;
+  if (start >= state.filtered.length) {
+    elSentinel.hidden = true;
+    return;
+  }
+
+  const end = Math.min(start + PAGE_BATCH_SIZE, state.filtered.length);
+  const batch = state.filtered.slice(start, end);
+  const frag = document.createDocumentFragment();
+  let prevGroup = state.lastGroup;
+
+  if (state.view === "grid") {
+    batch.forEach((book, i) => {
+      const group = getBookMonthGroup(book);
+      if (group && group !== prevGroup) {
+        const divider = document.createElement("div");
+        divider.className = "month-divider";
+        divider.textContent = group;
+        frag.appendChild(divider);
+        prevGroup = group;
+      }
+      frag.appendChild(createBookCard(book, start + i));
+    });
+    elGrid.appendChild(frag);
+  } else {
+    batch.forEach((book) => {
+      const group = getBookMonthGroup(book);
+      if (group && group !== prevGroup) {
+        const divider = document.createElement("li");
+        divider.className = "list-month-divider";
+        divider.setAttribute("aria-hidden", "true");
+        divider.textContent = group;
+        frag.appendChild(divider);
+        prevGroup = group;
+      }
+      frag.appendChild(createBookRow(book));
+    });
+    elList.appendChild(frag);
+  }
+
+  state.renderedCount = end;
+  state.lastGroup = prevGroup;
+  elSentinel.hidden = end >= state.filtered.length;
 }
 
 function render() {
@@ -427,52 +471,36 @@ function render() {
   elResultMeta.hidden = !hasActiveFilter;
   elResultCount.textContent = `${formatNumber(filtered.length)}권`;
 
-  const visible = filtered.slice(0, state.visibleLimit);
-  const remaining = filtered.length - visible.length;
+  state.filtered = filtered;
+  state.renderedCount = 0;
+  state.lastGroup = "";
 
   elEmpty.hidden = filtered.length > 0;
   elGrid.hidden = state.view !== "grid" || filtered.length === 0;
   elList.hidden = state.view !== "list" || filtered.length === 0;
 
-  if (state.view === "grid") {
-    const frag = document.createDocumentFragment();
-    let prevGroup = "";
-    visible.forEach((book, idx) => {
-      const group = getBookMonthGroup(book);
-      if (group && group !== prevGroup) {
-        const divider = document.createElement("div");
-        divider.className = "month-divider";
-        divider.textContent = group;
-        frag.appendChild(divider);
-        prevGroup = group;
-      }
-      frag.appendChild(createBookCard(book, idx));
-    });
-    elGrid.replaceChildren(frag);
-  } else {
-    const frag = document.createDocumentFragment();
-    let prevGroup = "";
-    visible.forEach((book) => {
-      const group = getBookMonthGroup(book);
-      if (group && group !== prevGroup) {
-        const divider = document.createElement("li");
-        divider.className = "list-month-divider";
-        divider.setAttribute("aria-hidden", "true");
-        divider.textContent = group;
-        frag.appendChild(divider);
-        prevGroup = group;
-      }
-      frag.appendChild(createBookRow(book));
-    });
-    elList.replaceChildren(frag);
-  }
-
-  elLoadMoreWrap.hidden = remaining <= 0;
+  elGrid.replaceChildren();
+  elList.replaceChildren();
+  appendNextBatch();
 
   for (const btn of viewButtons) {
     btn.setAttribute("aria-pressed", btn.dataset.view === state.view ? "true" : "false");
   }
 }
+
+const scrollObserver = new IntersectionObserver(
+  (entries) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    if (state.renderedCount >= state.filtered.length) return;
+    appendNextBatch();
+    if (!elSentinel.hidden) {
+      scrollObserver.unobserve(elSentinel);
+      scrollObserver.observe(elSentinel);
+    }
+  },
+  { rootMargin: "500px 0px" }
+);
+scrollObserver.observe(elSentinel);
 
 /* Two-state color-scheme toggle (light mode default) */
 function getRenderedScheme() {
@@ -543,7 +571,6 @@ elSearch.addEventListener("input", (e) => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(() => {
     state.query = nextQuery;
-    state.visibleLimit = PAGE_BATCH_SIZE;
     render();
   }, 120);
 });
@@ -556,7 +583,6 @@ document.addEventListener("keydown", (e) => {
     clearTimeout(searchTimer);
     elSearch.value = "";
     state.query = "";
-    state.visibleLimit = PAGE_BATCH_SIZE;
     render();
   }
 });
@@ -569,17 +595,11 @@ for (const btn of viewButtons) {
   });
 }
 
-elLoadMoreBtn.addEventListener("click", () => {
-  state.visibleLimit += PAGE_BATCH_SIZE;
-  render();
-});
-
 elResetFilters.addEventListener("click", () => {
   clearTimeout(searchTimer);
   state.period = "전체";
   state.publisher = "전체";
   state.query = "";
-  state.visibleLimit = PAGE_BATCH_SIZE;
   elSearch.value = "";
   render();
 });
