@@ -83,12 +83,67 @@ function createFallbackCover(book) {
   return fallback;
 }
 
+function getBookstoreLinks(book) {
+  const query = `${book.title || ""} ${book.publisher || ""}`.trim();
+  const encoded = encodeURIComponent(query);
+  const isAladinUrl = typeof book.url === "string" && book.url.includes("aladin.co.kr/");
+  return [
+    {
+      label: "교보",
+      name: "교보문고",
+      url: `https://search.kyobobook.co.kr/search?keyword=${encoded}`,
+    },
+    {
+      label: "예스24",
+      name: "예스24",
+      url: `https://www.yes24.com/Product/Search?domain=BOOK&query=${encoded}`,
+    },
+    {
+      label: "알라딘",
+      name: "알라딘",
+      url: isAladinUrl
+        ? book.url
+        : `https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord=${encoded}`,
+    },
+  ];
+}
+
+function createStoreLinks(book, className) {
+  const nav = document.createElement("div");
+  nav.className = className;
+  nav.setAttribute("aria-label", "서점 바로가기");
+
+  const stores = getBookstoreLinks(book);
+  stores.forEach((store, idx) => {
+    if (idx > 0) {
+      const sep = document.createElement("span");
+      sep.className = "store-sep";
+      sep.setAttribute("aria-hidden", "true");
+      sep.textContent = "·";
+      nav.appendChild(sep);
+    }
+    const a = document.createElement("a");
+    a.className = "store-link";
+    a.href = store.url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.setAttribute("aria-label", `${book.title} ${store.name}에서 보기`);
+    a.textContent = store.label;
+    nav.appendChild(a);
+  });
+
+  return nav;
+}
+
 function createBookCard(book, index) {
-  const link = document.createElement("a");
-  link.className = "book-card";
-  link.href = book.url;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
+  const card = document.createElement("article");
+  card.className = "book-card";
+
+  const mainLink = document.createElement("a");
+  mainLink.className = "book-card-main";
+  mainLink.href = book.url;
+  mainLink.target = "_blank";
+  mainLink.rel = "noopener noreferrer";
 
   const frame = document.createElement("div");
   frame.className = "cover-frame";
@@ -144,28 +199,9 @@ function createBookCard(book, index) {
   }
 
   meta.append(titleEl, sub);
-  link.append(frame, meta);
-  return link;
-}
-
-function createExternalArrowSvg() {
-  const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("viewBox", "0 0 16 16");
-  svg.setAttribute("fill", "none");
-  svg.setAttribute("stroke", "currentColor");
-  svg.setAttribute("stroke-width", "1.5");
-  svg.setAttribute("stroke-linecap", "round");
-  svg.setAttribute("stroke-linejoin", "round");
-  svg.setAttribute("aria-hidden", "true");
-  svg.classList.add("row-arrow");
-
-  const p1 = document.createElementNS(ns, "path");
-  p1.setAttribute("d", "M6 3h7v7");
-  const p2 = document.createElementNS(ns, "path");
-  p2.setAttribute("d", "M13 3L3.5 12.5");
-  svg.append(p1, p2);
-  return svg;
+  mainLink.append(frame, meta);
+  card.append(mainLink, createStoreLinks(book, "store-links"));
+  return card;
 }
 
 function createBookRow(book) {
@@ -202,9 +238,9 @@ function createBookRow(book) {
   date.className = "row-date";
   date.textContent = book.published || "";
 
-  side.append(pub, date, createExternalArrowSvg());
+  side.append(pub, date);
   link.append(main, side);
-  li.appendChild(link);
+  li.append(link, createStoreLinks(book, "row-stores"));
   return li;
 }
 
