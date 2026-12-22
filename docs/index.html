@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch (_) {}
+  </script>
+  <title>IT Book Archive</title>
+  <meta name="description" content="국내 주요 IT 출판사 10곳의 2022년 이후 신간을 모아보는 읽기 전용 아카이브">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header" id="site-header">
+      <div class="header-inner">
+        <div class="masthead-row">
+          <div class="brand-group">
+            <h1 class="brand-title">IT Book Archive</h1>
+            <p class="archive-summary" id="archive-summary">불러오는 중...</p>
+          </div>
+          <div class="header-actions">
+            <span class="update-note" id="update-note">매일 22:00 KST 자동 갱신</span>
+            <div class="view-toggle" role="group" aria-label="보기 방식">
+              <button type="button" class="view-btn" data-view="grid" aria-pressed="true">
+                <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <rect x="3" y="3" width="6" height="6" rx="1"/>
+                  <rect x="11" y="3" width="6" height="6" rx="1"/>
+                  <rect x="3" y="11" width="6" height="6" rx="1"/>
+                  <rect x="11" y="11" width="6" height="6" rx="1"/>
+                </svg>
+                <span>그리드</span>
+              </button>
+              <button type="button" class="view-btn" data-view="list" aria-pressed="false">
+                <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                  <line x1="3" y1="5" x2="17" y2="5"/>
+                  <line x1="3" y1="10" x2="17" y2="10"/>
+                  <line x1="3" y1="15" x2="17" y2="15"/>
+                </svg>
+                <span>리스트</span>
+              </button>
+            </div>
+            <button type="button" class="theme-btn" id="theme-toggle" aria-label="테마 전환">
+              <span class="theme-opt theme-opt-to-dark">
+                <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7.2 7.2 0 1 0 8.7 8.7Z"/>
+                </svg>
+                <span class="sr-only">다크 모드로 전환</span>
+              </span>
+              <span class="theme-opt theme-opt-to-light">
+                <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="10" cy="10" r="3.5"/>
+                  <line x1="10" y1="2.5" x2="10" y2="4.2"/>
+                  <line x1="10" y1="15.8" x2="10" y2="17.5"/>
+                  <line x1="2.5" y1="10" x2="4.2" y2="10"/>
+                  <line x1="15.8" y1="10" x2="17.5" y2="10"/>
+                  <line x1="4.7" y1="4.7" x2="5.9" y2="5.9"/>
+                  <line x1="14.1" y1="14.1" x2="15.3" y2="15.3"/>
+                  <line x1="15.3" y1="4.7" x2="14.1" y2="5.9"/>
+                  <line x1="5.9" y1="14.1" x2="4.7" y2="15.3"/>
+                </svg>
+                <span class="sr-only">라이트 모드로 전환</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <form class="search-form" role="search" onsubmit="return false;">
+            <label for="archive-search" class="sr-only">도서 제목, 출판사 검색</label>
+            <input
+              id="archive-search"
+              type="search"
+              autocomplete="off"
+              placeholder="도서 제목, 출판사 검색..."
+            >
+            <svg class="search-icon icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.5"/>
+              <line x1="13.2" y1="13.2" x2="17" y2="17"/>
+            </svg>
+          </form>
+
+          <div class="period-tabs" role="radiogroup" aria-label="기간 및 연도 필터" id="period-filters"></div>
+        </div>
+
+        <div class="publisher-bar" role="radiogroup" aria-label="출판사 필터" id="publisher-filters"></div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <div class="result-meta" id="result-meta" hidden>
+        <span class="result-count" id="result-count"></span>
+        <button type="button" class="reset-link" id="reset-filters" hidden>필터 초기화</button>
+      </div>
+
+      <div id="book-grid" class="book-grid" aria-label="도서 표지 목록"></div>
+      <ul id="book-list" class="book-list" hidden aria-label="도서 색인 목록"></ul>
+
+      <div class="load-more-wrap" id="load-more-wrap" hidden>
+        <button type="button" class="load-more-btn" id="load-more-btn">더 보기</button>
+      </div>
+
+      <div id="empty-state" class="state-message" hidden>
+        <p>조건에 일치하는 도서가 없습니다.</p>
+      </div>
+
+      <div id="error-state" class="state-message" hidden>
+        <p>도서 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>IT Book Archive · 공식 출판사 페이지로 연결되는 읽기 전용 색인</span>
+        <span id="footer-updated"></span>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
