@@ -1,8 +1,8 @@
 /*
  * IT Book Archive 스타일시트 — Architectural Technical Reading Room
  *
- * - 레이아웃: 데스크톱(>=901px) 단일 58px 상단 바 + 좌측 252px 고정 필터 레일 + 우측 독립 스크롤 갤러리
- * - 폰트: 2종 엄수 (LG EI Headline / Plus Jakarta Sans + LG EI Text / Noto Sans KR, tabular-nums)
+ * - 레이아웃: 데스크톱(>=901px) 단일 62px 상단 바 + 좌측 212px 고정 필터 레일 + 우측 독립 스크롤 갤러리
+ * - 폰트: LG EI Headline / LG EI Text (로컬 시스템 폰트) + 월 점프 목록 고정폭(ui-monospace)
  * - 본문 3단계 스케일: --text-heading(1.125rem/18px), --text-body(1rem/16px), --text-sm(0.875rem/14px)
  * - 팔레트: Cool Architectural Stone & Deep Maritime Ink (light-dark() 색상값 전용)
  */
@@ -41,9 +41,9 @@
 :root {
   color-scheme: light;
 
-  /* 2-font editorial pairing */
-  --font-display: "LG EI Headline", "Plus Jakarta Sans", "Noto Sans KR", sans-serif;
-  --font-body: "LG EI Text", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* Local LG EI font pairing (with clean OS sans-serif fallback) */
+  --font-display: "LG EI Headline", system-ui, sans-serif;
+  --font-body: "LG EI Text", system-ui, sans-serif;
 
   /* 16px web base 3-size scale */
   --text-heading: 1.125rem;   /* 18px */
