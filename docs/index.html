@@ -119,11 +119,6 @@
     <div class="workspace-body">
       <aside class="filter-rail" aria-label="도서 필터">
         <div class="filter-rail-inner">
-          <div class="result-meta" id="result-meta" hidden>
-            <span class="result-count" id="result-count"></span>
-            <button type="button" class="reset-link" id="reset-filters">필터 초기화</button>
-          </div>
-
           <section class="facet-group" aria-labelledby="facet-period-heading">
             <h2 class="facet-heading" id="facet-period-heading">출간 연도</h2>
             <div class="period-tabs" role="radiogroup" aria-label="연도 필터" id="period-filters"></div>
@@ -138,6 +133,11 @@
             <h2 class="facet-heading" id="facet-pub-heading">출판사</h2>
             <div class="publisher-bar" role="radiogroup" aria-label="출판사 필터" id="publisher-filters"></div>
           </section>
+
+          <div class="result-meta" id="result-meta" hidden>
+            <span class="result-count" id="result-count"></span>
+            <button type="button" class="reset-link" id="reset-filters">필터 초기화</button>
+          </div>
         </div>
       </aside>
 
