@@ -1056,7 +1056,7 @@ body {
   border-radius: var(--radius-control);
   background: none;
   color: var(--text-muted);
-  font-family: var(--font-body);
+  font-family: ui-monospace, "Cascadia Mono", "SFMono-Regular", "Consolas", monospace;
   font-size: var(--text-sm);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
