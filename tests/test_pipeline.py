@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from archive import detail_key_for_record, merge_records, parse_published_date, update_archive
+from archive import detail_key_for_record, map_categories_to_tags, merge_records, parse_published_date, update_archive
 from book_details import (
     _parse_aladin_contents_fragment,
     enrich_missing_details,
@@ -513,6 +513,25 @@ class AladinScraperAndDetailsTests(unittest.TestCase):
         detail = parse_aladin_detail_html(html, aladin_id="12345")
         self.assertNotIn("edition_note", detail)
 
+    def test_extract_categories_strips_toggle_and_dedups(self) -> None:
+        html = """
+        <html><body>
+          <ul id="ulCategory">
+            <li>국내도서 &gt; 컴퓨터/모바일 &gt; 프로그래밍 언어 &gt; 파이썬 접기</li>
+            <li>국내도서 &gt; 컴퓨터/모바일 &gt; 인공지능 &gt; 인공지능 일반 더보기</li>
+            <li>국내도서 &gt; 컴퓨터/모바일 &gt; 프로그래밍 언어 &gt; 파이썬</li>
+          </ul>
+        </body></html>
+        """
+        detail = parse_aladin_detail_html(html, aladin_id="410456932")
+        self.assertEqual(
+            detail["categories"],
+            [
+                "국내도서 > 컴퓨터/모바일 > 프로그래밍 언어 > 파이썬",
+                "국내도서 > 컴퓨터/모바일 > 인공지능 > 인공지능 일반",
+            ],
+        )
+
 
 class ArchiveAndCoverTests(unittest.TestCase):
     def test_normalize_cover_url_unwraps_nextjs_proxy_and_protocol_relative(self) -> None:
@@ -589,6 +608,21 @@ class ArchiveAndCoverTests(unittest.TestCase):
         self.assertEqual(merged[0]["yes24_id"], "88888")
         self.assertEqual(merged[0]["discovered_at"], "2026-12-20")
         self.assertEqual(detail_key_for_record(merged[0]), "123")
+
+    def test_map_categories_to_tags_groups_and_caps_at_two(self) -> None:
+        self.assertEqual(
+            map_categories_to_tags([
+                "국내도서 > 컴퓨터/모바일 > 인공지능 > 인공지능 일반",
+                "국내도서 > 컴퓨터/모바일 > 그래픽/멀티미디어 > 그래픽 일반",
+                "국내도서 > 컴퓨터/모바일 > e비즈니스/창업 > 디지털 문화",
+            ]),
+            ["AI/머신러닝", "디자인/영상"],
+        )
+        self.assertEqual(
+            map_categories_to_tags(["국내도서 > 대학교재/전문서적 > 공학계열 > 전기전자공학"]),
+            ["기타/교양"],
+        )
+        self.assertEqual(map_categories_to_tags([]), ["기타/교양"])
 
     def test_update_archive_skips_write_when_unchanged(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:

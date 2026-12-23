@@ -32,6 +32,8 @@ from archive import (
     KST,
     detail_key_for_record,
     load_archive,
+    map_categories_to_tags,
+    save_archive,
 )
 from config import USER_AGENT
 from scrapers import _clean_text, canonical_aladin_url
@@ -282,6 +284,24 @@ def _extract_ebook_info(soup: BeautifulSoup, current_aladin_id: str = "") -> dic
     return info
 
 
+def _extract_categories(soup: BeautifulSoup) -> List[str]:
+    """알라딘 상품 페이지의 공식 주제 분류(#ulCategory) 경로 목록을 순서대로 추출."""
+    categories: List[str] = []
+    seen = set()
+    for li in soup.select("#ulCategory li"):
+        clone = BeautifulSoup(str(li), "html.parser")
+        for noise in clone.select("script, style, button, .Ere_btn_more, .Ere_btn_close"):
+            noise.decompose()
+        text = _clean_text(clone.get_text(" ", strip=True))
+        text = re.sub(r"\s+(?:접기|더보기|펼쳐보기)\s*$", "", text).strip()
+        if not text or ">" not in text:
+            continue
+        if text not in seen:
+            seen.add(text)
+            categories.append(text)
+    return categories
+
+
 def _extract_edition_note(soup: BeautifulSoup) -> str:
     """일반 판매 상태·시리즈 목록·제목 부제는 제외하고 실제 개정판 안내 문구만 추출."""
     for node in soup.select(".Ere_prod_topwrap li, .info_list li"):
@@ -413,6 +433,11 @@ def parse_aladin_detail_html(html_text: str, aladin_id: str = "") -> dict:
     ebook_info = _extract_ebook_info(soup, current_aladin_id=aladin_id)
     if ebook_info:
         detail.update(ebook_info)
+
+    # 공식 주제 분류 (#ulCategory)
+    categories = _extract_categories(soup)
+    if categories:
+        detail["categories"] = categories
 
     # 개정 상태 안내 (일반 판매 상태 제외)
     edition_note = _extract_edition_note(soup)
@@ -826,8 +851,39 @@ def enrich_missing_details(
     for y in dirty_years:
         save_year_details(y, by_year_cache[y], details_dir=details_dir)
 
+    if updated > 0:
+        sync_archive_tags(archive_path=archive_path, details_dir=details_dir)
+
     logger.info("도서 상세 정보 수집 완료: 성공 %d건 / 실패 %d건", updated, failed)
     return updated
+
+
+def sync_archive_tags(
+    archive_path: Path = DEFAULT_ARCHIVE_PATH,
+    details_dir: Path = DEFAULT_DETAILS_DIR,
+) -> int:
+    """연도별 상세 파일의 공식 categories를 8개 대분류 tags로 그룹화해 books.json에 반영."""
+    records = load_archive(archive_path)
+    if not records:
+        return 0
+    cache: Dict[str, dict] = {}
+    changed = 0
+    for rec in records:
+        yb = _year_bucket(rec)
+        if yb not in cache:
+            cache[yb] = load_year_details(yb, details_dir=details_dir)
+        dkey = detail_key_for_record(rec)
+        cats = (cache[yb].get(dkey) or {}).get("categories") or []
+        if not cats:
+            continue
+        new_tags = map_categories_to_tags(cats)
+        if rec.get("tags") != new_tags:
+            rec["tags"] = new_tags
+            changed += 1
+    if changed:
+        save_archive(records, path=archive_path)
+        logger.info("아카이브 주제 태그 동기화 완료: %d건 갱신", changed)
+    return changed
 
 
 def main() -> None:

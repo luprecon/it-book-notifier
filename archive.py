@@ -135,6 +135,9 @@ def _prefer_record(current: dict, candidate: dict) -> dict:
         if not primary.get(field) and secondary.get(field):
             primary[field] = secondary[field]
 
+    if not primary.get("tags") and secondary.get("tags"):
+        primary["tags"] = secondary["tags"]
+
     # 알라딘 URL이면서 aladin_id가 있으면 표준 URL 형태로 정리
     aladin_id = primary.get("aladin_id") or extract_aladin_item_id(primary.get("url", ""))
     if aladin_id:
@@ -311,12 +314,107 @@ def _publisher_order(records: Iterable[dict]) -> List[str]:
     return ordered + extras
 
 
+TAG_ORDER: Tuple[str, ...] = (
+    "AI/머신러닝",
+    "프로그래밍",
+    "웹/모바일",
+    "데이터/DB",
+    "클라우드/보안",
+    "오피스/활용",
+    "디자인/영상",
+    "기타/교양",
+)
+
+# 알라딘 공식 주제 분류(#ulCategory) 경로 → 8개 대분류 그룹 매핑 규칙 (우선순위 순)
+_CATEGORY_TAG_RULES: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
+    ("AI/머신러닝", ("인공지능", "딥러닝", "머신러닝", "신경망")),
+    ("데이터/DB", ("데이터베이스", "빅데이터", "데이터 분석", "데이터 과학", "통계")),
+    (
+        "클라우드/보안",
+        (
+            "OS/Networking",
+            "네트워크 보안",
+            "해킹",
+            "보안",
+            "네트워크",
+            "리눅스",
+            "운영체제",
+            "클라우드",
+            "AWS",
+            "도커",
+            "쿠버네티스",
+        ),
+    ),
+    (
+        "웹/모바일",
+        (
+            "웹 서비스/웹 프로그래밍",
+            "HTML/JavaScript",
+            "웹디자인",
+            "웹기획",
+            "모바일 프로그래밍",
+            "모바일/무선",
+            "안드로이드",
+            "아이폰",
+            "게임 프로그래밍",
+            "게임",
+        ),
+    ),
+    (
+        "디자인/영상",
+        ("그래픽/멀티미디어", "그래픽 일반", "디자인/공예", "포토샵", "일러스트", "영상", "CAD", "3D", "디지털 카메라"),
+    ),
+    (
+        "오피스/활용",
+        ("오피스(엑셀/파워포인트)", "엑셀", "파워포인트", "활용능력", "스마트폰/태블릿", "초보자를 위한 컴퓨터 책"),
+    ),
+    (
+        "프로그래밍",
+        (
+            "프로그래밍 언어",
+            "프로그래밍 기초/개발 방법론",
+            "프로그래밍 개발/방법론",
+            "소프트웨어 공학",
+            "자료구조/알고리즘",
+            "컴퓨터공학",
+            "전산학",
+            "초중고 소프트웨어 교육/코딩",
+            "임베디드",
+            "객체지향",
+        ),
+    ),
+)
+
+
+def map_categories_to_tags(categories: Iterable[str], max_tags: int = 2) -> List[str]:
+    """알라딘 공식 분류 경로 목록을 대분류 태그(최대 max_tags개)로 그룹화."""
+    tags: List[str] = []
+    for raw in categories or ():
+        cat = str(raw or "").strip()
+        if not cat:
+            continue
+        # 최상위("국내도서 > 컴퓨터/모바일")를 제외한 세부 분류 구간 우선 매칭
+        parts = [p.strip() for p in cat.split(">")]
+        target = " > ".join(parts[2:]) if len(parts) >= 3 else cat
+        for tag, keywords in _CATEGORY_TAG_RULES:
+            if any(kw in target for kw in keywords):
+                if tag not in tags:
+                    tags.append(tag)
+                break
+        if len(tags) >= max_tags:
+            break
+    if not tags:
+        return ["기타/교양"]
+    return tags
+
+
 def save_archive(records: List[dict], path: Path = DEFAULT_ARCHIVE_PATH) -> None:
     """아카이브 데이터를 원자적으로 JSON 저장."""
     payload = {
         "updated_at": datetime.now(KST).isoformat(timespec="seconds"),
         "total": len(records),
         "publishers": _publisher_order(records),
+        "tags": list(TAG_ORDER),
         "books": records,
     }
     serialized = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
