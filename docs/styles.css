@@ -473,20 +473,20 @@ body {
 .tag-bar {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .tag-pill {
   display: inline-flex;
   align-items: center;
-  padding: 3px 10px;
+  padding: 4px 11px;
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-control);
-  background-color: transparent;
-  color: var(--text-muted);
+  border-radius: var(--radius-pill);
+  background-color: var(--surface);
+  color: var(--text);
   font-family: var(--font-body);
-  font-size: 0.8125rem;
+  font-size: var(--text-xs);
   font-weight: 400;
   cursor: pointer;
   white-space: nowrap;
@@ -494,15 +494,14 @@ body {
 }
 
 .tag-pill:hover {
-  background-color: var(--surface);
+  background-color: var(--surface-subtle);
   border-color: var(--border);
-  color: var(--text);
 }
 
 .tag-pill[aria-checked="true"] {
-  background-color: var(--ink-primary);
-  border-color: var(--ink-primary);
-  color: var(--ink-on-primary);
+  background-color: var(--ink-secondary-bg);
+  border-color: transparent;
+  color: var(--ink-secondary-text);
   font-weight: 600;
 }
 
@@ -1471,9 +1470,9 @@ body.modal-open {
 }
 
 .modal-tag-btn {
-  padding: 2px 8px;
+  padding: 2px 10px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   background-color: var(--surface);
   color: var(--text-muted);
   font-family: var(--font-body);
