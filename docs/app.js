@@ -346,9 +346,8 @@ function renderPeriodTabs() {
     btn.dataset.period = period;
     btn.textContent = period;
     btn.addEventListener("click", () => {
-      const nextPeriod = state.period === period ? "전체" : period;
-      if (state.period === nextPeriod) return;
-      state.period = nextPeriod;
+      if (state.period === period) return;
+      state.period = period;
       render();
       scrollToTopInstant();
     });
@@ -393,9 +392,8 @@ function renderPublisherBar() {
 
     btn.append(dot, name);
     btn.addEventListener("click", () => {
-      const nextPublisher = state.publisher === pub ? "전체" : pub;
-      if (state.publisher === nextPublisher) return;
-      state.publisher = nextPublisher;
+      if (state.publisher === pub) return;
+      state.publisher = pub;
       render();
       scrollToTopInstant();
     });
@@ -416,9 +414,8 @@ function renderTagBar() {
     btn.setAttribute("aria-checked", state.tag === tag ? "true" : "false");
     btn.textContent = tag;
     btn.addEventListener("click", () => {
-      const nextTag = state.tag === tag ? "전체" : tag;
-      if (state.tag === nextTag) return;
-      state.tag = nextTag;
+      if (state.tag === tag) return;
+      state.tag = tag;
       render();
       scrollToTopInstant();
     });
