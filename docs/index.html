@@ -17,134 +17,146 @@
   <meta name="description" content="국내 주요 IT 출판사 10곳의 2022년 이후 신간을 모아보는 읽기 전용 아카이브">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <div class="page-shell">
     <header class="site-header" id="site-header">
-      <div class="header-inner">
-        <div class="masthead-row">
-          <h1 class="brand-title"><a class="brand-link" id="brand-home" href="./">IT Book Archive</a></h1>
-          <div class="header-actions">
-            <div class="view-toggle" role="group" aria-label="보기 방식">
-              <button type="button" class="view-btn" data-view="grid" aria-pressed="true">
-                <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-                  <rect x="3" y="3" width="6" height="6" rx="1"/>
-                  <rect x="11" y="3" width="6" height="6" rx="1"/>
-                  <rect x="3" y="11" width="6" height="6" rx="1"/>
-                  <rect x="11" y="11" width="6" height="6" rx="1"/>
-                </svg>
-                <span>그리드</span>
-              </button>
-              <button type="button" class="view-btn" data-view="list" aria-pressed="false">
-                <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-                  <line x1="3" y1="5" x2="17" y2="5"/>
-                  <line x1="3" y1="10" x2="17" y2="10"/>
-                  <line x1="3" y1="15" x2="17" y2="15"/>
-                </svg>
-                <span>리스트</span>
-              </button>
-            </div>
-            <button type="button" class="theme-btn" id="theme-toggle" aria-label="테마 전환">
-              <span class="theme-opt theme-opt-to-dark">
-                <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7.2 7.2 0 1 0 8.7 8.7Z"/>
-                </svg>
-                <span class="sr-only">다크 모드로 전환</span>
-              </span>
-              <span class="theme-opt theme-opt-to-light">
-                <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-                  <circle cx="10" cy="10" r="3.5"/>
-                  <line x1="10" y1="2.5" x2="10" y2="4.2"/>
-                  <line x1="10" y1="15.8" x2="10" y2="17.5"/>
-                  <line x1="2.5" y1="10" x2="4.2" y2="10"/>
-                  <line x1="15.8" y1="10" x2="17.5" y2="10"/>
-                  <line x1="4.7" y1="4.7" x2="5.9" y2="5.9"/>
-                  <line x1="14.1" y1="14.1" x2="15.3" y2="15.3"/>
-                  <line x1="15.3" y1="4.7" x2="14.1" y2="5.9"/>
-                  <line x1="5.9" y1="14.1" x2="4.7" y2="15.3"/>
-                </svg>
-                <span class="sr-only">라이트 모드로 전환</span>
-              </span>
-            </button>
-            <a
-              class="theme-btn github-link"
-              href="https://github.com/luprecon/it-book-notifier"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub 저장소 열기"
-              title="GitHub"
+      <div class="header-bar">
+        <div class="header-brand">
+          <h1 class="brand-title">
+            <a class="brand-link" id="brand-home" href="./">IT Book Archive</a>
+          </h1>
+        </div>
+
+        <div class="header-search-wrap">
+          <form class="search-form" role="search" onsubmit="return false;">
+            <label for="archive-search" class="sr-only">도서 제목, 출판사 검색</label>
+            <svg class="search-icon icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.5"/>
+              <line x1="13.2" y1="13.2" x2="17" y2="17"/>
+            </svg>
+            <input
+              id="archive-search"
+              type="search"
+              autocomplete="off"
+              placeholder="도서 제목, 출판사 검색..."
             >
-              <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1-.02-1.96-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.16 1.18a10.94 10.94 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+            <kbd class="search-shortcut" aria-hidden="true">/</kbd>
+          </form>
+
+          <label class="sort-control" for="sort-select">
+            <span class="sr-only">정렬 기준</span>
+            <select id="sort-select" class="sort-select" aria-label="정렬 기준">
+              <option value="latest">최신순</option>
+              <option value="title">제목순</option>
+              <option value="publisher">출판사순</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="header-actions">
+          <div class="view-toggle" role="group" aria-label="보기 방식">
+            <button type="button" class="view-btn" data-view="grid" aria-pressed="true">
+              <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <rect x="3" y="3" width="6" height="6" rx="1"/>
+                <rect x="11" y="3" width="6" height="6" rx="1"/>
+                <rect x="3" y="11" width="6" height="6" rx="1"/>
+                <rect x="11" y="11" width="6" height="6" rx="1"/>
               </svg>
-            </a>
-          </div>
-        </div>
-
-        <div class="controls-row">
-          <div class="search-sort-group">
-            <form class="search-form" role="search" onsubmit="return false;">
-              <label for="archive-search" class="sr-only">도서 제목, 출판사 검색</label>
-              <input
-                id="archive-search"
-                type="search"
-                autocomplete="off"
-                placeholder="도서 제목, 출판사 검색..."
-              >
-              <svg class="search-icon icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-                <circle cx="9" cy="9" r="5.5"/>
-                <line x1="13.2" y1="13.2" x2="17" y2="17"/>
+              <span>그리드</span>
+            </button>
+            <button type="button" class="view-btn" data-view="list" aria-pressed="false">
+              <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                <line x1="3" y1="5" x2="17" y2="5"/>
+                <line x1="3" y1="10" x2="17" y2="10"/>
+                <line x1="3" y1="15" x2="17" y2="15"/>
               </svg>
-            </form>
-
-            <label class="sort-control" for="sort-select">
-              <span class="sr-only">정렬 기준</span>
-              <select id="sort-select" class="sort-select" aria-label="정렬 기준">
-                <option value="latest">최신순</option>
-                <option value="title">제목순</option>
-                <option value="publisher">출판사순</option>
-              </select>
-            </label>
+              <span>리스트</span>
+            </button>
           </div>
 
-          <div class="period-tabs" role="radiogroup" aria-label="연도 필터" id="period-filters"></div>
-        </div>
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="테마 전환">
+            <span class="theme-opt theme-opt-to-dark">
+              <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16.5 12.2A7 7 0 0 1 7.8 3.5a7.2 7.2 0 1 0 8.7 8.7Z"/>
+              </svg>
+              <span class="sr-only">다크 모드로 전환</span>
+            </span>
+            <span class="theme-opt theme-opt-to-light">
+              <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                <circle cx="10" cy="10" r="3.5"/>
+                <line x1="10" y1="2.5" x2="10" y2="4.2"/>
+                <line x1="10" y1="15.8" x2="10" y2="17.5"/>
+                <line x1="2.5" y1="10" x2="4.2" y2="10"/>
+                <line x1="15.8" y1="10" x2="17.5" y2="10"/>
+                <line x1="4.7" y1="4.7" x2="5.9" y2="5.9"/>
+                <line x1="14.1" y1="14.1" x2="15.3" y2="15.3"/>
+                <line x1="15.3" y1="4.7" x2="14.1" y2="5.9"/>
+                <line x1="5.9" y1="14.1" x2="4.7" y2="15.3"/>
+              </svg>
+              <span class="sr-only">라이트 모드로 전환</span>
+            </span>
+          </button>
 
-        <div class="filter-row">
-          <span class="filter-label" aria-hidden="true"><span>출</span><span>판</span><span>사</span></span>
-          <span class="filter-sep" aria-hidden="true"></span>
-          <div class="publisher-bar" role="radiogroup" aria-label="출판사 필터" id="publisher-filters"></div>
-        </div>
-        <div class="filter-row">
-          <span class="filter-label" aria-hidden="true"><span>주</span><span>제</span></span>
-          <span class="filter-sep" aria-hidden="true"></span>
-          <div class="tag-bar" role="radiogroup" aria-label="주제 필터" id="tag-filters"></div>
+          <a
+            class="icon-btn github-link"
+            href="https://github.com/luprecon/it-book-notifier"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub 저장소 열기"
+            title="GitHub"
+          >
+            <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55 0-.27-.01-1-.02-1.96-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.16 1.18a10.94 10.94 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+            </svg>
+          </a>
         </div>
       </div>
     </header>
 
-    <div class="main-scroll" id="main-scroll">
-      <main class="main-content">
-      <div class="result-meta" id="result-meta" hidden>
-        <span class="result-count" id="result-count"></span>
-        <button type="button" class="reset-link" id="reset-filters">필터 초기화</button>
+    <div class="workspace-body">
+      <aside class="filter-rail" aria-label="도서 필터">
+        <div class="filter-rail-inner">
+          <div class="result-meta" id="result-meta" hidden>
+            <span class="result-count" id="result-count"></span>
+            <button type="button" class="reset-link" id="reset-filters">필터 초기화</button>
+          </div>
+
+          <section class="facet-group" aria-labelledby="facet-period-heading">
+            <h2 class="facet-heading" id="facet-period-heading">출간 연도</h2>
+            <div class="period-tabs" role="radiogroup" aria-label="연도 필터" id="period-filters"></div>
+          </section>
+
+          <section class="facet-group" aria-labelledby="facet-tag-heading">
+            <h2 class="facet-heading" id="facet-tag-heading">주제</h2>
+            <div class="tag-bar" role="radiogroup" aria-label="주제 필터" id="tag-filters"></div>
+          </section>
+
+          <section class="facet-group" aria-labelledby="facet-pub-heading">
+            <h2 class="facet-heading" id="facet-pub-heading">출판사</h2>
+            <div class="publisher-bar" role="radiogroup" aria-label="출판사 필터" id="publisher-filters"></div>
+          </section>
+        </div>
+      </aside>
+
+      <div class="main-scroll" id="main-scroll">
+        <main class="main-content">
+          <div id="book-grid" class="book-grid" aria-label="도서 표지 목록"></div>
+          <ul id="book-list" class="book-list" hidden aria-label="도서 색인 목록"></ul>
+
+          <div class="scroll-sentinel" id="scroll-sentinel" aria-hidden="true" hidden></div>
+
+          <div id="empty-state" class="state-message" hidden>
+            <p>조건에 일치하는 도서가 없습니다.</p>
+          </div>
+
+          <div id="error-state" class="state-message" hidden>
+            <p>도서 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>
+          </div>
+        </main>
       </div>
-
-      <div id="book-grid" class="book-grid" aria-label="도서 표지 목록"></div>
-      <ul id="book-list" class="book-list" hidden aria-label="도서 색인 목록"></ul>
-
-      <div class="scroll-sentinel" id="scroll-sentinel" aria-hidden="true" hidden></div>
-
-      <div id="empty-state" class="state-message" hidden>
-        <p>조건에 일치하는 도서가 없습니다.</p>
-      </div>
-
-      <div id="error-state" class="state-message" hidden>
-        <p>도서 목록을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>
-      </div>
-      </main>
     </div>
 
     <nav class="month-jump" id="month-jump" aria-label="월별 빠른 이동" hidden>
