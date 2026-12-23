@@ -1306,7 +1306,8 @@ body {
     padding: 10px var(--space-4);
   }
   .facet-heading {
-    display: none;
+    width: 48px;
+    font-size: var(--text-sm);
   }
   .main-content {
     padding: var(--space-4) var(--space-4) var(--space-10);

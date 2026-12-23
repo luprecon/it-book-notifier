@@ -366,7 +366,7 @@ function renderPublisherBar() {
   allBtn.setAttribute("role", "radio");
   allBtn.dataset.publisher = "전체";
   allBtn.setAttribute("aria-checked", state.publisher === "전체" ? "true" : "false");
-  allBtn.textContent = "전체 출판사";
+  allBtn.textContent = "전체";
   allBtn.addEventListener("click", () => {
     if (state.publisher === "전체") return;
     state.publisher = "전체";
@@ -414,7 +414,7 @@ function renderTagBar() {
     btn.setAttribute("role", "radio");
     btn.dataset.tag = tag;
     btn.setAttribute("aria-checked", state.tag === tag ? "true" : "false");
-    btn.textContent = tag === "전체" ? "전체 주제" : tag;
+    btn.textContent = tag;
     btn.addEventListener("click", () => {
       const nextTag = state.tag === tag ? "전체" : tag;
       if (state.tag === nextTag) return;
