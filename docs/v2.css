@@ -3,7 +3,7 @@
  *
  * - 레이아웃: 데스크톱(>=901px) 단일 58px 상단 바 + 좌측 252px 고정 필터 레일 + 우측 독립 스크롤 갤러리
  * - 폰트: 2종 엄수 (LG EI Headline / Plus Jakarta Sans + LG EI Text / Noto Sans KR, tabular-nums)
- * - 본문 3단계 스케일: --text-heading(1.125rem), --text-body(0.9375rem), --text-sm(0.8125rem)
+ * - 본문 3단계 스케일: --text-heading(1.125rem/18px), --text-body(1rem/16px), --text-sm(0.875rem/14px)
  * - 팔레트: Cool Architectural Stone & Deep Maritime Ink (light-dark() 색상값 전용)
  */
 @font-face {
@@ -45,10 +45,10 @@
   --font-display: "LG EI Headline", "Plus Jakarta Sans", "Noto Sans KR", sans-serif;
   --font-body: "LG EI Text", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
-  /* Strict 3-size body scale */
+  /* 16px web base 3-size scale */
   --text-heading: 1.125rem;   /* 18px */
-  --text-body: 0.9375rem;     /* 15px */
-  --text-sm: 0.8125rem;       /* 13px */
+  --text-body: 1rem;          /* 16px */
+  --text-sm: 0.875rem;        /* 14px */
 
   /* Spacing rhythm */
   --space-2: 8px;
@@ -98,8 +98,8 @@
   --pub-easys: light-dark(#BE123C, #FB7185);
   --pub-chaekman: light-dark(#7C3AED, #A78BFA);
 
-  --rail-width: 248px;
-  --header-height: 60px;
+  --rail-width: 256px;
+  --header-height: 62px;
 
   &:has(> head > meta[name="color-scheme"][content="dark"]) {
     color-scheme: dark;
@@ -209,7 +209,7 @@ body {
 .brand-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.375rem;
+  font-size: 1.5rem;
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.03em;
@@ -253,7 +253,7 @@ body {
 
 .search-form input[type="search"] {
   width: 100%;
-  height: 36px;
+  height: 38px;
   padding: 0 34px 0 36px;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-control);
@@ -331,7 +331,7 @@ body {
 }
 
 .sort-select {
-  height: 36px;
+  height: 38px;
   padding: 0 28px 0 11px;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-control);
@@ -360,7 +360,7 @@ body {
 .view-toggle {
   display: inline-flex;
   align-items: center;
-  height: 36px;
+  height: 38px;
   padding: 2px;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-control);
@@ -400,8 +400,8 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-control);
   background-color: var(--surface);
@@ -1306,7 +1306,7 @@ body {
     padding: 10px var(--space-4);
   }
   .facet-heading {
-    width: 48px;
+    width: 54px;
     font-size: var(--text-sm);
   }
   .main-content {
