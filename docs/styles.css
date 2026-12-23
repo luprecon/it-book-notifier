@@ -469,6 +469,49 @@ body {
   font-weight: 600;
 }
 
+/* Topic Tag Filter Bar */
+.tag-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background-color: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out;
+}
+
+.tag-pill:hover {
+  background-color: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+
+.tag-pill[aria-checked="true"] {
+  background-color: var(--ink-primary);
+  border-color: var(--ink-primary);
+  color: var(--ink-on-primary);
+  font-weight: 600;
+}
+
+.tag-pill:focus-visible,
+.modal-tag-btn:focus-visible {
+  outline: 2px solid var(--ink-primary);
+  outline-offset: 2px;
+}
+
 .pub-dot {
   width: 8px;
   height: 8px;
@@ -1121,7 +1164,8 @@ body {
     padding: 0 8px;
   }
   .period-tabs,
-  .publisher-bar {
+  .publisher-bar,
+  .tag-bar {
     flex-wrap: nowrap;
     overflow-x: auto;
     padding-bottom: 2px;
@@ -1131,7 +1175,8 @@ body {
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent 100%);
   }
   .period-tabs::-webkit-scrollbar,
-  .publisher-bar::-webkit-scrollbar {
+  .publisher-bar::-webkit-scrollbar,
+  .tag-bar::-webkit-scrollbar {
     display: none;
   }
   .book-grid {
@@ -1416,6 +1461,32 @@ body.modal-open {
   font-size: var(--text-body);
   color: var(--text-muted);
   line-height: 1.45;
+}
+
+.modal-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.modal-tag-btn {
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background-color: var(--surface);
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 400;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 140ms ease-out, color 140ms ease-out;
+}
+
+.modal-tag-btn:hover {
+  border-color: var(--ink-primary);
+  color: var(--ink-primary);
 }
 
 .modal-meta-list {
@@ -1894,7 +1965,8 @@ body.modal-open {
   .modal-cover-wrap {
     width: 124px;
   }
-  .modal-pub-badge {
+  .modal-pub-badge,
+  .modal-tags {
     justify-content: center;
   }
   .modal-meta-list {
@@ -2003,6 +2075,8 @@ body.modal-open {
   .sort-select,
   .period-tab,
   .pub-pill,
+  .tag-pill,
+  .modal-tag-btn,
   .book-row,
   .modal-backdrop,
   .modal-dialog,

@@ -34,9 +34,11 @@ const state = {
   activeMonth: "",
   activeBookIndex: -1,
   publishers: [],
+  tags: [],
   periods: ["전체"],
   period: "전체",
   publisher: "전체",
+  tag: "전체",
   query: "",
   sort: "latest",
   view: "grid",
@@ -49,6 +51,7 @@ const elSearch = document.getElementById("archive-search");
 const elSortSelect = document.getElementById("sort-select");
 const elPeriodFilters = document.getElementById("period-filters");
 const elPublisherFilters = document.getElementById("publisher-filters");
+const elTagFilters = document.getElementById("tag-filters");
 const elResultMeta = document.getElementById("result-meta");
 const elResultCount = document.getElementById("result-count");
 const elResetFilters = document.getElementById("reset-filters");
@@ -103,6 +106,10 @@ function readStateFromUrl() {
   if (pub && state.publishers.includes(pub)) {
     state.publisher = pub;
   }
+  const tag = params.get("tag");
+  if (tag && state.tags.includes(tag)) {
+    state.tag = tag;
+  }
   const q = params.get("q");
   if (q) {
     state.query = q;
@@ -123,6 +130,7 @@ function syncUrlFromState() {
   const params = new URLSearchParams();
   if (state.period !== "전체") params.set("year", state.period);
   if (state.publisher !== "전체") params.set("pub", state.publisher);
+  if (state.tag !== "전체") params.set("tag", state.tag);
   const trimmedQ = state.query.trim();
   if (trimmedQ) params.set("q", trimmedQ);
   if (state.sort !== "latest") params.set("sort", state.sort);
@@ -396,12 +404,38 @@ function renderPublisherBar() {
   elPublisherFilters.replaceChildren(frag);
 }
 
+function renderTagBar() {
+  const frag = document.createDocumentFragment();
+  const options = ["전체", ...state.tags];
+  for (const tag of options) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "tag-pill";
+    btn.setAttribute("role", "radio");
+    btn.dataset.tag = tag;
+    btn.setAttribute("aria-checked", state.tag === tag ? "true" : "false");
+    btn.textContent = tag === "전체" ? "전체 주제" : tag;
+    btn.addEventListener("click", () => {
+      const nextTag = state.tag === tag ? "전체" : tag;
+      if (state.tag === nextTag) return;
+      state.tag = nextTag;
+      render();
+      scrollToTopInstant();
+    });
+    frag.appendChild(btn);
+  }
+  elTagFilters.replaceChildren(frag);
+}
+
 function syncFilterButtons() {
   for (const btn of elPeriodFilters.querySelectorAll(".period-tab")) {
     btn.setAttribute("aria-checked", btn.dataset.period === state.period ? "true" : "false");
   }
   for (const btn of elPublisherFilters.querySelectorAll(".pub-pill")) {
     btn.setAttribute("aria-checked", btn.dataset.publisher === state.publisher ? "true" : "false");
+  }
+  for (const btn of elTagFilters.querySelectorAll(".tag-pill")) {
+    btn.setAttribute("aria-checked", btn.dataset.tag === state.tag ? "true" : "false");
   }
 }
 
@@ -606,7 +640,12 @@ function render() {
       ? periodMatched
       : periodMatched.filter((b) => b.publisher === state.publisher);
 
-  const filtered = sortBooks(pubFiltered);
+  const tagFiltered =
+    state.tag === "전체"
+      ? pubFiltered
+      : pubFiltered.filter((b) => Array.isArray(b.tags) && b.tags.includes(state.tag));
+
+  const filtered = sortBooks(tagFiltered);
 
   const monthCounts = new Map();
   const months = [];
@@ -627,6 +666,7 @@ function render() {
   const hasActiveFilter =
     state.period !== "전체" ||
     state.publisher !== "전체" ||
+    state.tag !== "전체" ||
     queryLower.length > 0 ||
     state.sort !== "latest";
 
@@ -777,6 +817,7 @@ const elModalCover = document.getElementById("modal-cover");
 const elModalPub = document.getElementById("modal-pub");
 const elModalTitle = document.getElementById("modal-title");
 const elModalAuthors = document.getElementById("modal-authors");
+const elModalTags = document.getElementById("modal-tags");
 const elModalMeta = document.getElementById("modal-meta");
 const elModalLoading = document.getElementById("modal-loading");
 const elModalDescSection = document.getElementById("modal-desc-section");
@@ -1495,6 +1536,25 @@ async function openBookModal(book, triggerEl, isNav = false) {
   elModalTitle.textContent = book.title;
   elModalAuthors.textContent = "";
   elModalAuthors.hidden = true;
+  elModalTags.replaceChildren();
+  if (Array.isArray(book.tags) && book.tags.length > 0) {
+    for (const tag of book.tags) {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "modal-tag-btn";
+      chip.textContent = tag;
+      chip.addEventListener("click", () => {
+        state.tag = tag;
+        closeBookModal();
+        render();
+        scrollToTopInstant();
+      });
+      elModalTags.appendChild(chip);
+    }
+    elModalTags.hidden = false;
+  } else {
+    elModalTags.hidden = true;
+  }
   renderModalMeta(book, null);
   renderModalStores(book);
 
@@ -1610,6 +1670,7 @@ function resetFilters(resetView = false) {
   clearTimeout(searchTimer);
   state.period = "전체";
   state.publisher = "전체";
+  state.tag = "전체";
   state.query = "";
   state.sort = "latest";
   if (resetView) {
@@ -1661,10 +1722,12 @@ async function init() {
     state.publishers = Array.isArray(data.publishers)
       ? [...data.publishers].sort((a, b) => a.localeCompare(b, "ko"))
       : [];
+    state.tags = Array.isArray(data.tags) ? [...data.tags] : [];
     readStateFromUrl();
     elError.hidden = true;
     renderPeriodTabs();
     renderPublisherBar();
+    renderTagBar();
     render();
   } catch (err) {
     console.error("Failed to load archive data:", err);
