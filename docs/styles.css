@@ -638,10 +638,10 @@ body {
 }
 
 .cover-frame {
-  --cover-pad: 14px;
+  --cover-pad: 6px;
   position: relative;
   width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 17 / 22;
   flex-shrink: 0;
   padding: var(--cover-pad);
   display: flex;
@@ -1219,7 +1219,7 @@ body {
     row-gap: 22px;
   }
   .cover-frame {
-    --cover-pad: 10px;
+    --cover-pad: 4px;
   }
   .book-row {
     padding: 4px 2px;
