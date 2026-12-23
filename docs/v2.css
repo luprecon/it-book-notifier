@@ -98,7 +98,7 @@
   --pub-easys: light-dark(#BE123C, #FB7185);
   --pub-chaekman: light-dark(#7C3AED, #A78BFA);
 
-  --rail-width: 256px;
+  --rail-width: 212px;
   --header-height: 62px;
 
   &:has(> head > meta[name="color-scheme"][content="dark"]) {
@@ -209,7 +209,7 @@ body {
 .brand-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1.5rem;
+  font-size: 1.4375rem;
   font-weight: 700;
   line-height: 1.1;
   letter-spacing: -0.03em;
@@ -580,10 +580,11 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
-  margin-bottom: var(--space-5);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--border-subtle);
+  gap: var(--space-2);
+  padding: 7px 10px;
+  border-radius: var(--radius-control);
+  background-color: var(--surface);
+  border: 1px solid var(--border-subtle);
   font-size: var(--text-sm);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
@@ -592,6 +593,7 @@ body {
 .result-count {
   font-weight: 600;
   color: var(--text);
+  white-space: nowrap;
 }
 
 .reset-link {
@@ -604,6 +606,7 @@ body {
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -1177,7 +1180,7 @@ body {
 
 @media (max-width: 1240px) and (min-width: 901px) {
   :root {
-    --rail-width: 220px;
+    --rail-width: 204px;
   }
   .book-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1222,6 +1225,10 @@ body {
   .filter-rail-inner {
     padding: var(--space-3) var(--space-5);
     gap: 10px;
+  }
+  .result-meta {
+    order: 4;
+    padding: 6px 10px;
   }
   .facet-group {
     flex-direction: row;
