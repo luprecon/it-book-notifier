@@ -889,14 +889,14 @@ function resetActiveTilt() {
     activeTiltCard.classList.remove("is-tilting");
   }
   if (activeTiltEl) {
-    activeTiltEl.style.setProperty("--rx", "0deg");
-    activeTiltEl.style.setProperty("--ry", "0deg");
-    activeTiltEl.style.setProperty("--gx", "50%");
-    activeTiltEl.style.setProperty("--gy", "50%");
-    activeTiltEl.style.setProperty("--hx", "50%");
-    activeTiltEl.style.setProperty("--hy", "50%");
-    activeTiltEl.style.setProperty("--sx", "0px");
-    activeTiltEl.style.setProperty("--sy", "5px");
+    activeTiltEl.style.removeProperty("--rx");
+    activeTiltEl.style.removeProperty("--ry");
+    activeTiltEl.style.removeProperty("--gx");
+    activeTiltEl.style.removeProperty("--gy");
+    activeTiltEl.style.removeProperty("--hx");
+    activeTiltEl.style.removeProperty("--hy");
+    activeTiltEl.style.removeProperty("--sx");
+    activeTiltEl.style.removeProperty("--sy");
   }
   activeTiltCard = null;
   activeTiltEl = null;
@@ -1111,7 +1111,7 @@ function resetDetailsAnimation(detailsEl) {
     active.contentAnim?.cancel();
     detailsAnimations.delete(detailsEl);
   }
-  detailsEl.classList.remove("is-opening", "is-closing");
+  detailsEl.classList.remove("is-closing");
   detailsEl.style.height = "";
   detailsEl.style.overflow = "";
 }
@@ -1155,7 +1155,7 @@ function bindDetailsAccordion(detailsEl) {
       prev.contentAnim?.cancel();
       detailsAnimations.delete(detailsEl);
     }
-    detailsEl.classList.remove("is-opening", "is-closing");
+    detailsEl.classList.remove("is-closing");
 
     const closedH = getDetailsClosedHeight(detailsEl, summary);
     const contentEl = detailsEl.querySelector(".modal-toc-text");
@@ -1198,7 +1198,6 @@ function bindDetailsAccordion(detailsEl) {
       const delta = Math.max(0, endH - startH);
       const duration = Math.round(Math.min(380, Math.max(240, 200 + delta * 0.35)));
 
-      detailsEl.classList.add("is-opening");
       detailsEl.style.overflow = "hidden";
       detailsEl.style.height = `${startH}px`;
 
@@ -1214,7 +1213,6 @@ function bindDetailsAccordion(detailsEl) {
         : null;
       detailsAnimations.set(detailsEl, { cardAnim, contentAnim });
       cardAnim.addEventListener("finish", () => {
-        detailsEl.classList.remove("is-opening");
         detailsEl.style.height = "";
         detailsEl.style.overflow = "";
         detailsAnimations.delete(detailsEl);
