@@ -322,6 +322,7 @@ def _publisher_order(records: Iterable[dict]) -> List[str]:
 TAG_ORDER: Tuple[str, ...] = (
     "AI/머신러닝",
     "프로그래밍",
+    "CS/컴퓨터공학",
     "웹/모바일",
     "데이터/DB",
     "클라우드/보안",
@@ -330,20 +331,19 @@ TAG_ORDER: Tuple[str, ...] = (
     "기타/교양",
 )
 
-# 알라딘 공식 주제 분류(#ulCategory) 경로 → 8개 대분류 그룹 매핑 규칙 (우선순위 순)
+# 알라딘 공식 주제 분류(#ulCategory) 경로 → 9개 대분류 그룹 매핑 규칙 (우선순위 순)
 _CATEGORY_TAG_RULES: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
     ("AI/머신러닝", ("인공지능", "딥러닝", "머신러닝", "신경망")),
-    ("데이터/DB", ("데이터베이스", "빅데이터", "데이터 분석", "데이터 과학", "통계")),
+    ("데이터/DB", ("데이터베이스", "빅데이터", "데이터 분석", "데이터분석", "데이터 과학", "데이터자격", "통계")),
     (
         "클라우드/보안",
         (
-            "OS/Networking",
             "네트워크 보안",
             "해킹",
             "보안",
             "네트워크",
             "리눅스",
-            "운영체제",
+            "유닉스",
             "클라우드",
             "AWS",
             "도커",
@@ -371,7 +371,26 @@ _CATEGORY_TAG_RULES: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
     ),
     (
         "오피스/활용",
-        ("오피스(엑셀/파워포인트)", "엑셀", "파워포인트", "활용능력", "스마트폰/태블릿", "초보자를 위한 컴퓨터 책"),
+        (
+            "오피스(엑셀/파워포인트)",
+            "엑셀",
+            "파워포인트",
+            "활용능력",
+            "스마트폰/태블릿",
+            "초보자를 위한 컴퓨터 책",
+            "매킨토시",
+            "인터넷/윈도우즈",
+        ),
+    ),
+    (
+        "CS/컴퓨터공학",
+        (
+            "컴퓨터공학/전산학",
+            "자료구조",
+            "알고리즘",
+            "운영체제",
+            "소프트웨어 공학",
+        ),
     ),
     (
         "프로그래밍",
@@ -379,8 +398,6 @@ _CATEGORY_TAG_RULES: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
             "프로그래밍 언어",
             "프로그래밍 기초/개발 방법론",
             "프로그래밍 개발/방법론",
-            "소프트웨어 공학",
-            "자료구조/알고리즘",
             "컴퓨터공학",
             "전산학",
             "초중고 소프트웨어 교육/코딩",
@@ -391,8 +408,8 @@ _CATEGORY_TAG_RULES: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
 )
 
 
-def map_categories_to_tags(categories: Iterable[str], max_tags: int = 2) -> List[str]:
-    """알라딘 공식 분류 경로 목록을 대분류 태그(최대 max_tags개)로 그룹화."""
+def map_categories_to_tags(categories: Iterable[str], max_tags: int = 1) -> List[str]:
+    """알라딘 공식 분류 경로 목록을 대표 대분류 태그(기본 1개, 최대 max_tags개)로 그룹화."""
     tags: List[str] = []
     for raw in categories or ():
         cat = str(raw or "").strip()

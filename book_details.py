@@ -863,7 +863,7 @@ def sync_archive_tags(
     archive_path: Path = DEFAULT_ARCHIVE_PATH,
     details_dir: Path = DEFAULT_DETAILS_DIR,
 ) -> int:
-    """연도별 상세 파일의 공식 categories를 8개 대분류 tags로 그룹화해 books.json에 반영."""
+    """연도별 상세 파일의 공식 categories를 9개 대분류 tags로 그룹화해 books.json에 반영."""
     records = load_archive(archive_path)
     if not records:
         return 0

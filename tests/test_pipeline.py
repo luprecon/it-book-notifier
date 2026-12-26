@@ -609,14 +609,37 @@ class ArchiveAndCoverTests(unittest.TestCase):
         self.assertEqual(merged[0]["discovered_at"], "2026-12-20")
         self.assertEqual(detail_key_for_record(merged[0]), "123")
 
-    def test_map_categories_to_tags_groups_and_caps_at_two(self) -> None:
+    def test_map_categories_to_tags_single_primary_and_cs_rules(self) -> None:
+        multi = [
+            "국내도서 > 컴퓨터/모바일 > 인공지능 > 인공지능 일반",
+            "국내도서 > 컴퓨터/모바일 > 그래픽/멀티미디어 > 그래픽 일반",
+            "국내도서 > 컴퓨터/모바일 > e비즈니스/창업 > 디지털 문화",
+        ]
+        self.assertEqual(map_categories_to_tags(multi), ["AI/머신러닝"])
+        self.assertEqual(map_categories_to_tags(multi, max_tags=2), ["AI/머신러닝", "디자인/영상"])
         self.assertEqual(
-            map_categories_to_tags([
-                "국내도서 > 컴퓨터/모바일 > 인공지능 > 인공지능 일반",
-                "국내도서 > 컴퓨터/모바일 > 그래픽/멀티미디어 > 그래픽 일반",
-                "국내도서 > 컴퓨터/모바일 > e비즈니스/창업 > 디지털 문화",
-            ]),
-            ["AI/머신러닝", "디자인/영상"],
+            map_categories_to_tags(["국내도서 > 컴퓨터/모바일 > 컴퓨터 공학 > 컴퓨터공학/전산학 개론"]),
+            ["CS/컴퓨터공학"],
+        )
+        self.assertEqual(
+            map_categories_to_tags(["국내도서 > 대학교재/전문서적 > 공학계열 > 컴퓨터공학 > 운영체제/소프트웨어 공학"]),
+            ["CS/컴퓨터공학"],
+        )
+        self.assertEqual(
+            map_categories_to_tags(["국내도서 > 컴퓨터/모바일 > 컴퓨터 공학 > 자료구조/알고리즘"]),
+            ["CS/컴퓨터공학"],
+        )
+        self.assertEqual(
+            map_categories_to_tags(["국내도서 > 컴퓨터/모바일 > 컴퓨터 공학 > 소프트웨어 공학"]),
+            ["CS/컴퓨터공학"],
+        )
+        self.assertEqual(
+            map_categories_to_tags(["국내도서 > 컴퓨터/모바일 > 활용능력 > 데이터자격"]),
+            ["데이터/DB"],
+        )
+        self.assertEqual(
+            map_categories_to_tags(["국내도서 > 컴퓨터/모바일 > OS/Networking > 매킨토시"]),
+            ["오피스/활용"],
         )
         self.assertEqual(
             map_categories_to_tags(["국내도서 > 대학교재/전문서적 > 공학계열 > 전기전자공학"]),
