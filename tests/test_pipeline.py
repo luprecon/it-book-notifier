@@ -1,5 +1,6 @@
 """핵심 로직 단위 테스트 (표준 unittest 사용)."""
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,6 +11,7 @@ from archive import (
     TAG_ORDER,
     classify_book_topic,
     detail_key_for_record,
+    load_tag_overrides,
     map_categories_to_tags,
     merge_records,
     parse_published_date,
@@ -22,6 +24,7 @@ from book_details import (
     load_year_details,
     parse_aladin_detail_html,
     save_year_details,
+    sync_archive_tags,
 )
 from config import MAX_SEEN_KEYS, PUBLISHERS, PublisherFeed, build_aladin_feed_url
 from notifier import _book_to_embed, send_discord_notifications
@@ -730,6 +733,44 @@ class ArchiveAndCoverTests(unittest.TestCase):
                 ["국내도서 > 컴퓨터/모바일 > PC/게임/디지털 카메라 > 게임"],
                 ("웹 · 모바일", "게임 개발"),
             ),
+            (
+                "모두의 딥러닝",
+                ["국내도서 > 컴퓨터/모바일 > 컴퓨터 공학 > 자료구조/알고리즘"],
+                ("인공지능", "딥러닝"),
+            ),
+            (
+                "비전공자를 위한 AI 입문",
+                ["국내도서 > 컴퓨터/모바일 > 인공지능 > 인공지능 일반"],
+                ("인공지능", "AI 활용 · 교양"),
+            ),
+            (
+                "에이전틱 코딩 완성의 기술",
+                ["국내도서 > 컴퓨터/모바일 > 인공지능 > 인공지능 일반"],
+                ("인공지능", "AI 코딩"),
+            ),
+            (
+                "쿠버네티스 시작하기",
+                ["국내도서 > 컴퓨터/모바일 > 컴퓨터 공학 > 소프트웨어 공학"],
+                ("인프라 · 보안", "클라우드 · DevOps"),
+            ),
+            (
+                "UX/UI 디자인 완벽 가이드",
+                ["국내도서 > 컴퓨터/모바일 > 웹디자인/홈페이지 > 웹기획"],
+                ("디자인 · 영상", "UI/UX · 피그마"),
+            ),
+            (
+                "카프카 스트림즈와 ksqlDB 정복",
+                ["국내도서 > 컴퓨터/모바일 > 프로그래밍 개발/방법론 > 웹 서비스/웹 프로그래밍"],
+                ("데이터 · DB", "데이터베이스 · SQL"),
+            ),
+            (
+                "혼자 공부하는 네트워크",
+                [
+                    "국내도서 > 컴퓨터/모바일 > 컴퓨터 공학 > 네트워크/데이터 통신",
+                    "국내도서 > 컴퓨터/모바일 > OS/Networking > 네트워크 보안/해킹",
+                ],
+                ("인프라 · 보안", "네트워크"),
+            ),
         ]
         for title, cats, expected in cases:
             self.assertEqual(classify_book_topic(title, cats), expected, msg=title)
@@ -767,6 +808,73 @@ class ArchiveAndCoverTests(unittest.TestCase):
         )
         self.assertEqual(merged[0]["tags"], ["컴퓨터공학"])
         self.assertEqual(merged[0]["sub_tag"], "운영체제")
+
+    def test_tag_overrides_priority_and_validation(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            archive_path = tmp / "books.json"
+            details_dir = tmp / "details"
+            overrides_path = tmp / "tag_overrides.json"
+            details_dir.mkdir()
+            (details_dir / "2026.json").write_text(
+                json.dumps(
+                    {
+                        "year": 2026,
+                        "details": {
+                            "1001": {
+                                "categories": ["국내도서 > 컴퓨터/모바일 > 인공지능 > 인공지능 일반"],
+                            }
+                        },
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            archive_path.write_text(
+                json.dumps(
+                    {
+                        "books": [
+                            {
+                                "id": "abc",
+                                "title": "일 잘하는 팀장",
+                                "publisher": "한빛미디어",
+                                "url": canonical_aladin_url("1001"),
+                                "cover_url": "",
+                                "published": "2026.05",
+                                "sort_date": "2026-05-01",
+                                "year": 2026,
+                                "discovered_at": "2026-05-01",
+                                "aladin_id": "1001",
+                            }
+                        ]
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            overrides_path.write_text(
+                json.dumps(
+                    {
+                        "1001": ["기타 · 교양", "IT 비즈니스 · 교양"],
+                        "bad_cat": ["없는분류", "없는소분류"],
+                        "bad_len": ["인공지능"],
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            loaded = load_tag_overrides(overrides_path)
+            self.assertEqual(loaded, {"1001": ("기타 · 교양", "IT 비즈니스 · 교양")})
+
+            changed = sync_archive_tags(
+                archive_path=archive_path,
+                details_dir=details_dir,
+                overrides_path=overrides_path,
+            )
+            self.assertEqual(changed, 1)
+            saved = json.loads(archive_path.read_text(encoding="utf-8"))["books"][0]
+            self.assertEqual(saved["tags"], ["기타 · 교양"])
+            self.assertEqual(saved["sub_tag"], "IT 비즈니스 · 교양")
 
     def test_update_archive_skips_write_when_unchanged(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:

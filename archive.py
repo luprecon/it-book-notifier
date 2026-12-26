@@ -23,6 +23,7 @@ from scrapers import BookItem, canonical_aladin_url, extract_aladin_item_id
 logger = logging.getLogger(__name__)
 
 DEFAULT_ARCHIVE_PATH = Path(__file__).resolve().parent / "docs" / "data" / "books.json"
+DEFAULT_TAG_OVERRIDES_PATH = Path(__file__).resolve().parent / "tag_overrides.json"
 KST = timezone(timedelta(hours=9))
 
 PUBLISHER_ORDER: Tuple[str, ...] = (
@@ -487,13 +488,38 @@ _GENERIC_CATCHALL_PATHS: Tuple[str, ...] = (
 
 _CLOUD_INFRA_TITLE_KEYWORDS: Tuple[str, ...] = (
     "aws",
+    "azure",
+    "애저",
+    "gcp",
+    "구글 클라우드",
+    "오라클 클라우드",
+    "클라우드 네이티브",
+    "클라우드 인프라",
+    "클라우드",
     "도커",
     "docker",
     "쿠버네티스",
     "kubernetes",
     "테라폼",
+    "terraform",
     "devops",
-    "클라우드",
+    "데브옵스",
+    "sre",
+    "gitops",
+    "argo cd",
+    "jenkins",
+    "젠킨스",
+    "ansible",
+    "앤서블",
+    "istio",
+    "이스티오",
+    "ci/cd",
+    "지속적 배포",
+    "옵저버빌리티",
+    "관찰 가능성",
+    "서비스 메시",
+    "코드형 인프라",
+    "iac",
 )
 
 _AI_CODING_AGENT_TITLE_KEYWORDS: Tuple[str, ...] = (
@@ -502,6 +528,11 @@ _AI_CODING_AGENT_TITLE_KEYWORDS: Tuple[str, ...] = (
     "클로드 코드",
     "claude code",
     "ai 에이전트",
+    "에이전틱 코딩",
+    "에이젠틱 코딩",
+    "에이전틱 ai",
+    "커서로 시작하는",
+    "ai 코딩",
 )
 
 _AI_STRONG_TITLE_KEYWORDS: Tuple[str, ...] = (
@@ -513,10 +544,89 @@ _AI_STRONG_TITLE_KEYWORDS: Tuple[str, ...] = (
     "claude",
     "바이브",
     "에이전트",
+    "에이전틱",
+    "에이젠틱",
     "생성형",
     "딥러닝",
     "머신러닝",
+    "머신 러닝",
+    "mlops",
 )
+
+_AI_DIRECT_TITLE_KEYWORDS: Tuple[str, ...] = (
+    "딥러닝",
+    "파이토치",
+    "pytorch",
+    "텐서플로",
+    "tensorflow",
+    "케라스",
+    "트랜스포머",
+    "강화학습",
+    "머신러닝",
+    "머신 러닝",
+    "mlops",
+    "mlflow",
+    "kubeflow",
+    "automl",
+    "오토케라스",
+    "xgboost",
+    "허깅페이스",
+    "자연어 처리",
+    "컴퓨터 비전",
+    "computer vision",
+    "opencv",
+    "생성 ai",
+    "생성ai",
+    "생성형 ai",
+    "llm",
+    "랭체인",
+    "langchain",
+    "rag",
+    "mcp",
+    "ai 에이전트",
+    "에이전틱",
+    "에이젠틱",
+    "바이브 코딩",
+    "바이브코딩",
+    "클로드 코드",
+    "claude code",
+    "커서로 시작하는",
+    "rlhf",
+    "vla",
+    "확산 모델",
+    "디퓨전",
+    "jax",
+    "flax",
+    "연합학습",
+    "추천 시스템",
+    "해석 가능한 ai",
+)
+
+_SQLD_RE = re.compile(r"(?<![a-z])sqld(?![a-z])")
+_VISION_RE = re.compile(r"컴퓨터\s*비전|computer\s*vision|opencv|vla")
+
+
+def load_tag_overrides(
+    path: Path = DEFAULT_TAG_OVERRIDES_PATH,
+) -> Dict[str, Tuple[str, str]]:
+    """aladin_id 기반 수동(초록 스크리닝) 태그 예외 사전을 로드 및 유효성 검증."""
+    if not path.exists():
+        return {}
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError) as exc:
+        logger.warning("tag_overrides 읽기 실패 (%s): %s", path, exc)
+        return {}
+    if not isinstance(raw, dict):
+        return {}
+    valid: Dict[str, Tuple[str, str]] = {}
+    for key, val in raw.items():
+        if not isinstance(val, list) or len(val) != 2:
+            continue
+        top, sub = str(val[0]).strip(), str(val[1]).strip()
+        if top in SUBTAG_ORDER and sub in SUBTAG_ORDER[top]:
+            valid[str(key).strip()] = (top, sub)
+    return valid
 
 
 def _strip_category_prefix(raw: str) -> str:
@@ -580,19 +690,14 @@ def map_categories_to_tags(categories: Iterable[str], max_tags: int = 1) -> List
 
 
 def _classify_programming_subtag(title_lower: str, all_c: str) -> str:
+    if any(k in title_lower for k in ("타입스크립트", "typescript", "자바스크립트", "javascript")):
+        return "기타 언어"
     if "파이썬" in title_lower or "python" in title_lower or "파이썬" in all_c:
         return "Python"
-    if (
-        ("자바" in title_lower and "자바스크립트" not in title_lower)
-        or "java" in title_lower.replace("javascript", "")
-        or "스프링" in title_lower
-        or ("자바" in all_c and "자바스크립트" not in all_c)
-    ):
-        return "Java"
-    if any(k in title_lower for k in ("c#", "닷넷", ".net")) or "> C#" in all_c:
-        return "C# · .NET"
     if any(k in title_lower for k in ("러스트", "rust")):
         return "Rust"
+    if any(k in title_lower for k in ("c#", "닷넷", ".net")) or "> C#" in all_c:
+        return "C# · .NET"
     if (
         any(k in title_lower for k in ("c++", "c언어", "c 언어", "c로 ", "c 프로"))
         or "> C++" in all_c
@@ -600,9 +705,16 @@ def _classify_programming_subtag(title_lower: str, all_c: str) -> str:
         or "> C |" in all_c
     ):
         return "C · C++"
+    if (
+        ("자바" in title_lower and "자바스크립트" not in title_lower)
+        or "java" in title_lower.replace("javascript", "")
+        or "스프링" in title_lower
+        or ("자바" in all_c and "자바스크립트" not in all_c)
+    ):
+        return "Java"
     if any(
         k in title_lower
-        for k in ("go ", "go언어", "고랭", "golang", "코틀린", "kotlin", "스위프트", "타입스크립트", "자바스크립트", "스크래치", "엔트리")
+        for k in ("go ", "go언어", "go 완전", "고랭", "golang", "코틀린", "kotlin", "스위프트", "엘릭서", "elixir", "스크래치", "엔트리")
     ):
         return "기타 언어"
     return "개발 입문 · 방법론"
@@ -615,42 +727,222 @@ def classify_book_topic(title: str, categories: Iterable[str]) -> Tuple[str, str
     t = (title or "").lower()
     sub_paths = [p for p in (_strip_category_prefix(c) for c in cats) if p]
     all_c = " | ".join(sub_paths)
-    first_is_generic = bool(sub_paths) and _is_generic_catchall_path(sub_paths[0])
 
-    # 경계 보정: 보안·클라우드 자격증이 오피스 · 활용에 섞이는 경우 인프라 · 보안으로 재분류
+    # 보안·클라우드 자격증 경계 보정
     if top == "오피스 · 활용" and any(
         k in t for k in ("isms-p", "aws", "클라우드", "정보보안기사", "리눅스마스터", "네트워크관리사")
     ):
         top = "인프라 · 보안"
 
-    # 경계 보정: 바이브 코딩·AI 코딩·AI 에이전트 제목이면서 알라딘 분류에 인공지능/바이브코딩이 함께 있으면 인공지능 우선
+    # P1: 구버전 알라딘 경로(자료구조/알고리즘·DB 개론 등)에 갇힌 AI·딥러닝·ML·LLM 제목 우선 보정
+    has_non_ai_primary = any(
+        k in t
+        for k in (
+            "엑셀",
+            "피그마",
+            "포토샵",
+            "오토캐드",
+            "sql",
+            "운영체제",
+            "리눅스",
+            "컴퓨터 개론",
+            "프런트엔드 면접",
+            "프론트엔드 면접",
+            "데이터 분석",
+            "데이터분석",
+            "선형대수",
+            "미적분",
+            "스프링 배치",
+            "스프링 부트",
+            "자바",
+        )
+    )
     if any(k in t for k in _AI_CODING_AGENT_TITLE_KEYWORDS) and (
-        "인공지능" in all_c or "바이브코딩" in all_c
+        "인공지능" in all_c or "바이브코딩" in all_c or top in ("프로그래밍", "웹 · 모바일", "컴퓨터공학")
     ):
         top = "인공지능"
+    elif any(k in t for k in _AI_DIRECT_TITLE_KEYWORDS) and not has_non_ai_primary:
+        if top != "인공지능":
+            top = "인공지능"
 
-    # 경계 보정: 클라우드/인프라 핵심 키워드가 제목에 강하게 드러나고,
-    # 프로그래밍 개발 입문 · 방법론으로 떨어지거나 첫 분류가 포괄 경로인 경우 인프라 · 보안으로 재분류
+    # P5: 클라우드·DevOps·K8s·CI/CD·SRE 광역 보정 (SW 공학·웹 서비스·프로그래밍·네트워크·AI 오태깅 이탈 방지)
     if any(k in t for k in _CLOUD_INFRA_TITLE_KEYWORDS) and not any(
         k in t for k in _AI_STRONG_TITLE_KEYWORDS
     ):
-        if top == "프로그래밍":
-            if first_is_generic or _classify_programming_subtag(t, all_c) == "개발 입문 · 방법론":
-                top = "인프라 · 보안"
-        elif first_is_generic:
+        if top in ("프로그래밍", "컴퓨터공학", "웹 · 모바일", "데이터 · DB", "기타 · 교양", "인공지능"):
             top = "인프라 · 보안"
 
+    # P6: UX/UI·피그마·일러스트레이터의 프론트엔드 과다 흡수 보정
+    if top == "웹 · 모바일" and any(
+        k in t for k in ("ux", "ui/ux", "피그마", "figma", "디자인 시스템", "일러스트레이터", "미리캔버스")
+    ) and not any(
+        k in t for k in ("리액트", "react", "vue", "next", "html", "css", "자바스크립트", "타입스크립트", "안드로이드", "플러터", "swift", "코틀린", "ios")
+    ):
+        top = "디자인 · 영상"
+
+    # P3: 데이터 엔지니어링(카프카·엘라스틱·스파크)·데이터 분석·통계 경계 보정
+    if top in ("컴퓨터공학", "웹 · 모바일", "프로그래밍") and any(
+        k in t
+        for k in (
+            "카프카",
+            "kafka",
+            "ksqldb",
+            "엘라스틱서치",
+            "elasticsearch",
+            "엘라스틱 스택",
+            "데이터 엔지니어링",
+            "데이터 파이프라인",
+            "데이터 웨어하우스",
+            "데이터 분석",
+            "데이터분석",
+            "데이터 과학",
+            "데이터 시각화",
+            "태블로",
+            "tableau",
+            "power bi",
+            "파워 bi",
+            "plotly",
+            "판다스",
+            "pandas",
+            "폴라스",
+            "polars",
+            "데이터 리터러시",
+            "데이터 클리닝",
+            "구글 애널리틱스",
+            "ga4",
+            "통계학",
+            "통계적 추론",
+            "r을 활용한 데이터",
+            "r 데이터 분석",
+            "airflow",
+            "에어플로우",
+        )
+    ) and not any(k in t for k in ("선형대수", "알짜수학", "기초수학")):
+        top = "데이터 · DB"
+
+    # P2: 언어(Rust/Go/Elixir)·웹·게임 경계 보정
+    if top == "컴퓨터공학" and any(
+        k in t for k in ("러스트", "rust", "go 언어", "go언어", "go 완전", "golang", "고랭", "elixir", "엘릭서")
+    ) and not any(k in t for k in ("알고리즘", "자료구조", "운영체제", "컴퓨터 구조", "컴파일러")):
+        top = "프로그래밍"
+    if top == "프로그래밍" and any(k in t for k in ("로블록스", "유니티", "언리얼")):
+        top = "웹 · 모바일"
+    if top == "프로그래밍" and any(k in t for k in ("프론트엔드", "프런트엔드", "리액트", "next.js", "vue.js")):
+        top = "웹 · 모바일"
+    if top == "프로그래밍" and any(k in t for k in ("스마트스토어", "스마트플레이스", "프로덕트 매니지먼트", "프로덕트 매니저")):
+        top = "기타 · 교양"
+
+    # P4: 순수 기초수학/선형대수/양자물리의 프로그래밍·데이터 이탈 보정
+    if top in ("프로그래밍", "데이터 · DB", "컴퓨터공학") and any(
+        k in t for k in ("알짜수학", "기초수학", "선형대수학", "미적분학", "양자물리", "양자광학", "수치해석")
+    ) and not any(k in t for k in ("딥러닝", "머신러닝", "인공지능")):
+        top = "기타 · 교양"
+
     if top == "인공지능":
-        if any(k in t for k in ("바이브", "클로드 코드", "claude code", "커서", "cursor", "코파일럿", "copilot", "에이젠틱 코딩", "ai 코딩")):
+        if any(
+            k in t
+            for k in (
+                "바이브",
+                "클로드 코드",
+                "claude code",
+                "커서",
+                "cursor",
+                "코파일럿",
+                "copilot",
+                "에이젠틱 코딩",
+                "에이전틱 코딩",
+                "ai 코딩",
+                "코덱스",
+                "codex",
+            )
+        ):
             return top, "AI 코딩"
-        if any(k in t for k in ("에이전트", "agent", "rag", "mcp", "랭체인", "langchain", "랭그래프", "langgraph", "llmops", "agentops")):
+        if any(
+            k in t
+            for k in (
+                "에이전트",
+                "에이전틱",
+                "에이젠틱",
+                "agent",
+                "rag",
+                "mcp",
+                "랭체인",
+                "langchain",
+                "랭그래프",
+                "langgraph",
+                "llmops",
+                "agentops",
+            )
+        ):
             return top, "AI 에이전트 · RAG"
-        if any(k in t for k in ("llm", "gpt", "챗gpt", "클로드", "claude", "제미나이", "gemini", "프롬프트", "생성형", "생성 ai", "생성ai", "노트북lm", "퍼플렉시티", "미드저니", "나노바나나")):
-            return top, "LLM · 생성형 AI"
-        if any(k in t for k in ("딥러닝", "파이토치", "pytorch", "텐서플로", "tensorflow", "트랜스포머", "신경망", "케라스", "강화학습", "컴퓨터 비전", "비전", "자연어")):
+        if any(
+            k in t
+            for k in (
+                "딥러닝",
+                "파이토치",
+                "pytorch",
+                "텐서플로",
+                "tensorflow",
+                "트랜스포머",
+                "신경망",
+                "케라스",
+                "강화학습",
+                "자연어",
+                "rlhf",
+                "확산 모델",
+                "디퓨전",
+                "diffusion",
+                "jax",
+                "flax",
+            )
+        ) or _VISION_RE.search(t):
             return top, "딥러닝"
-        if any(k in t for k in ("머신러닝", "mlops", "사이킷런", "허깅페이스", "지도학습", "기계학습", "데이터 과학", "인공지능 수학")):
+        if any(
+            k in t
+            for k in (
+                "머신러닝",
+                "머신 러닝",
+                "mlops",
+                "mlflow",
+                "kubeflow",
+                "automl",
+                "오토케라스",
+                "xgboost",
+                "사이킷런",
+                "허깅페이스",
+                "지도학습",
+                "기계학습",
+                "연합학습",
+                "추천 시스템",
+                "해석 가능한 ai",
+                "데이터 과학",
+                "인공지능 수학",
+            )
+        ):
             return top, "머신러닝 · MLOps"
+        if any(
+            k in t
+            for k in (
+                "llm",
+                "gpt",
+                "챗gpt",
+                "클로드",
+                "claude",
+                "제미나이",
+                "gemini",
+                "프롬프트",
+                "생성형",
+                "생성 ai",
+                "생성ai",
+                "노트북lm",
+                "퍼플렉시티",
+                "미드저니",
+                "나노바나나",
+                "스프링 ai",
+                "spring ai",
+            )
+        ):
+            return top, "LLM · 생성형 AI"
         return top, "AI 활용 · 교양"
 
     if top == "프로그래밍":
@@ -659,15 +951,77 @@ def classify_book_topic(title: str, categories: Iterable[str]) -> Tuple[str, str
     if top == "컴퓨터공학":
         if any(k in t for k in ("운영체제", "리눅스 커널", "커널", " os")):
             return top, "운영체제"
-        if any(k in t for k in ("컴퓨터 구조", "컴퓨터구조", "디지털 논리", "마이크로프로세서", "어셈블리", "cpu", "하드웨어", "아두이노", "임베디드", "컴파일러")):
+        if any(
+            k in t
+            for k in (
+                "컴퓨터 구조",
+                "컴퓨터구조",
+                "컴퓨터 아키텍처",
+                "디지털 논리",
+                "마이크로프로세서",
+                "어셈블리",
+                "cpu",
+                "하드웨어",
+                "아두이노",
+                "임베디드",
+                "컴파일러",
+                "great code",
+                "verilog",
+                "베릴로그",
+                "arm 아키텍처",
+                "라즈베리파이 피코",
+            )
+        ):
             return top, "컴퓨터 구조"
-        if any(k in t for k in ("자료구조", "자료 구조", "알고리즘", "코딩 테스트", "코딩테스트", "문제 풀이", "문제풀이")) or "자료구조/알고리즘" in all_c or "알고리즘" in all_c:
+        if any(
+            k in t
+            for k in ("자료구조", "자료 구조", "알고리즘", "알고리듬", "코딩 테스트", "코딩테스트", "문제 풀이", "문제풀이")
+        ) or "자료구조/알고리즘" in all_c or "알고리즘" in all_c:
             return top, "자료구조 · 알고리즘"
-        if any(k in t for k in ("아키텍처", "msa", "마이크로서비스", "분산 시스템", "시스템 설계", "도메인 주도", "ddd", "디자인 패턴", "객체지향", "설계")):
+        if any(
+            k in t
+            for k in (
+                "아키텍처",
+                "msa",
+                "마이크로서비스",
+                "분산 시스템",
+                "시스템 설계",
+                "도메인 주도",
+                "ddd",
+                "디자인 패턴",
+                "객체지향",
+                "설계",
+            )
+        ):
             return top, "소프트웨어 아키텍처"
-        if any(k in t for k in ("소프트웨어 공학", "클린 코드", "클린코드", "리팩터링", "리팩토링", "테스트", "애자일", "git", "깃", "코드 리뷰", "디버깅", "품질", "유지보수", "엔지니어링")):
+        if any(
+            k in t
+            for k in (
+                "소프트웨어 공학",
+                "클린 코드",
+                "클린코드",
+                "리팩터링",
+                "리팩토링",
+                "테스트",
+                "테스팅",
+                "qa",
+                "기술 부채",
+                "요구사항",
+                "애자일",
+                "git",
+                "깃",
+                "코드 리뷰",
+                "디버깅",
+                "품질",
+                "유지보수",
+                "엔지니어링",
+            )
+        ):
             return top, "소프트웨어 공학"
-        if any(k in t for k in ("컴퓨터 개론", "컴퓨터과학", "컴퓨터 과학", "전산학", "컴퓨터 공학", "컴퓨터공학", "이산수학", "양자", "수학")) or "컴퓨터공학/전산학 개론" in all_c:
+        if any(
+            k in t
+            for k in ("컴퓨터 개론", "컴퓨터과학", "컴퓨터 과학", "전산학", "컴퓨터 공학", "컴퓨터공학", "이산수학", "양자", "수학", "sicp")
+        ) or "컴퓨터공학/전산학 개론" in all_c:
             return top, "컴퓨터공학 개론"
         return top, "개발 문화 · 커리어"
 
@@ -678,29 +1032,104 @@ def classify_book_topic(title: str, categories: Iterable[str]) -> Tuple[str, str
         )
         if has_game_cat or any(k in t for k in ("유니티", "unity", "언리얼", "unreal", "게임", "로블록스")):
             return top, "게임 개발"
-        if any(k in t for k in ("html", "css", "웹 표준", "리액트", "react", "next", "vue", "프론트엔드", "자바스크립트", "타입스크립트", "웹디자인")):
-            return top, "프론트엔드 · 웹"
-        if any(k in t for k in ("안드로이드", "android", "코틀린")) or "안드로이드" in all_c:
-            return top, "안드로이드"
-        if any(k in t for k in ("ios", "스위프트", "swift", "플러터", "flutter", "리액트 네이티브", "모바일 앱", "1인 앱")) or "아이폰" in all_c or "모바일 프로그래밍" in all_c:
+        if any(
+            k in t
+            for k in ("ios", "스위프트", "swift", "swiftui", "플러터", "flutter", "리액트 네이티브", "모바일 앱", "1인 앱")
+        ):
             return top, "iOS · 크로스플랫폼"
-        if any(k in t for k in ("스프링", "spring", "백엔드", "node", "노드", "장고", "django", "fastapi", "express", "nest", "api", "서버", "배치", "graphql")):
+        if any(
+            k in t
+            for k in ("html", "css", "웹 표준", "리액트", "react", "next", "vue", "프론트엔드", "프런트엔드", "자바스크립트", "타입스크립트", "웹디자인")
+        ):
+            return top, "프론트엔드 · 웹"
+        if any(
+            k in t
+            for k in ("스프링", "spring", "백엔드", "node", "노드", "장고", "django", "fastapi", "express", "nest", "api", "서버", "배치", "graphql")
+        ):
             return top, "백엔드"
+        if any(k in t for k in ("안드로이드", "android", "코틀린", "kotlin")) or "안드로이드" in all_c:
+            return top, "안드로이드"
+        if "아이폰" in all_c or "모바일 프로그래밍" in all_c:
+            return top, "iOS · 크로스플랫폼"
         return top, "프론트엔드 · 웹"
 
     if top == "데이터 · DB":
-        if any(k in t for k in ("adsp", "sqld", "빅데이터분석기사", "자격", "준전문가")):
+        if any(k in t for k in ("adsp", "빅데이터분석기사", "빅데이터 분석 기사", "자격", "준전문가")) or _SQLD_RE.search(t):
             return top, "데이터 자격증"
-        if any(k in t for k in ("sql", "데이터베이스", "postgres", "mysql", "오라클", "oracle", "레디스", "몽고", "카프카", "db", "데이터 중심")) or "데이터베이스" in all_c:
+        has_db_title = any(
+            k in t
+            for k in (
+                "sql",
+                "데이터베이스",
+                "postgres",
+                "mysql",
+                "오라클",
+                "oracle",
+                "레디스",
+                "몽고",
+                "카프카",
+                "kafka",
+                "ksqldb",
+                "엘라스틱서치",
+                "elasticsearch",
+                "엘라스틱 스택",
+                "db",
+                "데이터 중심",
+                "airflow",
+                "에어플로우",
+                "데이터 파이프라인",
+                "데이터 엔지니어링",
+            )
+        )
+        has_analytics_title = any(
+            k in t
+            for k in (
+                "데이터 분석",
+                "데이터분석",
+                "데이터 과학",
+                "데이터 시각화",
+                "태블로",
+                "tableau",
+                "power bi",
+                "파워 bi",
+                "plotly",
+                "판다스",
+                "pandas",
+                "폴라스",
+                "polars",
+                "통계",
+                "리터러시",
+                "클리닝",
+                "ga4",
+                "애널리틱스",
+                "a/b 테스트",
+                "r을 활용한",
+                "r 데이터",
+                "데이터 마이닝",
+                "대시보드",
+            )
+        )
+        if has_analytics_title and not has_db_title:
+            return top, "데이터 분석 · 통계"
+        if has_db_title or "데이터베이스" in all_c:
             return top, "데이터베이스 · SQL"
         return top, "데이터 분석 · 통계"
 
     if top == "인프라 · 보안":
-        if any(k in t for k in ("보안", "해킹", "암호", "모의해킹", "사이버", "isms-p")) or "보안" in all_c or "해킹" in all_c:
+        # P8: 제목 키워드를 알라딘 보조 경로보다 우선 평가 (순수 네트워크/도커 책의 보안 오매칭 방지)
+        if any(k in t for k in ("보안", "해킹", "해커", "제로 트러스트", "암호", "모의해킹", "사이버", "isms-p")):
             return top, "보안 · 해킹"
-        if any(k in t for k in ("클라우드", "aws", "애저", "azure", "gcp", "도커", "docker", "쿠버네티스", "kubernetes", "테라폼", "devops", "데브옵스", "인프라", "컨테이너", "ci/cd")):
+        if any(k in t for k in _CLOUD_INFRA_TITLE_KEYWORDS) or any(
+            k in t for k in ("인프라", "컨테이너")
+        ):
             return top, "클라우드 · DevOps"
-        if any(k in t for k in ("리눅스", "linux", "우분투", "유닉스", "셸", "bash", "윈도우 서버")) or "리눅스" in all_c or "유닉스" in all_c:
+        if any(k in t for k in ("리눅스", "linux", "우분투", "유닉스", "셸", "bash", "윈도우 서버", "windows server")):
+            return top, "리눅스 · 서버"
+        if any(k in t for k in ("네트워크", "tcp", "http", "통신", "와이어샤크")):
+            return top, "네트워크"
+        if "보안" in all_c or "해킹" in all_c:
+            return top, "보안 · 해킹"
+        if "리눅스" in all_c or "유닉스" in all_c:
             return top, "리눅스 · 서버"
         return top, "네트워크"
 
@@ -712,15 +1141,20 @@ def classify_book_topic(title: str, categories: Iterable[str]) -> Tuple[str, str
         return top, "PC · 맥 · 모바일 활용"
 
     if top == "디자인 · 영상":
-        if any(k in t for k in ("피그마", "figma", "ui", "ux", "웹디자인", "디자인 시스템")):
+        if any(k in t for k in ("피그마", "figma", "ui", "ux", "웹디자인", "디자인 시스템", "인터랙션", "프로덕트 디자인")):
             return top, "UI/UX · 피그마"
-        if any(k in t for k in ("영상", "프리미어", "애프터", "블렌더", "3d", "cad", "캐드", "유튜브", "캡컷", "다빈치")) or any(k in all_c for k in ("CAD", "3ds", "프리미어")):
+        if any(
+            k in t
+            for k in ("영상", "프리미어", "애프터", "블렌더", "3d", "cad", "캐드", "유튜브", "캡컷", "다빈치", "릴스", "쇼츠")
+        ) or any(k in all_c for k in ("CAD", "3ds", "프리미어")):
             return top, "영상 · 3D · CAD"
         return top, "그래픽 · 포토샵"
 
-    if any(k in t for k in ("수학", "물리", "통계", "확률", "미적분", "선형대수", "과학")) or "수학" in all_c or "자연과학" in all_c:
+    if any(k in t for k in ("수학", "물리", "통계", "확률", "미적분", "선형대수", "과학", "수치해석")) or "수학" in all_c or "자연과학" in all_c:
         return top, "수학 · 과학"
-    if any(k in t for k in ("전기", "전자", "회로", "반도체", "로봇", "신호", "제어", "기계", "역학")) or any(k in all_c for k in ("전기전자", "기계공학", "반도체")):
+    if any(k in t for k in ("전기", "전자", "회로", "반도체", "로봇", "신호", "제어", "기계", "역학")) or any(
+        k in all_c for k in ("전기전자", "기계공학", "반도체")
+    ):
         return top, "전자 · 하드웨어"
     return top, "IT 비즈니스 · 교양"
 
