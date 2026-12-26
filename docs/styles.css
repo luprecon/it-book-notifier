@@ -1528,11 +1528,6 @@ body.modal-open {
   line-height: 0;
   border-radius: var(--radius-cover);
   cursor: zoom-in;
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.modal-cover-btn:hover {
-  transform: translateY(-2px);
 }
 
 .modal-cover-btn:focus-visible {
@@ -2213,7 +2208,6 @@ body.modal-open {
   .modal-backdrop,
   .modal-dialog,
   .modal-nav-btn,
-  .modal-cover-btn,
   .cover-lightbox,
   .lightbox-img,
   .lightbox-close-btn,
@@ -2230,8 +2224,7 @@ body.modal-open {
     transition: none;
   }
   .book-card-main:hover .cover-img,
-  .book-card-main:hover .cover-fallback,
-  .modal-cover-btn:hover {
+  .book-card-main:hover .cover-fallback {
     transform: none;
   }
   .modal-hero.is-nav-next,
