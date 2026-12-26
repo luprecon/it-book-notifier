@@ -1060,6 +1060,7 @@ const elModalClose = document.getElementById("modal-close");
 const elModalPrev = document.getElementById("modal-prev");
 const elModalNext = document.getElementById("modal-next");
 const elModalHero = elModal.querySelector(".modal-hero");
+const elModalDialog = elModal.querySelector(".modal-dialog");
 const elModalScroll = elModal.querySelector(".modal-scroll");
 const elModalBody = elModal.querySelector(".modal-body");
 
@@ -1087,26 +1088,44 @@ const elModalTocSection = document.getElementById("modal-toc-section");
 const elModalTocDetails = document.getElementById("modal-toc-details");
 const elModalToc = document.getElementById("modal-toc");
 
-const supportsNativeDetailsAnim =
-  typeof CSS !== "undefined" &&
-  typeof CSS.supports === "function" &&
-  CSS.supports("interpolate-size", "allow-keywords") &&
-  CSS.supports("selector(::details-content)");
 const detailsAnimations = new WeakMap();
 
 function resetDetailsAnimation(detailsEl) {
   if (!detailsEl) return;
-  const anim = detailsAnimations.get(detailsEl);
-  if (anim) {
-    anim.cancel();
+  const active = detailsAnimations.get(detailsEl);
+  if (active) {
+    active.cardAnim?.cancel();
+    active.contentAnim?.cancel();
     detailsAnimations.delete(detailsEl);
   }
+  detailsEl.classList.remove("is-opening", "is-closing");
   detailsEl.style.height = "";
   detailsEl.style.overflow = "";
 }
 
-function bindDetailsAccordionFallback(detailsEl) {
-  if (supportsNativeDetailsAnim || !detailsEl) return;
+function getDetailsClosedHeight(detailsEl, summary) {
+  const styles = getComputedStyle(detailsEl);
+  return (
+    summary.offsetHeight +
+    parseFloat(styles.paddingTop) +
+    parseFloat(styles.paddingBottom) +
+    parseFloat(styles.borderTopWidth) +
+    parseFloat(styles.borderBottomWidth)
+  );
+}
+
+function getDetailsVisibleCap() {
+  let hostH = window.innerHeight;
+  if (elModalScroll && getComputedStyle(elModalScroll).overflowY !== "visible") {
+    hostH = elModalScroll.clientHeight;
+  } else if (elModalDialog) {
+    hostH = elModalDialog.clientHeight;
+  }
+  return Math.max(hostH + 40, 460);
+}
+
+function bindDetailsAccordion(detailsEl) {
+  if (!detailsEl) return;
   const summary = detailsEl.querySelector("summary");
   if (!summary) return;
 
@@ -1114,45 +1133,75 @@ function bindDetailsAccordionFallback(detailsEl) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     e.preventDefault();
 
-    const prevAnim = detailsAnimations.get(detailsEl);
-    if (prevAnim) {
-      prevAnim.cancel();
+    const shouldClose = detailsEl.open && !detailsEl.classList.contains("is-closing");
+    const currentH = detailsEl.getBoundingClientRect().height;
+
+    const prev = detailsAnimations.get(detailsEl);
+    if (prev) {
+      prev.cardAnim?.cancel();
+      prev.contentAnim?.cancel();
       detailsAnimations.delete(detailsEl);
     }
+    detailsEl.classList.remove("is-opening", "is-closing");
 
-    const startHeight = detailsEl.offsetHeight;
-    detailsEl.style.overflow = "hidden";
+    const closedH = getDetailsClosedHeight(detailsEl, summary);
+    const contentEl = detailsEl.querySelector(".modal-toc-text");
+    const easing = "cubic-bezier(0.32, 0.72, 0, 1)";
 
-    if (detailsEl.open) {
-      const styles = getComputedStyle(detailsEl);
-      const endHeight =
-        summary.offsetHeight +
-        parseFloat(styles.paddingTop) +
-        parseFloat(styles.paddingBottom) +
-        parseFloat(styles.borderTopWidth) +
-        parseFloat(styles.borderBottomWidth);
+    if (shouldClose) {
+      const startH = Math.min(currentH, closedH + getDetailsVisibleCap());
+      const endH = closedH;
+      const delta = Math.max(0, startH - endH);
+      const duration = Math.round(Math.min(340, Math.max(220, 180 + delta * 0.32)));
 
-      const anim = detailsEl.animate(
-        { height: [`${startHeight}px`, `${endHeight}px`] },
-        { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+      detailsEl.classList.add("is-closing");
+      detailsEl.style.overflow = "hidden";
+      detailsEl.style.height = `${startH}px`;
+
+      const cardAnim = detailsEl.animate(
+        { height: [`${startH}px`, `${endH}px`] },
+        { duration, easing }
       );
-      detailsAnimations.set(detailsEl, anim);
-      anim.addEventListener("finish", () => {
+      const contentAnim = contentEl
+        ? contentEl.animate(
+            { transform: ["translateY(0px)", "translateY(-6px)"] },
+            { duration, easing }
+          )
+        : null;
+      detailsAnimations.set(detailsEl, { cardAnim, contentAnim });
+      cardAnim.addEventListener("finish", () => {
         detailsEl.open = false;
+        detailsEl.classList.remove("is-closing");
         detailsEl.style.height = "";
         detailsEl.style.overflow = "";
         detailsAnimations.delete(detailsEl);
       });
     } else {
       detailsEl.open = true;
-      const endHeight = detailsEl.offsetHeight;
+      detailsEl.style.height = "";
+      const fullOpenH = detailsEl.offsetHeight;
+      const endH = Math.min(fullOpenH, closedH + getDetailsVisibleCap());
+      const startH = Math.min(currentH, endH);
+      const delta = Math.max(0, endH - startH);
+      const duration = Math.round(Math.min(380, Math.max(240, 200 + delta * 0.35)));
 
-      const anim = detailsEl.animate(
-        { height: [`${startHeight}px`, `${endHeight}px`] },
-        { duration: 300, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+      detailsEl.classList.add("is-opening");
+      detailsEl.style.overflow = "hidden";
+      detailsEl.style.height = `${startH}px`;
+
+      const cardAnim = detailsEl.animate(
+        { height: [`${startH}px`, `${endH}px`] },
+        { duration, easing }
       );
-      detailsAnimations.set(detailsEl, anim);
-      anim.addEventListener("finish", () => {
+      const contentAnim = contentEl
+        ? contentEl.animate(
+            { transform: ["translateY(-8px)", "translateY(0px)"] },
+            { duration, easing }
+          )
+        : null;
+      detailsAnimations.set(detailsEl, { cardAnim, contentAnim });
+      cardAnim.addEventListener("finish", () => {
+        detailsEl.classList.remove("is-opening");
         detailsEl.style.height = "";
         detailsEl.style.overflow = "";
         detailsAnimations.delete(detailsEl);
@@ -1161,8 +1210,8 @@ function bindDetailsAccordionFallback(detailsEl) {
   });
 }
 
-bindDetailsAccordionFallback(elModalAuthorBioDetails);
-bindDetailsAccordionFallback(elModalTocDetails);
+bindDetailsAccordion(elModalAuthorBioDetails);
+bindDetailsAccordion(elModalTocDetails);
 const elModalNoDetail = document.getElementById("modal-no-detail");
 const elModalStores = document.getElementById("modal-stores");
 const elLightbox = document.getElementById("cover-lightbox");
