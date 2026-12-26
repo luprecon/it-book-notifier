@@ -30,9 +30,9 @@ from urllib3.util.retry import Retry
 from archive import (
     DEFAULT_ARCHIVE_PATH,
     KST,
+    classify_book_topic,
     detail_key_for_record,
     load_archive,
-    map_categories_to_tags,
     save_archive,
 )
 from config import USER_AGENT
@@ -863,7 +863,7 @@ def sync_archive_tags(
     archive_path: Path = DEFAULT_ARCHIVE_PATH,
     details_dir: Path = DEFAULT_DETAILS_DIR,
 ) -> int:
-    """연도별 상세 파일의 공식 categories를 9개 대분류 tags로 그룹화해 books.json에 반영."""
+    """연도별 상세 파일의 공식 categories와 도서 제목을 2단 분류(tags/sub_tag)로 동기화."""
     records = load_archive(archive_path)
     if not records:
         return 0
@@ -877,9 +877,11 @@ def sync_archive_tags(
         cats = (cache[yb].get(dkey) or {}).get("categories") or []
         if not cats:
             continue
-        new_tags = map_categories_to_tags(cats)
-        if rec.get("tags") != new_tags:
+        top_tag, sub_tag = classify_book_topic(rec.get("title", ""), cats)
+        new_tags = [top_tag]
+        if rec.get("tags") != new_tags or rec.get("sub_tag") != sub_tag:
             rec["tags"] = new_tags
+            rec["sub_tag"] = sub_tag
             changed += 1
     if changed:
         save_archive(records, path=archive_path)

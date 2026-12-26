@@ -5,7 +5,16 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from archive import detail_key_for_record, map_categories_to_tags, merge_records, parse_published_date, update_archive
+from archive import (
+    SUBTAG_ORDER,
+    TAG_ORDER,
+    classify_book_topic,
+    detail_key_for_record,
+    map_categories_to_tags,
+    merge_records,
+    parse_published_date,
+    update_archive,
+)
 from book_details import (
     _parse_aladin_contents_fragment,
     enrich_missing_details,
@@ -615,37 +624,90 @@ class ArchiveAndCoverTests(unittest.TestCase):
             "국내도서 > 컴퓨터/모바일 > 그래픽/멀티미디어 > 그래픽 일반",
             "국내도서 > 컴퓨터/모바일 > e비즈니스/창업 > 디지털 문화",
         ]
-        self.assertEqual(map_categories_to_tags(multi), ["AI/머신러닝"])
-        self.assertEqual(map_categories_to_tags(multi, max_tags=2), ["AI/머신러닝", "디자인/영상"])
+        self.assertEqual(map_categories_to_tags(multi), ["인공지능"])
+        self.assertEqual(map_categories_to_tags(multi, max_tags=2), ["인공지능", "디자인 · 영상"])
         self.assertEqual(
             map_categories_to_tags(["국내도서 > 컴퓨터/모바일 > 컴퓨터 공학 > 컴퓨터공학/전산학 개론"]),
-            ["CS/컴퓨터공학"],
+            ["컴퓨터공학"],
         )
         self.assertEqual(
             map_categories_to_tags(["국내도서 > 대학교재/전문서적 > 공학계열 > 컴퓨터공학 > 운영체제/소프트웨어 공학"]),
-            ["CS/컴퓨터공학"],
+            ["컴퓨터공학"],
         )
         self.assertEqual(
             map_categories_to_tags(["국내도서 > 컴퓨터/모바일 > 컴퓨터 공학 > 자료구조/알고리즘"]),
-            ["CS/컴퓨터공학"],
+            ["컴퓨터공학"],
         )
         self.assertEqual(
             map_categories_to_tags(["국내도서 > 컴퓨터/모바일 > 컴퓨터 공학 > 소프트웨어 공학"]),
-            ["CS/컴퓨터공학"],
+            ["컴퓨터공학"],
         )
         self.assertEqual(
             map_categories_to_tags(["국내도서 > 컴퓨터/모바일 > 활용능력 > 데이터자격"]),
-            ["데이터/DB"],
+            ["데이터 · DB"],
         )
         self.assertEqual(
             map_categories_to_tags(["국내도서 > 컴퓨터/모바일 > OS/Networking > 매킨토시"]),
-            ["오피스/활용"],
+            ["오피스 · 활용"],
         )
         self.assertEqual(
             map_categories_to_tags(["국내도서 > 대학교재/전문서적 > 공학계열 > 전기전자공학"]),
-            ["기타/교양"],
+            ["기타 · 교양"],
         )
-        self.assertEqual(map_categories_to_tags([]), ["기타/교양"])
+        self.assertEqual(map_categories_to_tags([]), ["기타 · 교양"])
+
+    def test_classify_book_topic_and_merge_preserves_subtag(self) -> None:
+        self.assertEqual(list(SUBTAG_ORDER.keys()), list(TAG_ORDER))
+        cases = [
+            ("쉽게 배우는 운영체제", ["국내도서 > 컴퓨터/모바일 > 컴퓨터 공학 > 소프트웨어 공학"], ("컴퓨터공학", "운영체제")),
+            ("최신 컴퓨터 구조", ["국내도서 > 컴퓨터/모바일 > 컴퓨터 공학 > 컴퓨터공학/전산학 개론"], ("컴퓨터공학", "컴퓨터 구조")),
+            ("혼자 만들면서 공부하는 자바", ["국내도서 > 컴퓨터/모바일 > 프로그래밍 언어 > 자바"], ("프로그래밍", "Java")),
+            ("C# 교과서", ["국내도서 > 컴퓨터/모바일 > 프로그래밍 언어 > .NET > C#"], ("프로그래밍", "C# · .NET")),
+            ("러스트 프로그래밍 입문", ["국내도서 > 컴퓨터/모바일 > 프로그래밍 언어 > 프로그래밍 언어 기타"], ("프로그래밍", "Rust")),
+            ("GPT-6 실무 가이드", ["국내도서 > 컴퓨터/모바일 > 인공지능 > 인공지능 일반"], ("인공지능", "LLM · 생성형 AI")),
+            ("에이젠틱 코딩 with 클로드 코드", ["국내도서 > 컴퓨터/모바일 > 인공지능 > 인공지능 일반"], ("인공지능", "AI 코딩")),
+            ("Do it! HTML+CSS 웹 표준의 정석", ["국내도서 > 컴퓨터/모바일 > 모바일 프로그래밍 > 모바일/임베디드"], ("웹 · 모바일", "프론트엔드 · 웹")),
+            ("혼자 공부하는 SQL with AI", ["국내도서 > 컴퓨터/모바일 > 활용능력 > 데이터자격"], ("데이터 · DB", "데이터베이스 · SQL")),
+            ("2027 ADsP 데이터분석 준전문가", ["국내도서 > 컴퓨터/모바일 > 활용능력 > 데이터자격"], ("데이터 · DB", "데이터 자격증")),
+            ("ISMS-P 인증 실무 가이드", ["국내도서 > 컴퓨터/모바일 > 활용능력 > 신규 자격증/자격증 기타"], ("인프라 · 보안", "보안 · 해킹")),
+            ("AWS 공인 클라우드 프랙티셔너", ["국내도서 > 컴퓨터/모바일 > 활용능력 > 신규 자격증/자격증 기타"], ("인프라 · 보안", "클라우드 · DevOps")),
+        ]
+        for title, cats, expected in cases:
+            self.assertEqual(classify_book_topic(title, cats), expected, msg=title)
+
+        merged = merge_records(
+            [
+                {
+                    "title": "쉽게 배우는 운영체제",
+                    "publisher": "한빛아카데미",
+                    "url": _test_url("/os"),
+                    "cover_url": _test_url("/os.jpg"),
+                    "published": "2026.05",
+                    "sort_date": "2026-05-01",
+                    "year": 2026,
+                    "discovered_at": "2026-12-22",
+                    "aladin_id": "99999",
+                    "tags": ["컴퓨터공학"],
+                    "sub_tag": "운영체제",
+                }
+            ],
+            [
+                {
+                    "title": "쉽게 배우는 운영체제",
+                    "publisher": "한빛아카데미",
+                    "url": _test_url("/os"),
+                    "cover_url": _test_url("/os.jpg"),
+                    "published": "2026.05",
+                    "sort_date": "2026-05-01",
+                    "year": 2026,
+                    "discovered_at": "2026-12-26",
+                    "aladin_id": "99999",
+                }
+            ],
+            min_year=2022,
+        )
+        self.assertEqual(merged[0]["tags"], ["컴퓨터공학"])
+        self.assertEqual(merged[0]["sub_tag"], "운영체제")
 
     def test_update_archive_skips_write_when_unchanged(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:

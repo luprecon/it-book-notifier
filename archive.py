@@ -137,6 +137,8 @@ def _prefer_record(current: dict, candidate: dict) -> dict:
 
     if not primary.get("tags") and secondary.get("tags"):
         primary["tags"] = secondary["tags"]
+    if not primary.get("sub_tag") and secondary.get("sub_tag"):
+        primary["sub_tag"] = secondary["sub_tag"]
 
     # 알라딘 URL이면서 aladin_id가 있으면 표준 URL 형태로 정리
     aladin_id = primary.get("aladin_id") or extract_aladin_item_id(primary.get("url", ""))
@@ -263,6 +265,9 @@ def merge_records(
             clean_tags = [str(t).strip() for t in raw_tags if str(t).strip()]
             if clean_tags:
                 rec["tags"] = clean_tags
+        raw_sub = (raw.get("sub_tag") or "").strip()
+        if raw_sub:
+            rec["sub_tag"] = raw_sub
 
         ctitle = canonical_title(title)
         dedup_key = (publisher, ctitle)
@@ -320,23 +325,85 @@ def _publisher_order(records: Iterable[dict]) -> List[str]:
 
 
 TAG_ORDER: Tuple[str, ...] = (
-    "AI/머신러닝",
+    "인공지능",
     "프로그래밍",
-    "CS/컴퓨터공학",
-    "웹/모바일",
-    "데이터/DB",
-    "클라우드/보안",
-    "오피스/활용",
-    "디자인/영상",
-    "기타/교양",
+    "컴퓨터공학",
+    "웹 · 모바일",
+    "데이터 · DB",
+    "인프라 · 보안",
+    "오피스 · 활용",
+    "디자인 · 영상",
+    "기타 · 교양",
 )
+
+SUBTAG_ORDER: Dict[str, Tuple[str, ...]] = {
+    "인공지능": (
+        "LLM · 생성형 AI",
+        "AI 에이전트 · RAG",
+        "AI 코딩",
+        "딥러닝",
+        "머신러닝 · MLOps",
+        "AI 활용 · 교양",
+    ),
+    "프로그래밍": (
+        "Python",
+        "Java",
+        "C# · .NET",
+        "C · C++",
+        "Rust",
+        "기타 언어",
+        "개발 입문 · 방법론",
+    ),
+    "컴퓨터공학": (
+        "컴퓨터공학 개론",
+        "컴퓨터 구조",
+        "운영체제",
+        "자료구조 · 알고리즘",
+        "소프트웨어 아키텍처",
+        "소프트웨어 공학",
+        "개발 문화 · 커리어",
+    ),
+    "웹 · 모바일": (
+        "프론트엔드 · 웹",
+        "백엔드",
+        "안드로이드",
+        "iOS · 크로스플랫폼",
+        "게임 개발",
+    ),
+    "데이터 · DB": (
+        "데이터베이스 · SQL",
+        "데이터 분석 · 통계",
+        "데이터 자격증",
+    ),
+    "인프라 · 보안": (
+        "리눅스 · 서버",
+        "네트워크",
+        "클라우드 · DevOps",
+        "보안 · 해킹",
+    ),
+    "오피스 · 활용": (
+        "엑셀 · 오피스",
+        "PC · 맥 · 모바일 활용",
+        "자격증 · 사무자동화",
+    ),
+    "디자인 · 영상": (
+        "UI/UX · 피그마",
+        "그래픽 · 포토샵",
+        "영상 · 3D · CAD",
+    ),
+    "기타 · 교양": (
+        "수학 · 과학",
+        "전자 · 하드웨어",
+        "IT 비즈니스 · 교양",
+    ),
+}
 
 # 알라딘 공식 주제 분류(#ulCategory) 경로 → 9개 대분류 그룹 매핑 규칙 (우선순위 순)
 _CATEGORY_TAG_RULES: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
-    ("AI/머신러닝", ("인공지능", "딥러닝", "머신러닝", "신경망")),
-    ("데이터/DB", ("데이터베이스", "빅데이터", "데이터 분석", "데이터분석", "데이터 과학", "데이터자격", "통계")),
+    ("인공지능", ("인공지능", "딥러닝", "머신러닝", "신경망")),
+    ("데이터 · DB", ("데이터베이스", "빅데이터", "데이터 분석", "데이터분석", "데이터 과학", "데이터자격", "통계")),
     (
-        "클라우드/보안",
+        "인프라 · 보안",
         (
             "네트워크 보안",
             "해킹",
@@ -351,7 +418,7 @@ _CATEGORY_TAG_RULES: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
         ),
     ),
     (
-        "웹/모바일",
+        "웹 · 모바일",
         (
             "웹 서비스/웹 프로그래밍",
             "HTML/JavaScript",
@@ -366,11 +433,11 @@ _CATEGORY_TAG_RULES: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
         ),
     ),
     (
-        "디자인/영상",
+        "디자인 · 영상",
         ("그래픽/멀티미디어", "그래픽 일반", "디자인/공예", "포토샵", "일러스트", "영상", "CAD", "3D", "디지털 카메라"),
     ),
     (
-        "오피스/활용",
+        "오피스 · 활용",
         (
             "오피스(엑셀/파워포인트)",
             "엑셀",
@@ -383,7 +450,7 @@ _CATEGORY_TAG_RULES: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
         ),
     ),
     (
-        "CS/컴퓨터공학",
+        "컴퓨터공학",
         (
             "컴퓨터공학/전산학",
             "자료구조",
@@ -408,16 +475,21 @@ _CATEGORY_TAG_RULES: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
 )
 
 
+def _strip_category_prefix(raw: str) -> str:
+    cat = str(raw or "").strip()
+    if not cat:
+        return ""
+    parts = [p.strip() for p in cat.split(">")]
+    return " > ".join(parts[2:]) if len(parts) >= 3 else cat
+
+
 def map_categories_to_tags(categories: Iterable[str], max_tags: int = 1) -> List[str]:
     """알라딘 공식 분류 경로 목록을 대표 대분류 태그(기본 1개, 최대 max_tags개)로 그룹화."""
     tags: List[str] = []
     for raw in categories or ():
-        cat = str(raw or "").strip()
-        if not cat:
+        target = _strip_category_prefix(raw)
+        if not target:
             continue
-        # 최상위("국내도서 > 컴퓨터/모바일")를 제외한 세부 분류 구간 우선 매칭
-        parts = [p.strip() for p in cat.split(">")]
-        target = " > ".join(parts[2:]) if len(parts) >= 3 else cat
         for tag, keywords in _CATEGORY_TAG_RULES:
             if any(kw in target for kw in keywords):
                 if tag not in tags:
@@ -426,8 +498,115 @@ def map_categories_to_tags(categories: Iterable[str], max_tags: int = 1) -> List
         if len(tags) >= max_tags:
             break
     if not tags:
-        return ["기타/교양"]
+        return ["기타 · 교양"]
     return tags
+
+
+def classify_book_topic(title: str, categories: Iterable[str]) -> Tuple[str, str]:
+    """도서 제목과 알라딘 공식 분류 경로를 바탕으로 (대분류, 소분류) 단일 쌍을 반환."""
+    cats = list(categories or ())
+    top = map_categories_to_tags(cats, max_tags=1)[0]
+    t = (title or "").lower()
+    sub_paths = [p for p in (_strip_category_prefix(c) for c in cats) if p]
+    all_c = " | ".join(sub_paths)
+
+    # 경계 보정: 보안·클라우드 자격증이 오피스 · 활용에 섞이는 경우 인프라 · 보안으로 재분류
+    if top == "오피스 · 활용" and any(
+        k in t for k in ("isms-p", "aws", "클라우드", "정보보안기사", "리눅스마스터", "네트워크관리사")
+    ):
+        top = "인프라 · 보안"
+
+    if top == "인공지능":
+        if any(k in t for k in ("바이브", "클로드 코드", "claude code", "커서", "cursor", "코파일럿", "copilot", "에이젠틱 코딩", "ai 코딩")):
+            return top, "AI 코딩"
+        if any(k in t for k in ("에이전트", "agent", "rag", "mcp", "랭체인", "langchain", "랭그래프", "langgraph", "llmops", "agentops")):
+            return top, "AI 에이전트 · RAG"
+        if any(k in t for k in ("llm", "gpt", "챗gpt", "클로드", "claude", "제미나이", "gemini", "프롬프트", "생성형", "생성 ai", "생성ai", "노트북lm", "퍼플렉시티", "미드저니", "나노바나나")):
+            return top, "LLM · 생성형 AI"
+        if any(k in t for k in ("딥러닝", "파이토치", "pytorch", "텐서플로", "tensorflow", "트랜스포머", "신경망", "케라스", "강화학습", "컴퓨터 비전", "비전", "자연어")):
+            return top, "딥러닝"
+        if any(k in t for k in ("머신러닝", "mlops", "사이킷런", "허깅페이스", "지도학습", "기계학습", "데이터 과학", "인공지능 수학")):
+            return top, "머신러닝 · MLOps"
+        return top, "AI 활용 · 교양"
+
+    if top == "프로그래밍":
+        if "파이썬" in t or "python" in t or "파이썬" in all_c:
+            return top, "Python"
+        if ("자바" in t and "자바스크립트" not in t) or "java" in t.replace("javascript", "") or "스프링" in t or ("자바" in all_c and "자바스크립트" not in all_c):
+            return top, "Java"
+        if any(k in t for k in ("c#", "닷넷", ".net")) or "> C#" in all_c:
+            return top, "C# · .NET"
+        if any(k in t for k in ("러스트", "rust")):
+            return top, "Rust"
+        if any(k in t for k in ("c++", "c언어", "c 언어", "c로 ", "c 프로")) or "> C++" in all_c or all_c.endswith("> C") or "> C |" in all_c:
+            return top, "C · C++"
+        if any(k in t for k in ("go ", "go언어", "고랭", "golang", "코틀린", "kotlin", "스위프트", "타입스크립트", "자바스크립트", "스크래치", "엔트리")):
+            return top, "기타 언어"
+        return top, "개발 입문 · 방법론"
+
+    if top == "컴퓨터공학":
+        if any(k in t for k in ("운영체제", "리눅스 커널", "커널", " os")):
+            return top, "운영체제"
+        if any(k in t for k in ("컴퓨터 구조", "컴퓨터구조", "디지털 논리", "마이크로프로세서", "어셈블리", "cpu", "하드웨어", "아두이노", "임베디드", "컴파일러")):
+            return top, "컴퓨터 구조"
+        if any(k in t for k in ("자료구조", "자료 구조", "알고리즘", "코딩 테스트", "코딩테스트", "문제 풀이", "문제풀이")) or "자료구조/알고리즘" in all_c or "알고리즘" in all_c:
+            return top, "자료구조 · 알고리즘"
+        if any(k in t for k in ("아키텍처", "msa", "마이크로서비스", "분산 시스템", "시스템 설계", "도메인 주도", "ddd", "디자인 패턴", "객체지향", "설계")):
+            return top, "소프트웨어 아키텍처"
+        if any(k in t for k in ("소프트웨어 공학", "클린 코드", "클린코드", "리팩터링", "리팩토링", "테스트", "애자일", "git", "깃", "코드 리뷰", "디버깅", "품질", "유지보수", "엔지니어링")):
+            return top, "소프트웨어 공학"
+        if any(k in t for k in ("컴퓨터 개론", "컴퓨터과학", "컴퓨터 과학", "전산학", "컴퓨터 공학", "컴퓨터공학", "이산수학", "양자", "수학")) or "컴퓨터공학/전산학 개론" in all_c:
+            return top, "컴퓨터공학 개론"
+        return top, "개발 문화 · 커리어"
+
+    if top == "웹 · 모바일":
+        if "게임" in all_c or any(k in t for k in ("유니티", "unity", "언리얼", "unreal", "게임", "로블록스")):
+            return top, "게임 개발"
+        if any(k in t for k in ("html", "css", "웹 표준", "리액트", "react", "next", "vue", "프론트엔드", "자바스크립트", "타입스크립트", "웹디자인")):
+            return top, "프론트엔드 · 웹"
+        if any(k in t for k in ("안드로이드", "android", "코틀린")) or "안드로이드" in all_c:
+            return top, "안드로이드"
+        if any(k in t for k in ("ios", "스위프트", "swift", "플러터", "flutter", "리액트 네이티브", "모바일 앱", "1인 앱")) or "아이폰" in all_c or "모바일 프로그래밍" in all_c:
+            return top, "iOS · 크로스플랫폼"
+        if any(k in t for k in ("스프링", "spring", "백엔드", "node", "노드", "장고", "django", "fastapi", "express", "nest", "api", "서버", "배치", "graphql")):
+            return top, "백엔드"
+        return top, "프론트엔드 · 웹"
+
+    if top == "데이터 · DB":
+        if any(k in t for k in ("adsp", "sqld", "빅데이터분석기사", "자격", "준전문가")):
+            return top, "데이터 자격증"
+        if any(k in t for k in ("sql", "데이터베이스", "postgres", "mysql", "오라클", "oracle", "레디스", "몽고", "카프카", "db", "데이터 중심")) or "데이터베이스" in all_c:
+            return top, "데이터베이스 · SQL"
+        return top, "데이터 분석 · 통계"
+
+    if top == "인프라 · 보안":
+        if any(k in t for k in ("보안", "해킹", "암호", "모의해킹", "사이버", "isms-p")) or "보안" in all_c or "해킹" in all_c:
+            return top, "보안 · 해킹"
+        if any(k in t for k in ("클라우드", "aws", "애저", "azure", "gcp", "도커", "docker", "쿠버네티스", "kubernetes", "테라폼", "devops", "데브옵스", "인프라", "컨테이너", "ci/cd")):
+            return top, "클라우드 · DevOps"
+        if any(k in t for k in ("리눅스", "linux", "우분투", "유닉스", "셸", "bash", "윈도우 서버")) or "리눅스" in all_c or "유닉스" in all_c:
+            return top, "리눅스 · 서버"
+        return top, "네트워크"
+
+    if top == "오피스 · 활용":
+        if any(k in t for k in ("엑셀", "파워포인트", "워드", "한글", "오피스", "노션", "구글")) or "오피스" in all_c:
+            return top, "엑셀 · 오피스"
+        if any(k in t for k in ("자격", "기사", "기능사", "활용능력", "itq", "컴활", "사무자동화")) or "자격" in all_c or "활용능력" in all_c:
+            return top, "자격증 · 사무자동화"
+        return top, "PC · 맥 · 모바일 활용"
+
+    if top == "디자인 · 영상":
+        if any(k in t for k in ("피그마", "figma", "ui", "ux", "웹디자인", "디자인 시스템")):
+            return top, "UI/UX · 피그마"
+        if any(k in t for k in ("영상", "프리미어", "애프터", "블렌더", "3d", "cad", "캐드", "유튜브", "캡컷", "다빈치")) or any(k in all_c for k in ("CAD", "3ds", "프리미어")):
+            return top, "영상 · 3D · CAD"
+        return top, "그래픽 · 포토샵"
+
+    if any(k in t for k in ("수학", "물리", "통계", "확률", "미적분", "선형대수", "과학")) or "수학" in all_c or "자연과학" in all_c:
+        return top, "수학 · 과학"
+    if any(k in t for k in ("전기", "전자", "회로", "반도체", "로봇", "신호", "제어", "기계", "역학")) or any(k in all_c for k in ("전기전자", "기계공학", "반도체")):
+        return top, "전자 · 하드웨어"
+    return top, "IT 비즈니스 · 교양"
 
 
 def save_archive(records: List[dict], path: Path = DEFAULT_ARCHIVE_PATH) -> None:
@@ -437,6 +616,7 @@ def save_archive(records: List[dict], path: Path = DEFAULT_ARCHIVE_PATH) -> None
         "total": len(records),
         "publishers": _publisher_order(records),
         "tags": list(TAG_ORDER),
+        "subtags": {k: list(v) for k, v in SUBTAG_ORDER.items()},
         "books": records,
     }
     serialized = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
