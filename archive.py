@@ -158,6 +158,16 @@ def _prefer_record(current: dict, candidate: dict) -> dict:
     elif not primary.get("sort_date") and secondary.get("sort_date"):
         primary["sort_date"] = secondary["sort_date"]
         primary["year"] = secondary.get("year")
+    else:
+        prim_sort = (primary.get("sort_date") or "").strip()
+        sec_sort = (secondary.get("sort_date") or "").strip()
+        if (
+            prim_sort.endswith("-01")
+            and len(sec_sort) == 10
+            and sec_sort[:7] == prim_sort[:7]
+            and not sec_sort.endswith("-01")
+        ):
+            primary["sort_date"] = sec_sort
 
     # 더 이른 최초 발견일 보존
     d1 = primary.get("discovered_at", "")

@@ -875,13 +875,33 @@ def sync_archive_tags(
     changed = 0
     for rec in records:
         dkey = detail_key_for_record(rec)
+        yb = _year_bucket(rec)
+        if yb not in cache:
+            cache[yb] = load_year_details(yb, details_dir=details_dir)
+        detail = cache[yb].get(dkey) or {}
+
+        detail_pub = (detail.get("published_date") or "").strip()
+        cur_sort = (rec.get("sort_date") or "").strip()
+        if (
+            len(detail_pub) == 10
+            and detail_pub[4] == "-"
+            and detail_pub[7] == "-"
+            and (
+                not cur_sort
+                or (
+                    cur_sort.endswith("-01")
+                    and detail_pub[:7] == cur_sort[:7]
+                    and detail_pub != cur_sort
+                )
+            )
+        ):
+            rec["sort_date"] = detail_pub
+            changed += 1
+
         if dkey in overrides:
             top_tag, sub_tag = overrides[dkey]
         else:
-            yb = _year_bucket(rec)
-            if yb not in cache:
-                cache[yb] = load_year_details(yb, details_dir=details_dir)
-            cats = (cache[yb].get(dkey) or {}).get("categories") or []
+            cats = detail.get("categories") or []
             if not cats:
                 continue
             top_tag, sub_tag = classify_book_topic(rec.get("title", ""), cats)
@@ -891,6 +911,14 @@ def sync_archive_tags(
             rec["sub_tag"] = sub_tag
             changed += 1
     if changed:
+        records.sort(
+            key=lambda r: (
+                r.get("sort_date", ""),
+                r.get("discovered_at", ""),
+                r.get("title", ""),
+            ),
+            reverse=True,
+        )
         save_archive(records, path=archive_path)
         logger.info("아카이브 주제 태그 동기화 완료: %d건 갱신", changed)
     return changed

@@ -876,6 +876,147 @@ class ArchiveAndCoverTests(unittest.TestCase):
             self.assertEqual(saved["tags"], ["기타 · 교양"])
             self.assertEqual(saved["sub_tag"], "IT 비즈니스 · 교양")
 
+    def test_merge_preserves_exact_sort_date_and_sync_updates_from_details(self) -> None:
+        merged = merge_records(
+            [
+                {
+                    "title": "클로드로 일하는 법",
+                    "publisher": "이지스퍼블리싱",
+                    "url": canonical_aladin_url("409310768"),
+                    "cover_url": _test_url("/a.jpg"),
+                    "published": "2026.12",
+                    "sort_date": "2026-12-01",
+                    "year": 2026,
+                    "discovered_at": "2026-12-22",
+                    "aladin_id": "409310768",
+                }
+            ],
+            [
+                {
+                    "title": "클로드로 일하는 법",
+                    "publisher": "이지스퍼블리싱",
+                    "url": canonical_aladin_url("409310768"),
+                    "cover_url": _test_url("/a.jpg"),
+                    "published": "2026.12",
+                    "sort_date": "2026-12-25",
+                    "year": 2026,
+                    "discovered_at": "2026-12-22",
+                    "aladin_id": "409310768",
+                }
+            ],
+            min_year=2022,
+        )
+        self.assertEqual(merged[0]["sort_date"], "2026-12-25")
+
+        # Reverse order: exact date already stored, incoming list scrape has -01 placeholder
+        merged_rev = merge_records(
+            [
+                {
+                    "title": "클로드로 일하는 법",
+                    "publisher": "이지스퍼블리싱",
+                    "url": canonical_aladin_url("409310768"),
+                    "cover_url": _test_url("/a.jpg"),
+                    "published": "2026.12",
+                    "sort_date": "2026-12-25",
+                    "year": 2026,
+                    "discovered_at": "2026-12-22",
+                    "aladin_id": "409310768",
+                }
+            ],
+            [
+                {
+                    "title": "클로드로 일하는 법",
+                    "publisher": "이지스퍼블리싱",
+                    "url": canonical_aladin_url("409310768"),
+                    "cover_url": _test_url("/a.jpg"),
+                    "published": "2026.12",
+                    "sort_date": "2026-12-01",
+                    "year": 2026,
+                    "discovered_at": "2026-12-23",
+                    "aladin_id": "409310768",
+                }
+            ],
+            min_year=2022,
+        )
+        self.assertEqual(merged_rev[0]["sort_date"], "2026-12-25")
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            archive_path = tmp / "books.json"
+            details_dir = tmp / "details"
+            overrides_path = tmp / "tag_overrides.json"
+            details_dir.mkdir()
+            (details_dir / "2026.json").write_text(
+                json.dumps(
+                    {
+                        "year": 2026,
+                        "details": {
+                            "2001": {
+                                "published_date": "2026-12-15",
+                                "categories": ["국내도서 > 컴퓨터/모바일 > 인공지능 > 인공지능 일반"],
+                            },
+                            "2002": {
+                                "published_date": "2026-12-28",
+                                "categories": ["국내도서 > 컴퓨터/모바일 > 인공지능 > 인공지능 일반"],
+                            },
+                        },
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            archive_path.write_text(
+                json.dumps(
+                    {
+                        "books": [
+                            {
+                                "id": "b1",
+                                "title": "먼저 나온 책",
+                                "publisher": "길벗",
+                                "url": canonical_aladin_url("2001"),
+                                "cover_url": "",
+                                "published": "2026.12",
+                                "sort_date": "2026-12-01",
+                                "year": 2026,
+                                "discovered_at": "2026-12-22",
+                                "aladin_id": "2001",
+                                "tags": ["인공지능"],
+                                "sub_tag": "AI 활용 · 교양",
+                            },
+                            {
+                                "id": "b2",
+                                "title": "나중 나온 책 (오버라이드)",
+                                "publisher": "프리렉",
+                                "url": canonical_aladin_url("2002"),
+                                "cover_url": "",
+                                "published": "2026.12",
+                                "sort_date": "2026-12-01",
+                                "year": 2026,
+                                "discovered_at": "2026-12-22",
+                                "aladin_id": "2002",
+                                "tags": ["인공지능"],
+                                "sub_tag": "LLM · 생성형 AI",
+                            },
+                        ]
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            overrides_path.write_text(
+                json.dumps({"2002": ["인공지능", "LLM · 생성형 AI"]}, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            changed = sync_archive_tags(
+                archive_path=archive_path,
+                details_dir=details_dir,
+                overrides_path=overrides_path,
+            )
+            self.assertGreaterEqual(changed, 2)
+            saved_books = json.loads(archive_path.read_text(encoding="utf-8"))["books"]
+            self.assertEqual([b["aladin_id"] for b in saved_books], ["2002", "2001"])
+            self.assertEqual([b["sort_date"] for b in saved_books], ["2026-12-28", "2026-12-15"])
+
     def test_update_archive_skips_write_when_unchanged(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             archive_path = Path(tmpdir) / "books.json"

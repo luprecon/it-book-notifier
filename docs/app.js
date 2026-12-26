@@ -765,7 +765,11 @@ function sortBooks(list) {
     return [...list].sort((a, b) => {
       const pubDiff = (a.publisher || "").localeCompare(b.publisher || "", "ko");
       if (pubDiff !== 0) return pubDiff;
-      return (b.sort_date || "").localeCompare(a.sort_date || "");
+      const dateDiff = (b.sort_date || "").localeCompare(a.sort_date || "");
+      if (dateDiff !== 0) return dateDiff;
+      const discDiff = (b.discovered_at || "").localeCompare(a.discovered_at || "");
+      if (discDiff !== 0) return discDiff;
+      return (a.title || "").localeCompare(b.title || "", "ko");
     });
   }
   return [...list].sort((a, b) => {
@@ -773,6 +777,8 @@ function sortBooks(list) {
     if (groupDiff !== 0) return groupDiff;
     const dateDiff = (b.sort_date || "").localeCompare(a.sort_date || "");
     if (dateDiff !== 0) return dateDiff;
+    const discDiff = (b.discovered_at || "").localeCompare(a.discovered_at || "");
+    if (discDiff !== 0) return discDiff;
     return (a.title || "").localeCompare(b.title || "", "ko");
   });
 }
