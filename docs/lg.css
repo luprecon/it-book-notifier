@@ -382,21 +382,47 @@ body {
   border-color: var(--accent);
 }
 
-/* Official LG EI Form Capsule Toggle (Warm Gray track + Black pill active thumb) */
+/* Official LG EI Form Capsule Toggle (Warm Gray track + sliding Black pill thumb) */
 .view-toggle {
-  display: inline-flex;
+  --toggle-pad: 4px;
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: center;
   height: 40px;
-  padding: 4px;
+  padding: var(--toggle-pad);
   border: 0;
   border-radius: var(--radius-pill);
   background-color: var(--rail-bg);
-  gap: 2px;
+  isolation: isolate;
+}
+
+.view-toggle::before {
+  content: "";
+  position: absolute;
+  top: var(--toggle-pad);
+  bottom: var(--toggle-pad);
+  left: var(--toggle-pad);
+  width: calc(50% - var(--toggle-pad));
+  border-radius: var(--radius-pill);
+  background-color: var(--ink-primary);
+  box-shadow: 0 1px 3px rgba(17, 17, 17, 0.14);
+  transform: translateX(0%);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.view-toggle:has(.view-btn[data-view="list"][aria-pressed="true"])::before {
+  transform: translateX(100%);
 }
 
 .view-btn {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   height: 100%;
   padding: 0 14px;
@@ -409,8 +435,7 @@ body {
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
-              color 160ms ease-out;
+  transition: color 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .view-btn:hover {
@@ -418,7 +443,6 @@ body {
 }
 
 .view-btn[aria-pressed="true"] {
-  background-color: var(--ink-primary);
   color: var(--ink-on-primary);
 }
 
@@ -1604,8 +1628,8 @@ body {
     font-size: 1.2rem;
   }
   .view-toggle {
+    --toggle-pad: 3px;
     height: 36px;
-    padding: 3px;
   }
   .view-btn span {
     display: none;
@@ -2518,6 +2542,7 @@ body.modal-open {
   .cover-fallback,
   .card-title,
   .row-title,
+  .view-toggle::before,
   .view-btn,
   .icon-btn,
   .sort-select,
