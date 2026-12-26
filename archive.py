@@ -258,6 +258,11 @@ def merge_records(
                 rec[field] = val
         if aladin_id and not rec.get("aladin_id"):
             rec["aladin_id"] = aladin_id
+        raw_tags = raw.get("tags")
+        if isinstance(raw_tags, list):
+            clean_tags = [str(t).strip() for t in raw_tags if str(t).strip()]
+            if clean_tags:
+                rec["tags"] = clean_tags
 
         ctitle = canonical_title(title)
         dedup_key = (publisher, ctitle)

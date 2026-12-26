@@ -771,6 +771,51 @@ class StoreLinksTests(unittest.TestCase):
         self.assertEqual(merged[0]["yes24_id"], "12345")
         self.assertEqual(merged[0]["aladin_id"], "67890")
 
+    def test_merge_records_preserves_tags(self) -> None:
+        existing = [
+            {
+                "title": "파이썬 입문",
+                "publisher": "한빛미디어",
+                "url": _test_url("/books/py"),
+                "cover_url": _test_url("/py.jpg"),
+                "published": "2026.10",
+                "sort_date": "2026-10-01",
+                "year": 2026,
+                "discovered_at": "2026-12-22",
+                "aladin_id": "67890",
+                "tags": ["프로그래밍", "AI/머신러닝"],
+            },
+            {
+                "title": "데이터베이스 기초",
+                "publisher": "길벗",
+                "url": _test_url("/books/db"),
+                "cover_url": _test_url("/db.jpg"),
+                "published": "2026.09",
+                "sort_date": "2026-09-01",
+                "year": 2026,
+                "discovered_at": "2026-12-21",
+                "aladin_id": "11111",
+                "tags": ["데이터/DB"],
+            },
+        ]
+        incoming = [
+            {
+                "title": "파이썬 입문",
+                "publisher": "한빛미디어",
+                "url": _test_url("/books/py"),
+                "cover_url": _test_url("/py.jpg"),
+                "published": "2026.10",
+                "sort_date": "2026-10-01",
+                "year": 2026,
+                "discovered_at": "2026-12-23",
+                "aladin_id": "67890",
+            }
+        ]
+        merged = merge_records(existing, incoming, min_year=2022)
+        by_id = {r["aladin_id"]: r for r in merged}
+        self.assertEqual(by_id["67890"]["tags"], ["프로그래밍", "AI/머신러닝"])
+        self.assertEqual(by_id["11111"]["tags"], ["데이터/DB"])
+
     def test_repair_broken_covers_replaces_404_via_aladin_id(self) -> None:
         records = [
             {

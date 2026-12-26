@@ -782,6 +782,7 @@ def enrich_missing_details(
 
     if not targets:
         logger.info("상세 정보 보강 대상 없음.")
+        sync_archive_tags(archive_path=archive_path, details_dir=details_dir)
         return 0
 
     total = len(targets)
