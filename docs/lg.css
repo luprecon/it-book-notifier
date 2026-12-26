@@ -1810,6 +1810,8 @@ body.modal-open {
 }
 
 .modal-hero {
+  position: relative;
+  z-index: 2;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -1817,6 +1819,14 @@ body.modal-open {
   padding: var(--space-6) 64px var(--space-6) var(--space-6);
   background-color: var(--rail-bg);
   border-bottom: 1px solid var(--border-subtle);
+  transition: box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-hero.is-scrolled {
+  border-bottom-color: var(--border);
+  box-shadow: var(--shadow-header-scrolled),
+              0 4px 12px var(--cover-shadow-b);
 }
 
 @keyframes modalSlideNext {
@@ -2559,6 +2569,7 @@ body.modal-open {
   .book-row,
   .modal-backdrop,
   .modal-dialog,
+  .modal-hero,
   .modal-nav-btn,
   .cover-lightbox,
   .lightbox-img,

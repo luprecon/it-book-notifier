@@ -1060,7 +1060,17 @@ const elModalClose = document.getElementById("modal-close");
 const elModalPrev = document.getElementById("modal-prev");
 const elModalNext = document.getElementById("modal-next");
 const elModalHero = elModal.querySelector(".modal-hero");
+const elModalScroll = elModal.querySelector(".modal-scroll");
 const elModalBody = elModal.querySelector(".modal-body");
+
+function syncModalScrollShadow() {
+  if (!elModalHero || !elModalScroll) return;
+  elModalHero.classList.toggle("is-scrolled", elModalScroll.scrollTop > 4);
+}
+
+if (elModalScroll) {
+  elModalScroll.addEventListener("scroll", syncModalScrollShadow, { passive: true });
+}
 const elModalCover = document.getElementById("modal-cover");
 const elModalPub = document.getElementById("modal-pub");
 const elModalTitle = document.getElementById("modal-title");
@@ -1817,8 +1827,8 @@ async function openBookModal(book, triggerEl, isNav = false) {
   const wasClosed = elModal.hidden || !elModal.classList.contains("is-open");
   elModal.hidden = false;
   document.body.classList.add("modal-open");
-  const modalScroll = elModal.querySelector(".modal-scroll");
-  if (modalScroll) modalScroll.scrollTop = 0;
+  if (elModalScroll) elModalScroll.scrollTop = 0;
+  syncModalScrollShadow();
   if (wasClosed) {
     requestAnimationFrame(() => {
       elModal.classList.add("is-open");
