@@ -246,6 +246,12 @@ function createBookCard(book, index) {
   const frame = document.createElement("div");
   frame.className = "cover-frame";
 
+  const stage = document.createElement("div");
+  stage.className = "cover-stage";
+
+  const tilt = document.createElement("div");
+  tilt.className = "cover-tilt";
+
   if (book.cover_url) {
     const img = document.createElement("img");
     img.className = "cover-img";
@@ -260,20 +266,35 @@ function createBookCard(book, index) {
     const fitCover = () => {
       if (!img.naturalWidth || !img.naturalHeight) return;
       const ratio = img.naturalWidth / img.naturalHeight;
-      img.classList.toggle("is-portrait", ratio < 0.76);
-      img.classList.toggle("is-wide", ratio >= 0.76);
+      tilt.classList.toggle("is-portrait", ratio < 0.76);
+      tilt.classList.toggle("is-wide", ratio >= 0.76);
     };
     img.addEventListener("load", fitCover, { once: true });
     img.addEventListener("error", () => {
+      tilt.classList.remove("is-portrait", "is-wide");
+      tilt.classList.add("is-fallback");
       img.replaceWith(createFallbackCover(book));
     }, { once: true });
     if (img.complete && img.naturalWidth) {
       fitCover();
     }
-    frame.appendChild(img);
+    tilt.appendChild(img);
   } else {
-    frame.appendChild(createFallbackCover(book));
+    tilt.classList.add("is-fallback");
+    tilt.appendChild(createFallbackCover(book));
   }
+
+  const holo = document.createElement("span");
+  holo.className = "cover-holo";
+  holo.setAttribute("aria-hidden", "true");
+
+  const glare = document.createElement("span");
+  glare.className = "cover-glare";
+  glare.setAttribute("aria-hidden", "true");
+
+  tilt.append(holo, glare);
+  stage.appendChild(tilt);
+  frame.appendChild(stage);
 
   const meta = document.createElement("div");
   meta.className = "card-meta";
@@ -821,6 +842,7 @@ function render() {
   elGrid.hidden = state.view !== "grid" || filtered.length === 0;
   elList.hidden = state.view !== "list" || filtered.length === 0;
 
+  resetActiveTilt();
   elGrid.replaceChildren();
   elList.replaceChildren();
   appendNextBatch();
@@ -830,6 +852,87 @@ function render() {
     btn.setAttribute("aria-pressed", btn.dataset.view === state.view ? "true" : "false");
   }
 }
+
+/* Delegated 3D holographic cover tilt (Option 2: ±7.5° tilt + glare + subtle holo sheen) */
+const TILT_MAX_DEG = 7.5;
+let activeTiltCard = null;
+let activeTiltEl = null;
+let tiltRaf = 0;
+let latestTiltEvent = null;
+
+function resetActiveTilt() {
+  if (tiltRaf) {
+    cancelAnimationFrame(tiltRaf);
+    tiltRaf = 0;
+  }
+  latestTiltEvent = null;
+  if (activeTiltCard) {
+    activeTiltCard.classList.remove("is-tilting");
+  }
+  if (activeTiltEl) {
+    activeTiltEl.style.setProperty("--rx", "0deg");
+    activeTiltEl.style.setProperty("--ry", "0deg");
+    activeTiltEl.style.setProperty("--gx", "50%");
+    activeTiltEl.style.setProperty("--gy", "50%");
+    activeTiltEl.style.setProperty("--hx", "50%");
+    activeTiltEl.style.setProperty("--hy", "50%");
+    activeTiltEl.style.setProperty("--sx", "0px");
+    activeTiltEl.style.setProperty("--sy", "5px");
+  }
+  activeTiltCard = null;
+  activeTiltEl = null;
+}
+
+function updateTilt() {
+  tiltRaf = 0;
+  if (!latestTiltEvent || !activeTiltEl) return;
+  const rect = activeTiltEl.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const px = Math.min(1, Math.max(0, (latestTiltEvent.clientX - rect.left) / rect.width));
+  const py = Math.min(1, Math.max(0, (latestTiltEvent.clientY - rect.top) / rect.height));
+  const rx = (0.5 - py) * 2 * TILT_MAX_DEG;
+  const ry = (px - 0.5) * 2 * TILT_MAX_DEG;
+  const sx = (0.5 - px) * 14;
+  const sy = 5 + (0.5 - py) * 8;
+  const hx = 20 + px * 60;
+  const hy = 20 + py * 60;
+
+  activeTiltEl.style.setProperty("--rx", `${rx.toFixed(2)}deg`);
+  activeTiltEl.style.setProperty("--ry", `${ry.toFixed(2)}deg`);
+  activeTiltEl.style.setProperty("--gx", `${(px * 100).toFixed(1)}%`);
+  activeTiltEl.style.setProperty("--gy", `${(py * 100).toFixed(1)}%`);
+  activeTiltEl.style.setProperty("--hx", `${hx.toFixed(1)}%`);
+  activeTiltEl.style.setProperty("--hy", `${hy.toFixed(1)}%`);
+  activeTiltEl.style.setProperty("--sx", `${sx.toFixed(1)}px`);
+  activeTiltEl.style.setProperty("--sy", `${sy.toFixed(1)}px`);
+}
+
+elGrid.addEventListener("pointermove", (e) => {
+  if (e.pointerType === "touch") return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const card = e.target.closest(".book-card");
+  if (!card || !elGrid.contains(card)) {
+    resetActiveTilt();
+    return;
+  }
+  if (card !== activeTiltCard) {
+    resetActiveTilt();
+    activeTiltCard = card;
+    activeTiltEl = card.querySelector(".cover-tilt");
+    if (!activeTiltEl) {
+      activeTiltCard = null;
+      return;
+    }
+    activeTiltCard.classList.add("is-tilting");
+  }
+  latestTiltEvent = e;
+  if (!tiltRaf) {
+    tiltRaf = requestAnimationFrame(updateTilt);
+  }
+});
+
+elGrid.addEventListener("pointerleave", resetActiveTilt);
+elGrid.addEventListener("pointercancel", resetActiveTilt);
 
 const scrollObserver = new IntersectionObserver(
   (entries) => {
@@ -1628,6 +1731,7 @@ function renderModalToc(rawToc) {
 }
 
 async function openBookModal(book, triggerEl, isNav = false) {
+  resetActiveTilt();
   const token = ++modalRequestToken;
   clearTimeout(modalCloseTimer);
   if (!isNav) {

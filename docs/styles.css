@@ -839,38 +839,139 @@ body {
   background-color: var(--surface-subtle);
 }
 
-.cover-img {
+.cover-stage {
   position: absolute;
   inset: var(--cover-pad);
-  margin: auto;
-  max-width: calc(100% - (var(--cover-pad) * 2));
-  max-height: calc(100% - (var(--cover-pad) * 2));
-  width: auto;
-  height: auto;
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 750px;
+}
+
+.cover-tilt {
+  --rx: 0deg;
+  --ry: 0deg;
+  --gx: 50%;
+  --gy: 50%;
+  --hx: 50%;
+  --hy: 50%;
+  --sx: 0px;
+  --sy: 5px;
+  position: relative;
+  display: flex;
+  max-width: 100%;
+  max-height: 100%;
   border-radius: var(--radius-cover);
+  overflow: hidden;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  transform-origin: center center;
   box-shadow: 0 0 0 1px var(--cover-ring),
-              0 5px 14px var(--cover-shadow-a),
+              var(--sx) var(--sy) 14px var(--cover-shadow-a),
               0 1px 3px var(--cover-shadow-b);
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
-.cover-img.is-portrait {
-  height: calc(100% - (var(--cover-pad) * 2));
+.cover-tilt.is-portrait {
+  height: 100%;
   width: auto;
 }
 
-.cover-img.is-wide {
-  width: calc(100% - (var(--cover-pad) * 2));
+.cover-tilt.is-wide {
+  width: 100%;
   height: auto;
 }
 
-.book-card-main:hover .cover-img {
-  transform: translateY(-5px);
+.cover-tilt.is-fallback {
+  width: 100%;
+  height: 100%;
+}
+
+.cover-img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+}
+
+.cover-tilt.is-portrait .cover-img {
+  height: 100%;
+  width: auto;
+}
+
+.cover-tilt.is-wide .cover-img {
+  width: 100%;
+  height: auto;
+}
+
+.cover-glare,
+.cover-holo {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+}
+
+.cover-glare {
+  background: radial-gradient(
+    circle at var(--gx) var(--gy),
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.14) 24%,
+    rgba(255, 255, 255, 0) 62%
+  );
+  mix-blend-mode: soft-light;
+}
+
+.cover-holo {
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0) 0px,
+      rgba(255, 255, 255, 0.06) 2px,
+      rgba(255, 255, 255, 0) 4px
+    ),
+    linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0) 18%,
+      rgba(255, 118, 176, 0.55) 36%,
+      rgba(255, 224, 102, 0.55) 48%,
+      rgba(98, 228, 198, 0.55) 60%,
+      rgba(122, 168, 255, 0.55) 72%,
+      rgba(255, 255, 255, 0) 86%
+    );
+  background-size: 100% 100%, 240% 240%;
+  background-position: 0 0, var(--hx) var(--hy);
+  mix-blend-mode: color-dodge;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .cover-glare {
+  background: radial-gradient(
+    circle at var(--gx) var(--gy),
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(255, 255, 255, 0.08) 28%,
+    rgba(255, 255, 255, 0) 64%
+  );
+  mix-blend-mode: screen;
+}
+
+.book-card.is-tilting .cover-tilt {
+  transition: transform 60ms linear,
+              box-shadow 60ms linear;
   box-shadow: 0 0 0 1px var(--cover-ring),
-              0 12px 26px var(--cover-shadow-hover),
-              0 3px 6px var(--cover-shadow-b);
+              var(--sx) var(--sy) 24px var(--cover-shadow-hover),
+              0 3px 8px var(--cover-shadow-b);
+}
+
+.book-card.is-tilting .cover-glare {
+  opacity: 0.9;
+}
+
+.book-card.is-tilting .cover-holo {
+  opacity: 0.24;
 }
 
 .cover-fallback {
@@ -884,18 +985,17 @@ body {
   border-radius: var(--radius-cover);
   border: 1px solid var(--border-subtle);
   border-left: 4px solid var(--dot-color, var(--ink-primary));
-  box-shadow: 0 4px 12px var(--cover-shadow-a),
-              0 1px 3px var(--cover-shadow-b);
-  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .book-card-main:hover .cover-fallback {
-  transform: translateY(-5px);
-  box-shadow: 0 12px 26px var(--cover-shadow-hover),
-              0 3px 6px var(--cover-shadow-b);
   border-color: var(--border);
+}
+
+.modal-cover-wrap .cover-fallback {
+  aspect-ratio: 3 / 4;
+  box-shadow: 0 4px 12px var(--cover-shadow-a),
+              0 1px 3px var(--cover-shadow-b);
 }
 
 .cover-fallback-pub {
@@ -2390,7 +2490,9 @@ body.modal-open {
 @media (prefers-reduced-motion: reduce) {
   .site-header,
   .cover-frame,
-  .cover-img,
+  .cover-tilt,
+  .cover-glare,
+  .cover-holo,
   .cover-fallback,
   .card-title,
   .view-btn,
@@ -2427,8 +2529,6 @@ body.modal-open {
   .search-shortcut {
     transition: none;
   }
-  .book-card-main:hover .cover-img,
-  .book-card-main:hover .cover-fallback,
   .tag-pill:hover .facet-item-label,
   .pub-pill:hover .facet-item-label,
   .subtag-pill:hover .facet-item-label {
