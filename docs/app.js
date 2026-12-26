@@ -1086,6 +1086,83 @@ const elModalAuthorBio = document.getElementById("modal-author-bio");
 const elModalTocSection = document.getElementById("modal-toc-section");
 const elModalTocDetails = document.getElementById("modal-toc-details");
 const elModalToc = document.getElementById("modal-toc");
+
+const supportsNativeDetailsAnim =
+  typeof CSS !== "undefined" &&
+  typeof CSS.supports === "function" &&
+  CSS.supports("interpolate-size", "allow-keywords") &&
+  CSS.supports("selector(::details-content)");
+const detailsAnimations = new WeakMap();
+
+function resetDetailsAnimation(detailsEl) {
+  if (!detailsEl) return;
+  const anim = detailsAnimations.get(detailsEl);
+  if (anim) {
+    anim.cancel();
+    detailsAnimations.delete(detailsEl);
+  }
+  detailsEl.style.height = "";
+  detailsEl.style.overflow = "";
+}
+
+function bindDetailsAccordionFallback(detailsEl) {
+  if (supportsNativeDetailsAnim || !detailsEl) return;
+  const summary = detailsEl.querySelector("summary");
+  if (!summary) return;
+
+  summary.addEventListener("click", (e) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    e.preventDefault();
+
+    const prevAnim = detailsAnimations.get(detailsEl);
+    if (prevAnim) {
+      prevAnim.cancel();
+      detailsAnimations.delete(detailsEl);
+    }
+
+    const startHeight = detailsEl.offsetHeight;
+    detailsEl.style.overflow = "hidden";
+
+    if (detailsEl.open) {
+      const styles = getComputedStyle(detailsEl);
+      const endHeight =
+        summary.offsetHeight +
+        parseFloat(styles.paddingTop) +
+        parseFloat(styles.paddingBottom) +
+        parseFloat(styles.borderTopWidth) +
+        parseFloat(styles.borderBottomWidth);
+
+      const anim = detailsEl.animate(
+        { height: [`${startHeight}px`, `${endHeight}px`] },
+        { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+      );
+      detailsAnimations.set(detailsEl, anim);
+      anim.addEventListener("finish", () => {
+        detailsEl.open = false;
+        detailsEl.style.height = "";
+        detailsEl.style.overflow = "";
+        detailsAnimations.delete(detailsEl);
+      });
+    } else {
+      detailsEl.open = true;
+      const endHeight = detailsEl.offsetHeight;
+
+      const anim = detailsEl.animate(
+        { height: [`${startHeight}px`, `${endHeight}px`] },
+        { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+      );
+      detailsAnimations.set(detailsEl, anim);
+      anim.addEventListener("finish", () => {
+        detailsEl.style.height = "";
+        detailsEl.style.overflow = "";
+        detailsAnimations.delete(detailsEl);
+      });
+    }
+  });
+}
+
+bindDetailsAccordionFallback(elModalAuthorBioDetails);
+bindDetailsAccordionFallback(elModalTocDetails);
 const elModalNoDetail = document.getElementById("modal-no-detail");
 const elModalStores = document.getElementById("modal-stores");
 const elLightbox = document.getElementById("cover-lightbox");
@@ -1863,11 +1940,13 @@ async function openBookModal(book, triggerEl, isNav = false) {
     elModalDescSection.hidden = false;
   }
   if (hasAuthorBio) {
+    resetDetailsAnimation(elModalAuthorBioDetails);
     elModalAuthorBioDetails.open = false;
     elModalAuthorBioSection.hidden = false;
   }
   if (hasToc) {
     renderModalToc(detail.toc);
+    resetDetailsAnimation(elModalTocDetails);
     elModalTocDetails.open = false;
     elModalTocSection.hidden = false;
   }
