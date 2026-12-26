@@ -82,12 +82,10 @@
   --text-muted: light-dark(#6B6B6B, #A9A49C);
   --border: light-dark(#DCDCDC, #3D3934);
   --border-subtle: light-dark(#EAE6DF, #2D2A26);
-  --cover-mat: light-dark(#F0ECE4, #23211E);
-  --cover-mat-hover: light-dark(#E7E1D6, #2C2925);
-  --cover-ring: light-dark(rgba(17, 17, 17, 0.08), rgba(255, 255, 255, 0.1));
-  --cover-shadow-a: light-dark(rgba(17, 17, 17, 0.12), rgba(0, 0, 0, 0.48));
-  --cover-shadow-b: light-dark(rgba(17, 17, 17, 0.06), rgba(0, 0, 0, 0.28));
-  --cover-shadow-hover: light-dark(rgba(17, 17, 17, 0.2), rgba(0, 0, 0, 0.62));
+  --cover-ring: light-dark(rgba(17, 17, 17, 0.09), rgba(255, 255, 255, 0.12));
+  --cover-shadow-a: light-dark(rgba(17, 17, 17, 0.18), rgba(0, 0, 0, 0.58));
+  --cover-shadow-b: light-dark(rgba(17, 17, 17, 0.08), rgba(0, 0, 0, 0.34));
+  --cover-shadow-hover: light-dark(rgba(17, 17, 17, 0.24), rgba(0, 0, 0, 0.7));
   --header-shadow-color: light-dark(rgba(17, 17, 17, 0.05), rgba(0, 0, 0, 0.36));
   --shadow-header-scrolled: 0 2px 14px var(--header-shadow-color);
 
@@ -805,7 +803,7 @@ body {
   background: none;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
   color: inherit;
   font: inherit;
   text-align: left;
@@ -834,27 +832,18 @@ body {
   outline-offset: 2px;
 }
 
-/* Warm Gray Cover Mat (existing crisp 2px geometry) + 3D Holographic Tilt */
+/* Transparent 17:22 Cover Slot (Centered crisp 2px book + 3D Holographic Tilt) */
 .cover-frame {
-  --cover-pad: 6px;
+  --cover-pad: 0px;
   position: relative;
   width: 100%;
   aspect-ratio: 17 / 22;
   flex-shrink: 0;
-  padding: var(--cover-pad);
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--cover-mat);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-cover);
-  transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
-              background-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.book-card-main:hover .cover-frame {
-  background-color: var(--cover-mat-hover);
-  border-color: var(--border);
+  background: transparent;
+  border: 0;
 }
 
 .cover-stage {
@@ -874,7 +863,7 @@ body {
   --hx: 50%;
   --hy: 50%;
   --sx: 0px;
-  --sy: 5px;
+  --sy: 6px;
   position: relative;
   display: flex;
   max-width: 100%;
@@ -884,8 +873,8 @@ body {
   transform: rotateX(var(--rx)) rotateY(var(--ry));
   transform-origin: center center;
   box-shadow: 0 0 0 1px var(--cover-ring),
-              var(--sx) var(--sy) 14px var(--cover-shadow-a),
-              0 1px 3px var(--cover-shadow-b);
+              var(--sx) var(--sy) 20px var(--cover-shadow-a),
+              0 2px 6px var(--cover-shadow-b);
   transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
               box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
@@ -980,7 +969,7 @@ body {
   transition: transform 60ms linear,
               box-shadow 60ms linear;
   box-shadow: 0 0 0 1px var(--cover-ring),
-              var(--sx) var(--sy) 24px var(--cover-shadow-hover),
+              var(--sx) var(--sy) 26px var(--cover-shadow-hover),
               0 3px 8px var(--cover-shadow-b);
 }
 
@@ -1662,9 +1651,6 @@ body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: 14px;
     row-gap: 22px;
-  }
-  .cover-frame {
-    --cover-pad: 4px;
   }
   .book-row-link {
     padding: 11px 14px;
@@ -2561,7 +2547,6 @@ body.modal-open {
 
 @media (prefers-reduced-motion: reduce) {
   .site-header,
-  .cover-frame,
   .cover-tilt,
   .cover-glare,
   .cover-holo,
