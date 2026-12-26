@@ -56,6 +56,9 @@ const elPublisherFilters = document.getElementById("publisher-filters");
 const elTagFilters = document.getElementById("tag-filters");
 const elSubtagMobileSection = document.getElementById("subtag-mobile-section");
 const elSubtagFiltersMobile = document.getElementById("subtag-filters-mobile");
+const elClearPeriod = document.getElementById("clear-period");
+const elClearTag = document.getElementById("clear-tag");
+const elClearPublisher = document.getElementById("clear-publisher");
 const elResultMeta = document.getElementById("result-meta");
 const elResultCount = document.getElementById("result-count");
 const elResetFilters = document.getElementById("reset-filters");
@@ -352,6 +355,7 @@ function createBookRow(book) {
 function renderPeriodTabs() {
   const frag = document.createDocumentFragment();
   for (const period of state.periods) {
+    if (period === "전체") continue;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "period-tab";
@@ -373,21 +377,6 @@ function renderPeriodTabs() {
 function renderPublisherBar() {
   const frag = document.createDocumentFragment();
 
-  const allBtn = document.createElement("button");
-  allBtn.type = "button";
-  allBtn.className = "pub-pill";
-  allBtn.setAttribute("role", "radio");
-  allBtn.dataset.publisher = "전체";
-  allBtn.setAttribute("aria-checked", state.publisher === "전체" ? "true" : "false");
-  allBtn.textContent = "전체";
-  allBtn.addEventListener("click", () => {
-    if (state.publisher === "전체") return;
-    state.publisher = "전체";
-    render();
-    scrollToTopInstant();
-  });
-  frag.appendChild(allBtn);
-
   for (const pub of state.publishers) {
     const btn = document.createElement("button");
     btn.type = "button";
@@ -402,6 +391,7 @@ function renderPublisherBar() {
     dot.setAttribute("aria-hidden", "true");
 
     const name = document.createElement("span");
+    name.className = "facet-item-label";
     name.textContent = pub;
 
     btn.append(dot, name);
@@ -419,28 +409,13 @@ function renderPublisherBar() {
 function renderTagBar() {
   const frag = document.createDocumentFragment();
 
-  const allBtn = document.createElement("button");
-  allBtn.type = "button";
-  allBtn.className = "tag-pill";
-  allBtn.setAttribute("role", "radio");
-  allBtn.dataset.tag = "전체";
-  allBtn.setAttribute("aria-checked", state.tag === "전체" ? "true" : "false");
-  allBtn.textContent = "전체";
-  allBtn.addEventListener("click", () => {
-    if (state.tag === "전체" && state.subtag === "전체") return;
-    state.tag = "전체";
-    state.subtag = "전체";
-    render();
-    scrollToTopInstant();
-  });
-  frag.appendChild(allBtn);
-
   for (const tag of state.tags) {
     const subs = Array.isArray(state.subtags[tag]) ? state.subtags[tag] : [];
+    const isExpanded = state.tag === tag && subs.length > 0;
     const group = document.createElement("div");
     group.className = "tag-group";
     group.dataset.tag = tag;
-    if (state.tag === tag && subs.length > 0) {
+    if (isExpanded) {
       group.classList.add("is-expanded");
     }
 
@@ -455,6 +430,7 @@ function renderTagBar() {
     }
 
     const labelSpan = document.createElement("span");
+    labelSpan.className = "facet-item-label";
     labelSpan.textContent = tag;
     btn.appendChild(labelSpan);
 
@@ -479,6 +455,13 @@ function renderTagBar() {
     group.appendChild(btn);
 
     if (subs.length > 0) {
+      const collapse = document.createElement("div");
+      collapse.className = "subtag-collapse";
+      collapse.inert = !isExpanded;
+
+      const collapseInner = document.createElement("div");
+      collapseInner.className = "subtag-collapse-inner";
+
       const subList = document.createElement("div");
       subList.className = "subtag-list";
       subList.setAttribute("role", "radiogroup");
@@ -495,7 +478,10 @@ function renderTagBar() {
           "aria-checked",
           state.tag === tag && state.subtag === sub ? "true" : "false"
         );
-        subBtn.textContent = sub;
+        const subLabel = document.createElement("span");
+        subLabel.className = "facet-item-label";
+        subLabel.textContent = sub;
+        subBtn.appendChild(subLabel);
         subBtn.addEventListener("click", () => {
           if (state.tag === tag && state.subtag === sub) return;
           state.tag = tag;
@@ -505,7 +491,9 @@ function renderTagBar() {
         });
         subList.appendChild(subBtn);
       }
-      group.appendChild(subList);
+      collapseInner.appendChild(subList);
+      collapse.appendChild(collapseInner);
+      group.appendChild(collapse);
     }
 
     frag.appendChild(group);
@@ -565,7 +553,12 @@ function syncFilterButtons() {
     }
   }
   for (const grp of elTagFilters.querySelectorAll(".tag-group")) {
-    grp.classList.toggle("is-expanded", grp.dataset.tag === state.tag);
+    const isExpanded = grp.dataset.tag === state.tag;
+    grp.classList.toggle("is-expanded", isExpanded);
+    const collapse = grp.querySelector(".subtag-collapse");
+    if (collapse) {
+      collapse.inert = !isExpanded;
+    }
   }
   for (const btn of elTagFilters.querySelectorAll(".subtag-pill")) {
     btn.setAttribute(
@@ -573,6 +566,9 @@ function syncFilterButtons() {
       btn.dataset.tag === state.tag && btn.dataset.subtag === state.subtag ? "true" : "false"
     );
   }
+  if (elClearPeriod) elClearPeriod.hidden = state.period === "전체";
+  if (elClearTag) elClearTag.hidden = state.tag === "전체";
+  if (elClearPublisher) elClearPublisher.hidden = state.publisher === "전체";
   renderMobileSubtagBar();
 }
 
@@ -1836,6 +1832,34 @@ elBrandHome.addEventListener("click", (e) => {
 });
 
 elResetFilters.addEventListener("click", () => resetFilters(false));
+
+if (elClearPeriod) {
+  elClearPeriod.addEventListener("click", () => {
+    if (state.period === "전체") return;
+    state.period = "전체";
+    render();
+    scrollToTopInstant();
+  });
+}
+
+if (elClearTag) {
+  elClearTag.addEventListener("click", () => {
+    if (state.tag === "전체" && state.subtag === "전체") return;
+    state.tag = "전체";
+    state.subtag = "전체";
+    render();
+    scrollToTopInstant();
+  });
+}
+
+if (elClearPublisher) {
+  elClearPublisher.addEventListener("click", () => {
+    if (state.publisher === "전체") return;
+    state.publisher = "전체";
+    render();
+    scrollToTopInstant();
+  });
+}
 
 async function init() {
   try {

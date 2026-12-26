@@ -62,6 +62,7 @@
   /* Shapes */
   --radius-cover: 2px;
   --radius-control: 4px;
+  --radius-rail-item: 6px;
   --radius-dialog: 6px;
   --radius-pill: 9999px;
 
@@ -139,6 +140,12 @@ body {
   background-color: var(--bg);
   color: var(--text);
   overflow-x: clip;
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
 }
 
 body {
@@ -452,9 +459,17 @@ body {
   border-top: 1px solid var(--border-subtle);
 }
 
+.facet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 8px;
+}
+
 .facet-heading {
   margin: 0;
-  padding: 0 8px;
+  padding: 0;
   font-family: var(--font-display);
   font-size: var(--text-sm);
   font-weight: 700;
@@ -462,18 +477,38 @@ body {
   color: var(--text-muted);
 }
 
-/* Period facet: crisp 2-column architectural grid */
+.facet-clear-btn {
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms ease-out, color 140ms ease-out;
+}
+
+.facet-clear-btn:hover {
+  background-color: var(--surface);
+  color: var(--ink-primary);
+}
+
+/* Period facet: crisp 3x2 balanced grid */
 .period-tabs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 3px;
+  gap: 5px;
 }
 
 .period-tab {
   width: 100%;
-  padding: 4px 8px;
+  padding: 6px 8px;
   border: 1px solid transparent;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-rail-item);
   background-color: transparent;
   color: var(--text-muted);
   font-family: var(--font-body);
@@ -484,10 +519,6 @@ body {
   cursor: pointer;
   white-space: nowrap;
   transition: background-color 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out;
-}
-
-.period-tab:first-child {
-  grid-column: 1 / -1;
 }
 
 .period-tab:hover {
@@ -506,7 +537,7 @@ body {
 .publisher-bar {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
 }
 
 .tag-group {
@@ -518,6 +549,14 @@ body {
   justify-content: space-between;
 }
 
+.facet-item-label {
+  display: inline-block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 .tag-chevron {
   width: 6px;
   height: 6px;
@@ -527,7 +566,7 @@ body {
   border-bottom: 1.5px solid currentColor;
   transform: rotate(-45deg);
   opacity: 0.5;
-  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease-out;
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease-out;
 }
 
 .tag-group.is-expanded .tag-chevron {
@@ -535,24 +574,40 @@ body {
   opacity: 0.85;
 }
 
-.subtag-list {
-  display: none;
+.subtag-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 180ms ease-out;
 }
 
-.tag-group.is-expanded > .subtag-list {
+.tag-group.is-expanded > .subtag-collapse {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.subtag-collapse-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.subtag-list {
   display: flex;
   flex-direction: column;
-  gap: 1px;
-  margin: 2px 0 4px 12px;
+  gap: 2px;
+  margin: 4px 0 6px 12px;
   padding-left: 10px;
-  border-left: 1px solid var(--border-subtle);
+  border-left: 1.5px solid var(--border-subtle);
 }
 
 .subtag-pill {
   width: 100%;
-  padding: 4px 8px;
+  display: flex;
+  align-items: center;
+  padding: 5px 9px;
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-rail-item);
   background: transparent;
   color: var(--text-muted);
   font-family: var(--font-body);
@@ -561,8 +616,6 @@ body {
   text-align: left;
   cursor: pointer;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   transition: background-color 140ms ease-out, color 140ms ease-out;
 }
 
@@ -583,9 +636,9 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 10px;
+  padding: 6px 10px;
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-rail-item);
   background-color: transparent;
   color: var(--text);
   font-family: var(--font-body);
@@ -603,6 +656,14 @@ body {
   background-color: var(--surface);
 }
 
+@media (hover: hover) {
+  .tag-pill:hover .facet-item-label,
+  .pub-pill:hover .facet-item-label,
+  .subtag-pill:hover .facet-item-label {
+    transform: translateX(2px);
+  }
+}
+
 .tag-pill[aria-checked="true"],
 .pub-pill[aria-checked="true"] {
   background-color: var(--accent-soft);
@@ -616,20 +677,30 @@ body {
   font-weight: 600;
 }
 
-.tag-pill--parent.is-sub-active[aria-checked="true"]::before {
-  display: none;
+.tag-pill::before,
+.pub-pill::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 2px;
+  background-color: var(--ink-primary);
+  opacity: 0;
+  transform: scaleY(0.35);
+  transition: opacity 160ms ease-out, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tag-pill[aria-checked="true"]::before,
 .pub-pill[aria-checked="true"]::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 6px;
-  bottom: 6px;
-  width: 3px;
-  border-radius: 2px;
-  background-color: var(--ink-primary);
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.tag-pill--parent.is-sub-active[aria-checked="true"]::before {
+  opacity: 0;
+  transform: scaleY(0.35);
 }
 
 .pub-dot {
@@ -661,7 +732,7 @@ body {
   gap: var(--space-2);
   margin-top: 4px;
   padding: 7px 10px;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-rail-item);
   background-color: var(--surface);
   border: 1px solid var(--border-subtle);
   font-size: var(--text-sm);
@@ -739,6 +810,7 @@ body {
 .tag-pill:focus-visible,
 .subtag-pill:focus-visible,
 .subtag-mobile-pill:focus-visible,
+.facet-clear-btn:focus-visible,
 .reset-link:focus-visible,
 .scroll-top-btn:focus-visible {
   outline: 2px solid var(--ink-primary);
@@ -1258,9 +1330,10 @@ body {
     height: 100%;
     overflow-y: auto;
     overscroll-behavior-y: contain;
-    scrollbar-gutter: stable;
-    scrollbar-width: thin;
-    scrollbar-color: var(--border) transparent;
+    scrollbar-width: none;
+  }
+  .main-scroll::-webkit-scrollbar {
+    display: none;
   }
 }
 
@@ -1325,10 +1398,21 @@ body {
     padding-top: 0;
     border-top: 0;
   }
-  .facet-heading {
-    width: 54px;
+  .facet-head {
+    width: 58px;
     flex-shrink: 0;
     padding: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+  .facet-heading {
+    width: auto;
+    padding: 0;
+  }
+  .facet-clear-btn {
+    padding: 1px 4px;
+    margin-left: -4px;
   }
   .period-tabs,
   .tag-bar,
@@ -1356,6 +1440,7 @@ body {
   .tag-group {
     display: contents;
   }
+  .tag-group > .subtag-collapse,
   .tag-group > .subtag-list,
   .tag-chevron {
     display: none !important;
@@ -1384,8 +1469,8 @@ body {
     color: var(--ink-on-primary);
     font-weight: 600;
   }
-  .tag-pill[aria-checked="true"]::before,
-  .pub-pill[aria-checked="true"]::before {
+  .tag-pill::before,
+  .pub-pill::before {
     display: none;
   }
   .tag-pill[aria-checked="true"],
@@ -1789,9 +1874,11 @@ body.modal-open {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-gutter: stable;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border) transparent;
+  scrollbar-width: none;
+}
+
+.modal-scroll::-webkit-scrollbar {
+  display: none;
 }
 
 .modal-body {
@@ -2130,10 +2217,6 @@ body.modal-open {
   padding: 14px var(--space-6);
   border-top: 1px solid var(--border-subtle);
   background-color: var(--surface);
-  overflow-y: auto;
-  scrollbar-gutter: stable;
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
 }
 
 .modal-store-btn {
@@ -2316,7 +2399,12 @@ body.modal-open {
   .period-tab,
   .pub-pill,
   .tag-pill,
+  .tag-pill::before,
+  .pub-pill::before,
+  .facet-item-label,
+  .facet-clear-btn,
   .tag-chevron,
+  .subtag-collapse,
   .subtag-pill,
   .subtag-mobile-pill,
   .modal-tag-btn,
@@ -2340,7 +2428,10 @@ body.modal-open {
     transition: none;
   }
   .book-card-main:hover .cover-img,
-  .book-card-main:hover .cover-fallback {
+  .book-card-main:hover .cover-fallback,
+  .tag-pill:hover .facet-item-label,
+  .pub-pill:hover .facet-item-label,
+  .subtag-pill:hover .facet-item-label {
     transform: none;
   }
   .modal-hero.is-nav-next,
