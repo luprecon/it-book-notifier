@@ -35,10 +35,12 @@ const state = {
   activeBookIndex: -1,
   publishers: [],
   tags: [],
+  subtags: {},
   periods: ["전체"],
   period: "전체",
   publisher: "전체",
   tag: "전체",
+  subtag: "전체",
   query: "",
   sort: "latest",
   view: "grid",
@@ -52,6 +54,8 @@ const elSortSelect = document.getElementById("sort-select");
 const elPeriodFilters = document.getElementById("period-filters");
 const elPublisherFilters = document.getElementById("publisher-filters");
 const elTagFilters = document.getElementById("tag-filters");
+const elSubtagMobileSection = document.getElementById("subtag-mobile-section");
+const elSubtagFiltersMobile = document.getElementById("subtag-filters-mobile");
 const elResultMeta = document.getElementById("result-meta");
 const elResultCount = document.getElementById("result-count");
 const elResetFilters = document.getElementById("reset-filters");
@@ -110,6 +114,15 @@ function readStateFromUrl() {
   if (tag && state.tags.includes(tag)) {
     state.tag = tag;
   }
+  const sub = params.get("sub");
+  if (
+    sub &&
+    state.tag !== "전체" &&
+    Array.isArray(state.subtags[state.tag]) &&
+    state.subtags[state.tag].includes(sub)
+  ) {
+    state.subtag = sub;
+  }
   const q = params.get("q");
   if (q) {
     state.query = q;
@@ -131,6 +144,7 @@ function syncUrlFromState() {
   if (state.period !== "전체") params.set("year", state.period);
   if (state.publisher !== "전체") params.set("pub", state.publisher);
   if (state.tag !== "전체") params.set("tag", state.tag);
+  if (state.tag !== "전체" && state.subtag !== "전체") params.set("sub", state.subtag);
   const trimmedQ = state.query.trim();
   if (trimmedQ) params.set("q", trimmedQ);
   if (state.sort !== "latest") params.set("sort", state.sort);
@@ -404,24 +418,132 @@ function renderPublisherBar() {
 
 function renderTagBar() {
   const frag = document.createDocumentFragment();
-  const options = ["전체", ...state.tags];
-  for (const tag of options) {
+
+  const allBtn = document.createElement("button");
+  allBtn.type = "button";
+  allBtn.className = "tag-pill";
+  allBtn.setAttribute("role", "radio");
+  allBtn.dataset.tag = "전체";
+  allBtn.setAttribute("aria-checked", state.tag === "전체" ? "true" : "false");
+  allBtn.textContent = "전체";
+  allBtn.addEventListener("click", () => {
+    if (state.tag === "전체" && state.subtag === "전체") return;
+    state.tag = "전체";
+    state.subtag = "전체";
+    render();
+    scrollToTopInstant();
+  });
+  frag.appendChild(allBtn);
+
+  for (const tag of state.tags) {
+    const subs = Array.isArray(state.subtags[tag]) ? state.subtags[tag] : [];
+    const group = document.createElement("div");
+    group.className = "tag-group";
+    group.dataset.tag = tag;
+    if (state.tag === tag && subs.length > 0) {
+      group.classList.add("is-expanded");
+    }
+
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "tag-pill";
+    btn.className = subs.length > 0 ? "tag-pill tag-pill--parent" : "tag-pill";
     btn.setAttribute("role", "radio");
     btn.dataset.tag = tag;
     btn.setAttribute("aria-checked", state.tag === tag ? "true" : "false");
-    btn.textContent = tag;
+    if (subs.length > 0) {
+      btn.setAttribute("aria-expanded", state.tag === tag ? "true" : "false");
+    }
+
+    const labelSpan = document.createElement("span");
+    labelSpan.textContent = tag;
+    btn.appendChild(labelSpan);
+
+    if (subs.length > 0) {
+      const chevron = document.createElement("span");
+      chevron.className = "tag-chevron";
+      chevron.setAttribute("aria-hidden", "true");
+      btn.appendChild(chevron);
+    }
+
     btn.addEventListener("click", () => {
-      if (state.tag === tag) return;
-      state.tag = tag;
+      if (state.tag === tag) {
+        if (state.subtag === "전체") return;
+        state.subtag = "전체";
+      } else {
+        state.tag = tag;
+        state.subtag = "전체";
+      }
+      render();
+      scrollToTopInstant();
+    });
+    group.appendChild(btn);
+
+    if (subs.length > 0) {
+      const subList = document.createElement("div");
+      subList.className = "subtag-list";
+      subList.setAttribute("role", "radiogroup");
+      subList.setAttribute("aria-label", `${tag} 세부 주제`);
+
+      for (const sub of subs) {
+        const subBtn = document.createElement("button");
+        subBtn.type = "button";
+        subBtn.className = "subtag-pill";
+        subBtn.setAttribute("role", "radio");
+        subBtn.dataset.tag = tag;
+        subBtn.dataset.subtag = sub;
+        subBtn.setAttribute(
+          "aria-checked",
+          state.tag === tag && state.subtag === sub ? "true" : "false"
+        );
+        subBtn.textContent = sub;
+        subBtn.addEventListener("click", () => {
+          if (state.tag === tag && state.subtag === sub) return;
+          state.tag = tag;
+          state.subtag = sub;
+          render();
+          scrollToTopInstant();
+        });
+        subList.appendChild(subBtn);
+      }
+      group.appendChild(subList);
+    }
+
+    frag.appendChild(group);
+  }
+  elTagFilters.replaceChildren(frag);
+}
+
+function renderMobileSubtagBar() {
+  if (!elSubtagMobileSection || !elSubtagFiltersMobile) return;
+  const subs =
+    state.tag !== "전체" && Array.isArray(state.subtags[state.tag])
+      ? state.subtags[state.tag]
+      : [];
+  if (subs.length === 0) {
+    elSubtagFiltersMobile.replaceChildren();
+    elSubtagMobileSection.hidden = true;
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+  for (const sub of ["전체", ...subs]) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "subtag-mobile-pill";
+    btn.setAttribute("role", "radio");
+    btn.dataset.subtag = sub;
+    btn.setAttribute("aria-checked", state.subtag === sub ? "true" : "false");
+    btn.textContent = sub;
+    btn.addEventListener("click", () => {
+      if (state.subtag === sub) return;
+      state.subtag = sub;
       render();
       scrollToTopInstant();
     });
     frag.appendChild(btn);
   }
-  elTagFilters.replaceChildren(frag);
+  elSubtagFiltersMobile.replaceChildren(frag);
+  elSubtagMobileSection.hidden = false;
 }
 
 function syncFilterButtons() {
@@ -432,8 +554,26 @@ function syncFilterButtons() {
     btn.setAttribute("aria-checked", btn.dataset.publisher === state.publisher ? "true" : "false");
   }
   for (const btn of elTagFilters.querySelectorAll(".tag-pill")) {
-    btn.setAttribute("aria-checked", btn.dataset.tag === state.tag ? "true" : "false");
+    const isActive = btn.dataset.tag === state.tag;
+    btn.setAttribute("aria-checked", isActive ? "true" : "false");
+    btn.classList.toggle(
+      "is-sub-active",
+      isActive && btn.classList.contains("tag-pill--parent") && state.subtag !== "전체"
+    );
+    if (btn.hasAttribute("aria-expanded")) {
+      btn.setAttribute("aria-expanded", isActive ? "true" : "false");
+    }
   }
+  for (const grp of elTagFilters.querySelectorAll(".tag-group")) {
+    grp.classList.toggle("is-expanded", grp.dataset.tag === state.tag);
+  }
+  for (const btn of elTagFilters.querySelectorAll(".subtag-pill")) {
+    btn.setAttribute(
+      "aria-checked",
+      btn.dataset.tag === state.tag && btn.dataset.subtag === state.subtag ? "true" : "false"
+    );
+  }
+  renderMobileSubtagBar();
 }
 
 function createMonthDivider(group, isList) {
@@ -642,7 +782,12 @@ function render() {
       ? pubFiltered
       : pubFiltered.filter((b) => Array.isArray(b.tags) && b.tags.includes(state.tag));
 
-  const filtered = sortBooks(tagFiltered);
+  const subFiltered =
+    state.tag === "전체" || state.subtag === "전체"
+      ? tagFiltered
+      : tagFiltered.filter((b) => b.sub_tag === state.subtag);
+
+  const filtered = sortBooks(subFiltered);
 
   const monthCounts = new Map();
   const months = [];
@@ -664,6 +809,7 @@ function render() {
     state.period !== "전체" ||
     state.publisher !== "전체" ||
     state.tag !== "전체" ||
+    state.subtag !== "전체" ||
     queryLower.length > 0 ||
     state.sort !== "latest";
 
@@ -1535,19 +1681,20 @@ async function openBookModal(book, triggerEl, isNav = false) {
   elModalAuthors.hidden = true;
   elModalTags.replaceChildren();
   if (Array.isArray(book.tags) && book.tags.length > 0) {
-    for (const tag of book.tags) {
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "modal-tag-btn";
-      chip.textContent = tag;
-      chip.addEventListener("click", () => {
-        state.tag = tag;
-        closeBookModal();
-        render();
-        scrollToTopInstant();
-      });
-      elModalTags.appendChild(chip);
-    }
+    const primaryTag = book.tags[0];
+    const subTag = book.sub_tag || "";
+    const chip = document.createElement("button");
+    chip.type = "button";
+    chip.className = "modal-tag-btn";
+    chip.textContent = subTag ? `${primaryTag} · ${subTag}` : primaryTag;
+    chip.addEventListener("click", () => {
+      state.tag = primaryTag;
+      state.subtag = subTag || "전체";
+      closeBookModal();
+      render();
+      scrollToTopInstant();
+    });
+    elModalTags.appendChild(chip);
     elModalTags.hidden = false;
   } else {
     elModalTags.hidden = true;
@@ -1668,6 +1815,7 @@ function resetFilters(resetView = false) {
   state.period = "전체";
   state.publisher = "전체";
   state.tag = "전체";
+  state.subtag = "전체";
   state.query = "";
   state.sort = "latest";
   if (resetView) {
@@ -1720,6 +1868,8 @@ async function init() {
       ? [...data.publishers].sort((a, b) => a.localeCompare(b, "ko"))
       : [];
     state.tags = Array.isArray(data.tags) ? [...data.tags] : [];
+    state.subtags =
+      data.subtags && typeof data.subtags === "object" ? data.subtags : {};
     readStateFromUrl();
     elError.hidden = true;
     renderPeriodTabs();
