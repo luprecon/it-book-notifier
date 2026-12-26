@@ -400,7 +400,7 @@ SUBTAG_ORDER: Dict[str, Tuple[str, ...]] = {
 
 # 알라딘 공식 주제 분류(#ulCategory) 경로 → 9개 대분류 그룹 매핑 규칙 (우선순위 순)
 _CATEGORY_TAG_RULES: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
-    ("인공지능", ("인공지능", "딥러닝", "머신러닝", "신경망")),
+    ("인공지능", ("인공지능", "바이브코딩", "딥러닝", "머신러닝", "신경망")),
     ("데이터 · DB", ("데이터베이스", "빅데이터", "데이터 분석", "데이터분석", "데이터 과학", "데이터자격", "통계")),
     (
         "인프라 · 보안",
@@ -474,6 +474,50 @@ _CATEGORY_TAG_RULES: Tuple[Tuple[str, Tuple[str, ...]], ...] = (
     ),
 )
 
+# 상위 경로("PC/게임/디지털 카메라" 등) 오탐 방지를 위해 마지막 리프 세그먼트가 정확히 일치할 때만 매칭할 키워드
+_EXACT_LEAF_KEYWORDS: Tuple[str, ...] = ("게임", "디지털 카메라")
+
+# 알라딘의 포괄(catch-all) 분류 경로 — 구체 분류가 함께 존재하면 Pass 1에서 건너뛰고 Pass 2 폴백으로만 사용
+_GENERIC_CATCHALL_PATHS: Tuple[str, ...] = (
+    "프로그래밍 기초/개발 방법론",
+    "프로그래밍 언어 기타",
+    "초보자를 위한 컴퓨터 책",
+    "신규 자격증/자격증 기타",
+)
+
+_CLOUD_INFRA_TITLE_KEYWORDS: Tuple[str, ...] = (
+    "aws",
+    "도커",
+    "docker",
+    "쿠버네티스",
+    "kubernetes",
+    "테라폼",
+    "devops",
+    "클라우드",
+)
+
+_AI_CODING_AGENT_TITLE_KEYWORDS: Tuple[str, ...] = (
+    "바이브 코딩",
+    "바이브코딩",
+    "클로드 코드",
+    "claude code",
+    "ai 에이전트",
+)
+
+_AI_STRONG_TITLE_KEYWORDS: Tuple[str, ...] = (
+    "ai",
+    "인공지능",
+    "llm",
+    "gpt",
+    "클로드",
+    "claude",
+    "바이브",
+    "에이전트",
+    "생성형",
+    "딥러닝",
+    "머신러닝",
+)
+
 
 def _strip_category_prefix(raw: str) -> str:
     cat = str(raw or "").strip()
@@ -483,23 +527,85 @@ def _strip_category_prefix(raw: str) -> str:
     return " > ".join(parts[2:]) if len(parts) >= 3 else cat
 
 
+def _is_generic_catchall_path(target: str) -> bool:
+    return any(generic in target for generic in _GENERIC_CATCHALL_PATHS)
+
+
+def _match_category_tag(target: str) -> Optional[str]:
+    leaf = target.split(">")[-1].strip()
+    for tag, keywords in _CATEGORY_TAG_RULES:
+        for kw in keywords:
+            if kw in _EXACT_LEAF_KEYWORDS:
+                if leaf == kw:
+                    return tag
+            elif kw == "네트워크":
+                if kw in target and "네트워크 마케팅" not in target:
+                    return tag
+            elif kw in target:
+                return tag
+    return None
+
+
 def map_categories_to_tags(categories: Iterable[str], max_tags: int = 1) -> List[str]:
-    """알라딘 공식 분류 경로 목록을 대표 대분류 태그(기본 1개, 최대 max_tags개)로 그룹화."""
+    """알라딘 공식 분류 경로 목록을 대표 대분류 태그(기본 1개, 최대 max_tags개)로 그룹화.
+
+    Pass 1에서는 포괄(catch-all) 경로를 건너뛰어 구체 분류를 우선 선택하고,
+    Pass 1에서 아무것도 매칭되지 않은 경우에만 Pass 2에서 포괄 경로를 폴백으로 사용한다.
+    """
+    targets = [t for t in (_strip_category_prefix(raw) for raw in (categories or ())) if t]
     tags: List[str] = []
-    for raw in categories or ():
-        target = _strip_category_prefix(raw)
-        if not target:
+
+    for target in targets:
+        if _is_generic_catchall_path(target):
             continue
-        for tag, keywords in _CATEGORY_TAG_RULES:
-            if any(kw in target for kw in keywords):
-                if tag not in tags:
-                    tags.append(tag)
-                break
+        tag = _match_category_tag(target)
+        if tag and tag not in tags:
+            tags.append(tag)
         if len(tags) >= max_tags:
-            break
+            return tags
+
+    if not tags:
+        for target in targets:
+            if not _is_generic_catchall_path(target):
+                continue
+            tag = _match_category_tag(target)
+            if tag and tag not in tags:
+                tags.append(tag)
+            if len(tags) >= max_tags:
+                return tags
+
     if not tags:
         return ["기타 · 교양"]
     return tags
+
+
+def _classify_programming_subtag(title_lower: str, all_c: str) -> str:
+    if "파이썬" in title_lower or "python" in title_lower or "파이썬" in all_c:
+        return "Python"
+    if (
+        ("자바" in title_lower and "자바스크립트" not in title_lower)
+        or "java" in title_lower.replace("javascript", "")
+        or "스프링" in title_lower
+        or ("자바" in all_c and "자바스크립트" not in all_c)
+    ):
+        return "Java"
+    if any(k in title_lower for k in ("c#", "닷넷", ".net")) or "> C#" in all_c:
+        return "C# · .NET"
+    if any(k in title_lower for k in ("러스트", "rust")):
+        return "Rust"
+    if (
+        any(k in title_lower for k in ("c++", "c언어", "c 언어", "c로 ", "c 프로"))
+        or "> C++" in all_c
+        or all_c.endswith("> C")
+        or "> C |" in all_c
+    ):
+        return "C · C++"
+    if any(
+        k in title_lower
+        for k in ("go ", "go언어", "고랭", "golang", "코틀린", "kotlin", "스위프트", "타입스크립트", "자바스크립트", "스크래치", "엔트리")
+    ):
+        return "기타 언어"
+    return "개발 입문 · 방법론"
 
 
 def classify_book_topic(title: str, categories: Iterable[str]) -> Tuple[str, str]:
@@ -509,12 +615,30 @@ def classify_book_topic(title: str, categories: Iterable[str]) -> Tuple[str, str
     t = (title or "").lower()
     sub_paths = [p for p in (_strip_category_prefix(c) for c in cats) if p]
     all_c = " | ".join(sub_paths)
+    first_is_generic = bool(sub_paths) and _is_generic_catchall_path(sub_paths[0])
 
     # 경계 보정: 보안·클라우드 자격증이 오피스 · 활용에 섞이는 경우 인프라 · 보안으로 재분류
     if top == "오피스 · 활용" and any(
         k in t for k in ("isms-p", "aws", "클라우드", "정보보안기사", "리눅스마스터", "네트워크관리사")
     ):
         top = "인프라 · 보안"
+
+    # 경계 보정: 바이브 코딩·AI 코딩·AI 에이전트 제목이면서 알라딘 분류에 인공지능/바이브코딩이 함께 있으면 인공지능 우선
+    if any(k in t for k in _AI_CODING_AGENT_TITLE_KEYWORDS) and (
+        "인공지능" in all_c or "바이브코딩" in all_c
+    ):
+        top = "인공지능"
+
+    # 경계 보정: 클라우드/인프라 핵심 키워드가 제목에 강하게 드러나고,
+    # 프로그래밍 개발 입문 · 방법론으로 떨어지거나 첫 분류가 포괄 경로인 경우 인프라 · 보안으로 재분류
+    if any(k in t for k in _CLOUD_INFRA_TITLE_KEYWORDS) and not any(
+        k in t for k in _AI_STRONG_TITLE_KEYWORDS
+    ):
+        if top == "프로그래밍":
+            if first_is_generic or _classify_programming_subtag(t, all_c) == "개발 입문 · 방법론":
+                top = "인프라 · 보안"
+        elif first_is_generic:
+            top = "인프라 · 보안"
 
     if top == "인공지능":
         if any(k in t for k in ("바이브", "클로드 코드", "claude code", "커서", "cursor", "코파일럿", "copilot", "에이젠틱 코딩", "ai 코딩")):
@@ -530,19 +654,7 @@ def classify_book_topic(title: str, categories: Iterable[str]) -> Tuple[str, str
         return top, "AI 활용 · 교양"
 
     if top == "프로그래밍":
-        if "파이썬" in t or "python" in t or "파이썬" in all_c:
-            return top, "Python"
-        if ("자바" in t and "자바스크립트" not in t) or "java" in t.replace("javascript", "") or "스프링" in t or ("자바" in all_c and "자바스크립트" not in all_c):
-            return top, "Java"
-        if any(k in t for k in ("c#", "닷넷", ".net")) or "> C#" in all_c:
-            return top, "C# · .NET"
-        if any(k in t for k in ("러스트", "rust")):
-            return top, "Rust"
-        if any(k in t for k in ("c++", "c언어", "c 언어", "c로 ", "c 프로")) or "> C++" in all_c or all_c.endswith("> C") or "> C |" in all_c:
-            return top, "C · C++"
-        if any(k in t for k in ("go ", "go언어", "고랭", "golang", "코틀린", "kotlin", "스위프트", "타입스크립트", "자바스크립트", "스크래치", "엔트리")):
-            return top, "기타 언어"
-        return top, "개발 입문 · 방법론"
+        return top, _classify_programming_subtag(t, all_c)
 
     if top == "컴퓨터공학":
         if any(k in t for k in ("운영체제", "리눅스 커널", "커널", " os")):
@@ -560,7 +672,11 @@ def classify_book_topic(title: str, categories: Iterable[str]) -> Tuple[str, str
         return top, "개발 문화 · 커리어"
 
     if top == "웹 · 모바일":
-        if "게임" in all_c or any(k in t for k in ("유니티", "unity", "언리얼", "unreal", "게임", "로블록스")):
+        has_game_cat = any(
+            "게임 프로그래밍" in p or p.split(">")[-1].strip() == "게임"
+            for p in sub_paths
+        )
+        if has_game_cat or any(k in t for k in ("유니티", "unity", "언리얼", "unreal", "게임", "로블록스")):
             return top, "게임 개발"
         if any(k in t for k in ("html", "css", "웹 표준", "리액트", "react", "next", "vue", "프론트엔드", "자바스크립트", "타입스크립트", "웹디자인")):
             return top, "프론트엔드 · 웹"
