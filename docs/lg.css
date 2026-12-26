@@ -2163,16 +2163,13 @@ body.modal-open {
   }
   .modal-toc-details::details-content {
     block-size: 0;
-    opacity: 0;
     overflow: hidden;
     transition:
-      block-size 260ms cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 200ms ease-out,
-      content-visibility 260ms allow-discrete;
+      block-size 300ms cubic-bezier(0.22, 1, 0.36, 1),
+      content-visibility 300ms allow-discrete;
   }
   .modal-toc-details[open]::details-content {
     block-size: auto;
-    opacity: 1;
   }
 }
 

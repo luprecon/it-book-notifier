@@ -1134,7 +1134,7 @@ function bindDetailsAccordionFallback(detailsEl) {
 
       const anim = detailsEl.animate(
         { height: [`${startHeight}px`, `${endHeight}px`] },
-        { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+        { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
       );
       detailsAnimations.set(detailsEl, anim);
       anim.addEventListener("finish", () => {
@@ -1149,7 +1149,7 @@ function bindDetailsAccordionFallback(detailsEl) {
 
       const anim = detailsEl.animate(
         { height: [`${startHeight}px`, `${endHeight}px`] },
-        { duration: 260, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+        { duration: 300, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
       );
       detailsAnimations.set(detailsEl, anim);
       anim.addEventListener("finish", () => {
