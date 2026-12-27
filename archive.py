@@ -395,7 +395,6 @@ SUBTAG_ORDER: Dict[str, Tuple[str, ...]] = {
     "오피스 · 활용": (
         "엑셀 · 오피스",
         "PC · 맥 · 모바일 활용",
-        "자격증 · 사무자동화",
     ),
     "디자인 · 영상": (
         "UI/UX · 피그마",
@@ -1144,10 +1143,32 @@ def classify_book_topic(title: str, categories: Iterable[str]) -> Tuple[str, str
         return top, "네트워크"
 
     if top == "오피스 · 활용":
-        if any(k in t for k in ("엑셀", "파워포인트", "워드", "한글", "오피스", "노션", "구글")) or "오피스" in all_c:
+        if (
+            any(
+                k in t
+                for k in (
+                    "엑셀",
+                    "파워포인트",
+                    "워드",
+                    "한글",
+                    "오피스",
+                    "노션",
+                    "구글",
+                    "자격",
+                    "기사",
+                    "기능사",
+                    "활용능력",
+                    "itq",
+                    "컴활",
+                    "사무자동화",
+                    "업무 자동화",
+                )
+            )
+            or "오피스" in all_c
+            or "자격" in all_c
+            or "활용능력" in all_c
+        ):
             return top, "엑셀 · 오피스"
-        if any(k in t for k in ("자격", "기사", "기능사", "활용능력", "itq", "컴활", "사무자동화")) or "자격" in all_c or "활용능력" in all_c:
-            return top, "자격증 · 사무자동화"
         return top, "PC · 맥 · 모바일 활용"
 
     if top == "디자인 · 영상":
