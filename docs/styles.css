@@ -2368,6 +2368,47 @@ body.modal-open {
   margin-top: 0;
 }
 
+.toc-item--paged {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.toc-item--bullet.toc-item--paged {
+  display: grid;
+  grid-template-columns: 1.15em minmax(0, 1fr);
+  align-items: start;
+}
+
+.toc-item--bullet.toc-item--paged > .desc-bullet-text {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.toc-item-title {
+  min-width: 0;
+}
+
+.toc-item-leader {
+  flex: 1 1 16px;
+  min-width: 12px;
+  border-bottom: 1px dotted var(--border);
+  opacity: 0.72;
+  transform: translateY(-4px);
+}
+
+.toc-item-page {
+  flex-shrink: 0;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-variant-ligatures: none;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+
 .modal-footer {
   flex-shrink: 0;
   display: flex;

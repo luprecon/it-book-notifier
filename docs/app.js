@@ -1835,6 +1835,9 @@ const TOC_NUM_DOT_RE = /^\d+\.(?!\d)\s*\S/;
 const TOC_NUM_PIPE_RE = /^\d+\s*\|\s*\S/;
 const TOC_LEADING_NUM_RE = /^0?\d{1,2}\s+[^\d\s|.-]/;
 const TOC_BACKMATTER_RE = /^(?:찾아보기|색인|INDEX|참고\s*문헌|에필로그|마치며|맺음말|정답(?:\s*및\s*해설)?)\b/i;
+const TOC_PAGE_ARABIC_RE = /^(.+?)\s+(\d{1,4})$/;
+const TOC_PAGE_ROMAN_RE = /^(.+?)\s+([ivxlc]{1,6})$/;
+const TOC_BARE_HEADING_END_RE = /(?:^|\s)(?:PART|CHAPTER|Ch\.?|SECTION|LESSON|UNIT|STEP|DAY|APPENDIX|실험|부록)$/i;
 
 function unwrapTocBrackets(s) {
   return s.length >= 2 && s.startsWith("[") && s.endsWith("]")
@@ -2066,7 +2069,75 @@ function parseTocLines(rawToc) {
     items.push({ level: fallbackLevel, text, role: "plain", bulletSymbol: "" });
   }
 
+  // Pass 3: split trailing page numbers when the book's TOC has monotonic page numbers
+  const pageNums = [];
+  for (const it of items) {
+    const m = it.text.match(TOC_PAGE_ARABIC_RE);
+    if (m && !TOC_BARE_HEADING_END_RE.test(m[1].trim())) {
+      pageNums.push(Number(m[2]));
+    }
+  }
+  const incCount = pageNums.reduce(
+    (acc, n, idx) => (idx > 0 && n >= pageNums[idx - 1] ? acc + 1 : acc),
+    0
+  );
+  const hasPageNumbers =
+    pageNums.length >= 6 &&
+    pageNums.length / Math.max(items.length, 1) >= 0.4 &&
+    incCount / Math.max(pageNums.length - 1, 1) >= 0.8;
+
+  let seenArabicPage = false;
+  let lastArabicPage = 0;
+  for (const it of items) {
+    it.page = "";
+    if (!hasPageNumbers) continue;
+
+    const arabicMatch = it.text.match(TOC_PAGE_ARABIC_RE);
+    if (arabicMatch) {
+      const left = arabicMatch[1].trim();
+      const num = Number(arabicMatch[2]);
+      if (
+        left &&
+        !TOC_BARE_HEADING_END_RE.test(left) &&
+        (!seenArabicPage || num >= lastArabicPage - 5)
+      ) {
+        it.text = left;
+        it.page = String(num);
+        seenArabicPage = true;
+        if (num > lastArabicPage) lastArabicPage = num;
+        continue;
+      }
+    }
+
+    if (!seenArabicPage) {
+      const romanMatch = it.text.match(TOC_PAGE_ROMAN_RE);
+      if (romanMatch) {
+        const left = romanMatch[1].trim();
+        if (left && !TOC_BARE_HEADING_END_RE.test(left)) {
+          it.text = left;
+          it.page = romanMatch[2];
+        }
+      }
+    }
+  }
+
   return items;
+}
+
+function appendTocPagedContent(container, text, page) {
+  const titleSpan = document.createElement("span");
+  titleSpan.className = "toc-item-title";
+  titleSpan.textContent = text;
+
+  const leaderSpan = document.createElement("span");
+  leaderSpan.className = "toc-item-leader";
+  leaderSpan.setAttribute("aria-hidden", "true");
+
+  const pageSpan = document.createElement("span");
+  pageSpan.className = "toc-item-page";
+  pageSpan.textContent = page;
+
+  container.append(titleSpan, leaderSpan, pageSpan);
 }
 
 function renderModalToc(rawToc) {
@@ -2077,13 +2148,18 @@ function renderModalToc(rawToc) {
     const li = document.createElement("li");
     if (item.bulletSymbol) {
       li.className = `toc-item toc-item--l${item.level} toc-item--bullet`;
+      if (item.page) li.classList.add("toc-item--paged");
       const marker = document.createElement("span");
       marker.className = "desc-bullet-marker";
       marker.setAttribute("aria-hidden", "true");
       marker.textContent = normalizeMarker(item.bulletSymbol);
       const body = document.createElement("span");
       body.className = "desc-bullet-text";
-      body.textContent = item.text;
+      if (item.page) {
+        appendTocPagedContent(body, item.text, item.page);
+      } else {
+        body.textContent = item.text;
+      }
       li.append(marker, body);
     } else {
       li.className = `toc-item toc-item--l${item.level}`;
@@ -2092,7 +2168,12 @@ function renderModalToc(rawToc) {
       } else if (item.role === "chapter") {
         li.classList.add("toc-item--chapter");
       }
-      li.textContent = item.text;
+      if (item.page) {
+        li.classList.add("toc-item--paged");
+        appendTocPagedContent(li, item.text, item.page);
+      } else {
+        li.textContent = item.text;
+      }
     }
     list.appendChild(li);
   }
