@@ -1822,77 +1822,277 @@ function renderModalAuthorBio(rawBio) {
 }
 
 const TOC_UNDERSCORE_RE = /^(_+)\s*(.*)$/;
-const TOC_CARET_WRAP_RE = /^\^{2}(.+?)\^{2}$/;
+const TOC_CARET_EDGE_RE = /^\^{2,}|\^{2,}$/g;
 const TOC_SEP_RE = /^[-=_~*·━─═]{3,}$/;
 const TOC_ARROW_CHILD_RE = /^[ㄴ┗└├]\s*(\S.*)$/;
 const TOC_CHAPTER_GLYPH_RE = /^▣\s*(\S.*)$/;
-const TOC_PART_RE = /^(?:\d+\s*부|PART\s*\d+|SECTION\s*\d+|제\s*\d+\s*부|[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]+\.?\s+\S|부록(?:\s*[A-Z0-9가-힣])?|APPENDIX\b)/i;
-const TOC_CHAPTER_RE = /^(?:\d+\s*장|CHAPTER\s*\d+|Ch\.?\s*\d+|제\s*\d+\s*장|\d+\.(?!\d)\s*\S)/i;
+const TOC_PART_RE = /^(?:제?\s*\d+\s*부(?![가-힣])|PART\s*(?:\d+|[IVXLC]+)\b|[첫둘셋넷다섯여섯일곱여덟아홉열]째\s*마당|\d+\s*주\s*차(?![가-힣])|[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]+\.?\s+\S|부록(?:\s*[A-Z0-9가-힣])?|APPENDIX\b)/i;
+const TOC_CHAPTER_EXPLICIT_RE = /^(?:CHAPTER\s*\d+\b|Ch\.?\s*\d+\b|제?\s*\d+\s*장(?![가-힣])|\d+\s*강(?![가-힣])|실험\s*\d+\b)/i;
+const TOC_SECTION_KEYWORD_RE = /^(?:SECTION|LESSON|UNIT|STEP|DAY)\s*0?\d+/i;
+const TOC_SUB3_RE = /^(?:\d+(?:\.\d+){2,}|\d+\s*-\s*\d+\s*-\s*\d+)(?:\.|\s|$)/;
+const TOC_SUB2_RE = /^(?:\d+\.\d+(?!\.\d)|\d+\s*-\s*\d+(?!\s*-\s*\d))(?:\.|\s|$)/;
+const TOC_NUM_DOT_RE = /^\d+\.(?!\d)\s*\S/;
+const TOC_NUM_PIPE_RE = /^\d+\s*\|\s*\S/;
+const TOC_LEADING_NUM_RE = /^0?\d{1,2}\s+[^\d\s|.-]/;
+const TOC_BACKMATTER_RE = /^(?:찾아보기|색인|INDEX|참고\s*문헌|에필로그|마치며|맺음말|정답(?:\s*및\s*해설)?)\b/i;
+
+function unwrapTocBrackets(s) {
+  return s.length >= 2 && s.startsWith("[") && s.endsWith("]")
+    ? s.slice(1, -1).trim()
+    : s;
+}
+
+function parseTocLines(rawToc) {
+  // Pass 1: normalize lines and detect book-level TOC structure
+  const entries = [];
+  let hasUnderscore = false;
+  let hasExplicitChapter = false;
+  let hasSubNum = false;
+
+  for (const raw of String(rawToc || "").split(/\r?\n/)) {
+    let trimmed = raw.trim().replace(TOC_CARET_EDGE_RE, "").trim();
+    if (!trimmed || TOC_SEP_RE.test(trimmed)) continue;
+
+    let underCount = 0;
+    const underMatch = trimmed.match(TOC_UNDERSCORE_RE);
+    if (underMatch) {
+      underCount = underMatch[1].length;
+      trimmed = underMatch[2].trim().replace(TOC_CARET_EDGE_RE, "").trim();
+    }
+    if (!trimmed || TOC_SEP_RE.test(trimmed)) continue;
+
+    const probe = unwrapTocBrackets(trimmed);
+    if (underCount > 0) {
+      hasUnderscore = true;
+    } else if (TOC_SUB2_RE.test(trimmed) || TOC_SUB3_RE.test(trimmed)) {
+      hasSubNum = true;
+    }
+    if (TOC_CHAPTER_GLYPH_RE.test(trimmed) || TOC_CHAPTER_EXPLICIT_RE.test(probe)) {
+      hasExplicitChapter = true;
+    }
+    entries.push({ underCount, text: trimmed, probe });
+  }
+
+  // Pass 2: assign hierarchical levels (0..3) and roles using context state
+  const items = [];
+  let inChapter = false;
+  let inSection = false;
+  let underOffset = 0;
+
+  for (const entry of entries) {
+    const { underCount, probe } = entry;
+    let { text } = entry;
+
+    if (underCount > 0) {
+      if (TOC_PART_RE.test(probe)) {
+        items.push({ level: 0, text, role: "part", bulletSymbol: "" });
+        inChapter = false;
+        inSection = false;
+        underOffset = 0;
+        continue;
+      }
+      const chGlyph = text.match(TOC_CHAPTER_GLYPH_RE);
+      if (chGlyph || TOC_CHAPTER_EXPLICIT_RE.test(probe)) {
+        if (chGlyph) text = chGlyph[1].trim();
+        items.push({ level: 0, text, role: "chapter", bulletSymbol: "" });
+        inChapter = true;
+        inSection = false;
+        underOffset = 0;
+        continue;
+      }
+      if (TOC_SUB3_RE.test(text)) {
+        items.push({ level: 2, text, role: "plain", bulletSymbol: "" });
+        inSection = true;
+        continue;
+      }
+      if (TOC_SUB2_RE.test(text)) {
+        items.push({ level: 1, text, role: "plain", bulletSymbol: "" });
+        inSection = true;
+        underOffset = 1;
+        continue;
+      }
+
+      const rawLvl = underCount <= 2 ? 1 : underCount <= 4 ? 2 : 3;
+      const arrowChild = text.match(TOC_ARROW_CHILD_RE);
+      const bulletMatch = text.match(LIST_SPACED_RE);
+      let bulletSymbol = "";
+      if (arrowChild) {
+        text = arrowChild[1].trim();
+      } else if (bulletMatch && !NOTE_SYMBOLS.has(bulletMatch[1])) {
+        bulletSymbol = bulletMatch[1];
+        text = bulletMatch[2].trim();
+      }
+      items.push({
+        level: Math.min(3, rawLvl + underOffset),
+        text,
+        role: "plain",
+        bulletSymbol,
+      });
+      continue;
+    }
+
+    const chapterGlyph = text.match(TOC_CHAPTER_GLYPH_RE);
+    if (chapterGlyph) {
+      items.push({ level: 0, text: chapterGlyph[1].trim(), role: "chapter", bulletSymbol: "" });
+      inChapter = true;
+      inSection = false;
+      underOffset = 0;
+      continue;
+    }
+
+    const arrowChild = text.match(TOC_ARROW_CHILD_RE);
+    if (arrowChild) {
+      items.push({
+        level: inSection ? 2 : 1,
+        text: arrowChild[1].trim(),
+        role: "plain",
+        bulletSymbol: "",
+      });
+      continue;
+    }
+
+    const bulletMatch = text.match(LIST_SPACED_RE);
+    if (bulletMatch && !NOTE_SYMBOLS.has(bulletMatch[1])) {
+      items.push({
+        level: inSection ? 2 : 1,
+        text: bulletMatch[2].trim(),
+        role: "plain",
+        bulletSymbol: bulletMatch[1],
+      });
+      continue;
+    }
+
+    if (TOC_PART_RE.test(probe)) {
+      items.push({ level: 0, text, role: "part", bulletSymbol: "" });
+      inChapter = false;
+      inSection = false;
+      underOffset = 0;
+      continue;
+    }
+
+    if (TOC_BACKMATTER_RE.test(probe)) {
+      items.push({ level: 0, text, role: "plain", bulletSymbol: "" });
+      inChapter = false;
+      inSection = false;
+      underOffset = 0;
+      continue;
+    }
+
+    if (TOC_CHAPTER_EXPLICIT_RE.test(probe)) {
+      items.push({ level: 0, text, role: "chapter", bulletSymbol: "" });
+      inChapter = true;
+      inSection = false;
+      underOffset = 0;
+      continue;
+    }
+
+    if (TOC_SUB3_RE.test(text)) {
+      items.push({ level: 2, text, role: "plain", bulletSymbol: "" });
+      inSection = true;
+      continue;
+    }
+
+    if (TOC_SUB2_RE.test(text)) {
+      items.push({ level: 1, text, role: "plain", bulletSymbol: "" });
+      inSection = true;
+      underOffset = 1;
+      continue;
+    }
+
+    if (TOC_SECTION_KEYWORD_RE.test(probe)) {
+      if (hasExplicitChapter) {
+        items.push({ level: 1, text, role: "plain", bulletSymbol: "" });
+        inSection = true;
+        underOffset = 1;
+      } else {
+        items.push({ level: 0, text, role: "chapter", bulletSymbol: "" });
+        inChapter = true;
+        inSection = false;
+        underOffset = 0;
+      }
+      continue;
+    }
+
+    if (TOC_NUM_DOT_RE.test(text)) {
+      if (inSection) {
+        items.push({ level: 2, text, role: "plain", bulletSymbol: "" });
+      } else if (!hasExplicitChapter) {
+        items.push({ level: 0, text, role: "chapter", bulletSymbol: "" });
+        inChapter = true;
+        inSection = false;
+        underOffset = 0;
+      } else if (inChapter) {
+        items.push({ level: 1, text, role: "plain", bulletSymbol: "" });
+        inSection = true;
+        underOffset = 1;
+      } else {
+        items.push({ level: 0, text, role: "plain", bulletSymbol: "" });
+      }
+      continue;
+    }
+
+    if (TOC_NUM_PIPE_RE.test(text)) {
+      if (inSection) {
+        items.push({ level: 2, text, role: "plain", bulletSymbol: "" });
+      } else if (inChapter) {
+        items.push({ level: 1, text, role: "plain", bulletSymbol: "" });
+        inSection = true;
+      } else {
+        items.push({ level: 0, text, role: "chapter", bulletSymbol: "" });
+        inChapter = true;
+        inSection = false;
+        underOffset = 0;
+      }
+      continue;
+    }
+
+    if (TOC_LEADING_NUM_RE.test(text)) {
+      if (!hasExplicitChapter && hasSubNum) {
+        items.push({ level: 0, text, role: "chapter", bulletSymbol: "" });
+        inChapter = true;
+        inSection = false;
+        underOffset = 0;
+      } else if (inSection) {
+        items.push({ level: 2, text, role: "plain", bulletSymbol: "" });
+      } else if (inChapter) {
+        items.push({ level: 1, text, role: "plain", bulletSymbol: "" });
+      } else {
+        items.push({ level: 0, text, role: "plain", bulletSymbol: "" });
+      }
+      continue;
+    }
+
+    const fallbackLevel = !hasUnderscore ? (inSection ? 2 : inChapter ? 1 : 0) : 0;
+    items.push({ level: fallbackLevel, text, role: "plain", bulletSymbol: "" });
+  }
+
+  return items;
+}
 
 function renderModalToc(rawToc) {
   const list = document.createElement("ul");
   list.className = "toc-list";
 
-  const lines = String(rawToc || "").split(/\r?\n/);
-  for (const raw of lines) {
-    let trimmed = raw.trim();
-    if (!trimmed || TOC_SEP_RE.test(trimmed)) continue;
-
-    const caretMatch = trimmed.match(TOC_CARET_WRAP_RE);
-    if (caretMatch) {
-      trimmed = caretMatch[1].trim();
-      if (!trimmed) continue;
-    }
-
-    let level = 0;
-    let text = trimmed;
-    let forcedChapter = false;
-    let bulletSymbol = "";
-
-    const underMatch = trimmed.match(TOC_UNDERSCORE_RE);
-    if (underMatch) {
-      const count = underMatch[1].length;
-      text = underMatch[2].trim();
-      if (!text) continue;
-      level = count <= 2 ? 1 : count <= 4 ? 2 : 3;
-    } else {
-      const chapterGlyph = trimmed.match(TOC_CHAPTER_GLYPH_RE);
-      const arrowChild = trimmed.match(TOC_ARROW_CHILD_RE);
-      const bulletMatch = trimmed.match(LIST_SPACED_RE);
-      if (chapterGlyph) {
-        text = chapterGlyph[1].trim();
-        forcedChapter = true;
-      } else if (arrowChild) {
-        text = arrowChild[1].trim();
-        level = 1;
-      } else if (bulletMatch && !NOTE_SYMBOLS.has(bulletMatch[1])) {
-        bulletSymbol = bulletMatch[1];
-        text = bulletMatch[2].trim();
-        level = 1;
-      }
-    }
-
+  for (const item of parseTocLines(rawToc)) {
     const li = document.createElement("li");
-    if (bulletSymbol) {
-      li.className = `toc-item toc-item--l${level} toc-item--bullet`;
+    if (item.bulletSymbol) {
+      li.className = `toc-item toc-item--l${item.level} toc-item--bullet`;
       const marker = document.createElement("span");
       marker.className = "desc-bullet-marker";
       marker.setAttribute("aria-hidden", "true");
-      marker.textContent = normalizeMarker(bulletSymbol);
+      marker.textContent = normalizeMarker(item.bulletSymbol);
       const body = document.createElement("span");
       body.className = "desc-bullet-text";
-      body.textContent = text;
+      body.textContent = item.text;
       li.append(marker, body);
     } else {
-      li.className = `toc-item toc-item--l${level}`;
-      if (level === 0) {
-        if (TOC_PART_RE.test(text)) {
-          li.classList.add("toc-item--part");
-        } else if (forcedChapter || TOC_CHAPTER_RE.test(text)) {
-          li.classList.add("toc-item--chapter");
-        }
+      li.className = `toc-item toc-item--l${item.level}`;
+      if (item.role === "part") {
+        li.classList.add("toc-item--part");
+      } else if (item.role === "chapter") {
+        li.classList.add("toc-item--chapter");
       }
-      li.textContent = text;
+      li.textContent = item.text;
     }
     list.appendChild(li);
   }
