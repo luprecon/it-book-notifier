@@ -1368,6 +1368,30 @@ body {
     border: 0;
     box-shadow: none;
   }
+  .month-jump-list.has-fade-top {
+    mask-image: linear-gradient(to bottom, transparent 0%, #000 32px, #000 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 32px, #000 100%);
+  }
+  .month-jump-list.has-fade-bottom {
+    mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 32px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 32px), transparent 100%);
+  }
+  .month-jump-list.has-fade-top.has-fade-bottom {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 32px,
+      #000 calc(100% - 32px),
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 32px,
+      #000 calc(100% - 32px),
+      transparent 100%
+    );
+  }
   .month-jump-btn {
     min-width: 66px;
     padding: 3px 8px;

@@ -676,12 +676,25 @@ function appendNextBatch() {
   elSentinel.hidden = end >= state.filtered.length;
 }
 
+function syncMonthJumpFade() {
+  if (!elMonthJumpList || elMonthJump.hidden) return;
+  const overflow = elMonthJumpList.scrollHeight - elMonthJumpList.clientHeight;
+  if (overflow <= 2) {
+    elMonthJumpList.classList.remove("has-fade-top", "has-fade-bottom");
+    return;
+  }
+  const top = elMonthJumpList.scrollTop;
+  elMonthJumpList.classList.toggle("has-fade-top", top > 2);
+  elMonthJumpList.classList.toggle("has-fade-bottom", top < overflow - 2);
+}
+
 function renderMonthJump() {
   if (state.sort !== "latest" || state.months.length < 2) {
     elMonthJump.hidden = true;
     elMonthJump.classList.remove("is-open");
     elMonthJumpToggle.setAttribute("aria-expanded", "false");
     elMonthJumpList.replaceChildren();
+    elMonthJumpList.classList.remove("has-fade-top", "has-fade-bottom");
     state.activeMonth = "";
     return;
   }
@@ -704,6 +717,7 @@ function renderMonthJump() {
   state.activeMonth = "";
   setActiveJumpMonth(state.months[0]);
   elMonthJump.hidden = false;
+  requestAnimationFrame(syncMonthJumpFade);
 }
 
 function setActiveJumpMonth(month) {
@@ -1024,6 +1038,9 @@ function handleScroll() {
 
 window.addEventListener("scroll", handleScroll, { passive: true });
 elMainScroll.addEventListener("scroll", handleScroll, { passive: true });
+
+elMonthJumpList.addEventListener("scroll", syncMonthJumpFade, { passive: true });
+window.addEventListener("resize", syncMonthJumpFade, { passive: true });
 
 elMonthJumpToggle.addEventListener("click", () => {
   const nextOpen = !elMonthJump.classList.contains("is-open");
