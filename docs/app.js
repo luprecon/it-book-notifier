@@ -1531,11 +1531,14 @@ const PUA_CHAR_RE = /[\uE000-\uF8FF]/;
 const LIST_SPACED_RE = /^([\uE000-\uF8FF●○■□◆◇◈▶▷►▸★☆✓✔☑•‣▪▫◎⊙▣∙˙ㆍ\-·*?※])\s+(\S.*)$/;
 const LIST_NOSPACE_RE = /^([\uE000-\uF8FF●○■□◆◇◈▶▷►▸★☆✓✔☑•‣▪▫◎⊙∙˙ㆍ\-·*])(\S.*)$/;
 const BRACKET_HEAD_RE = /^(?:\[([^\[\]]{2,28})\]|【([^【】]{2,28})】)$/;
+const DESC_UNDER_BULLET_RE = /^_+\s*(\S.*)$/;
+const STAR_SUBHEAD_RE = /^★\s*([^★]{2,40}?)(?:\s*★)?$/;
+const BULLET_KEY_PIPE_RE = /^([^|]{2,28}?)\s+\|\s+(\S.+)$/;
 const NOTE_SYMBOLS = new Set(["※", "*"]);
 const TEXT_URL_RE = /(https?:\/\/[^\s,)>\]」』]+|(?:www\.)?(?:youtube\.com|youtu\.be|instagram\.com|threads\.com|threads\.net|blog\.naver\.com|brunch\.co\.kr|github\.com|gitlab\.com|inflearn\.com|linkedin\.com|facebook\.com|medium\.com|tistory\.com|velog\.io|notion\.so|notion\.site|x\.com|twitter\.com)\/[^\s,)>\]」』]+)/gi;
 
 function normalizeMarker(sym) {
-  if (sym === "?" || PUA_CHAR_RE.test(sym)) return "•";
+  if (sym === "?" || sym === "_" || PUA_CHAR_RE.test(sym)) return "•";
   return sym;
 }
 
@@ -1553,6 +1556,10 @@ function parseBulletCandidates(lines) {
     const spaced = trimmed.match(LIST_SPACED_RE);
     if (spaced) {
       return { symbol: spaced[1], text: spaced[2].trim(), spaced: true };
+    }
+    const under = trimmed.match(DESC_UNDER_BULLET_RE);
+    if (under) {
+      return { symbol: "_", text: under[1].trim(), spaced: true };
     }
     const nospace = trimmed.match(LIST_NOSPACE_RE);
     if (nospace) {
@@ -1634,7 +1641,20 @@ function createBulletItem(markerChar, text, extraClass) {
 
   const body = document.createElement("span");
   body.className = "desc-bullet-text";
-  appendTextWithLinks(body, text);
+  const keyPipe = String(text || "").match(BULLET_KEY_PIPE_RE);
+  if (keyPipe) {
+    const keyEl = document.createElement("strong");
+    keyEl.className = "desc-bullet-key";
+    keyEl.textContent = keyPipe[1].trim();
+    const sepEl = document.createElement("span");
+    sepEl.className = "desc-bullet-sep";
+    sepEl.setAttribute("aria-hidden", "true");
+    sepEl.textContent = " — ";
+    body.append(keyEl, sepEl);
+    appendTextWithLinks(body, keyPipe[2].trim());
+  } else {
+    appendTextWithLinks(body, text);
+  }
 
   li.append(marker, body);
   return li;
@@ -1676,6 +1696,33 @@ function renderModalDescription(rawDesc) {
       container.appendChild(note);
       hasContent = true;
       continue;
+    }
+
+    const starMatch = trimmed.match(STAR_SUBHEAD_RE);
+    if (starMatch) {
+      const starHeading = starMatch[1].trim();
+      let nextNonEmpty = -1;
+      for (let j = i + 1; j < lines.length; j += 1) {
+        if (lines[j].trim()) {
+          nextNonEmpty = j;
+          break;
+        }
+      }
+      const hasFollowingList =
+        nextNonEmpty !== -1 &&
+        Boolean(bullets[nextNonEmpty] && bullets[nextNonEmpty].symbol !== "★");
+      if (
+        !/[.!?다요]$/.test(starHeading) &&
+        (trimmed.endsWith("★") || hasFollowingList)
+      ) {
+        closeList();
+        const sub = document.createElement("p");
+        sub.className = "desc-subheading";
+        sub.textContent = starHeading;
+        container.appendChild(sub);
+        hasContent = true;
+        continue;
+      }
     }
 
     if (cand) {

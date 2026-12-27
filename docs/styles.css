@@ -2147,6 +2147,15 @@ body.modal-open {
   min-width: 0;
 }
 
+.desc-bullet-key {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.desc-bullet-sep {
+  color: var(--text-muted);
+}
+
 .desc-note {
   margin: 2px 0 0;
   font-size: var(--text-sm);
