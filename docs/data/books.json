@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-29T08:16:47+09:00",
-  "total": 1857,
+  "updated_at": "2026-12-30T05:41:54+09:00",
+  "total": 1859,
   "publishers": [
     "제이펍",
     "인사이트",
@@ -95,9 +95,9 @@
       "sort_date": "2027-01-14",
       "year": 2027,
       "discovered_at": "2026-12-29",
-      "aladin_id": "411194077",
       "kyobo_id": "S000222301005",
       "yes24_id": "208031065",
+      "aladin_id": "411194077",
       "tags": [
         "디자인 · 영상"
       ],
@@ -122,6 +122,24 @@
       "sub_tag": "Java"
     },
     {
+      "id": "2185e098d26f",
+      "title": "IT 엔지니어를 위한 네트워크 입문",
+      "publisher": "길벗",
+      "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=411260009",
+      "cover_url": "https://image.aladin.co.kr/product/41126/0/cover500/k752132999_1.jpg",
+      "published": "2027.01",
+      "sort_date": "2027-01-10",
+      "year": 2027,
+      "discovered_at": "2026-12-30",
+      "aladin_id": "411260009",
+      "kyobo_id": "S000001834493",
+      "yes24_id": "208163548",
+      "tags": [
+        "인프라 · 보안"
+      ],
+      "sub_tag": "네트워크"
+    },
+    {
       "id": "540135b944c5",
       "title": "내 일을 아는 AI 비서, 뮤즈 & 피클",
       "publisher": "한빛미디어",
@@ -140,6 +158,24 @@
       "sub_tag": "AI 활용 · 교양"
     },
     {
+      "id": "648ec0189002",
+      "title": "분석가, 기획자, 리더가 함께 읽는 프로덕트 데이터 분석 with 클로드 코드",
+      "publisher": "위키북스",
+      "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=411295433",
+      "cover_url": "https://image.aladin.co.kr/product/41129/54/cover500/k032132997_1.jpg",
+      "published": "2027.01",
+      "sort_date": "2027-01-06",
+      "year": 2027,
+      "discovered_at": "2026-12-30",
+      "aladin_id": "411295433",
+      "kyobo_id": "S000222328973",
+      "yes24_id": "208180805",
+      "tags": [
+        "인공지능"
+      ],
+      "sub_tag": "AI 코딩"
+    },
+    {
       "id": "4d5567c07b3a",
       "title": "한 입 크기로 잘라 먹는 바이브 코딩 with 클로드 코드",
       "publisher": "인사이트",
@@ -149,9 +185,9 @@
       "sort_date": "2027-01-06",
       "year": 2027,
       "discovered_at": "2026-12-29",
-      "aladin_id": "411214741",
       "kyobo_id": "S000222301499",
       "yes24_id": "208038232",
+      "aladin_id": "411214741",
       "tags": [
         "인공지능"
       ],
@@ -275,9 +311,9 @@
       "sort_date": "2026-12-31",
       "year": 2026,
       "discovered_at": "2026-12-29",
-      "aladin_id": "411221428",
       "kyobo_id": "S000222301497",
       "yes24_id": "208038423",
+      "aladin_id": "411221428",
       "tags": [
         "인공지능"
       ],
@@ -293,9 +329,9 @@
       "sort_date": "2026-12-31",
       "year": 2026,
       "discovered_at": "2026-12-29",
-      "aladin_id": "411221373",
       "kyobo_id": "S000222301500",
       "yes24_id": "208038426",
+      "aladin_id": "411221373",
       "tags": [
         "웹 · 모바일"
       ],
@@ -15628,13 +15664,13 @@
       "sort_date": "2024-08-20",
       "year": 2024,
       "discovered_at": "2026-12-22",
+      "kyobo_id": "S000214055422",
       "yes24_id": "131926558",
       "aladin_id": "345266659",
       "tags": [
         "인공지능"
       ],
-      "sub_tag": "AI 활용 · 교양",
-      "kyobo_id": "S000214055422"
+      "sub_tag": "AI 활용 · 교양"
     },
     {
       "id": "f2467e36e936",
@@ -16024,13 +16060,13 @@
       "sort_date": "2024-07-30",
       "year": 2024,
       "discovered_at": "2026-12-22",
+      "kyobo_id": "S000213851738",
       "yes24_id": "129133723",
       "aladin_id": "343343674",
       "tags": [
         "웹 · 모바일"
       ],
-      "sub_tag": "프론트엔드 · 웹",
-      "kyobo_id": "S000213851738"
+      "sub_tag": "프론트엔드 · 웹"
     },
     {
       "id": "f0145d3c55c1",
@@ -16437,12 +16473,12 @@
       "sort_date": "2024-07-01",
       "year": 2024,
       "discovered_at": "2026-12-22",
+      "kyobo_id": "S000213689526",
       "aladin_id": "342343966",
       "tags": [
         "인프라 · 보안"
       ],
-      "sub_tag": "리눅스 · 서버",
-      "kyobo_id": "S000213689526"
+      "sub_tag": "리눅스 · 서버"
     },
     {
       "id": "1c51f9b99daf",
@@ -16526,13 +16562,13 @@
       "sort_date": "2024-06-28",
       "year": 2024,
       "discovered_at": "2026-12-22",
+      "kyobo_id": "S000213642938",
       "yes24_id": "128194795",
       "aladin_id": "341981933",
       "tags": [
         "기타 · 교양"
       ],
-      "sub_tag": "수학 · 과학",
-      "kyobo_id": "S000213642938"
+      "sub_tag": "수학 · 과학"
     },
     {
       "id": "c97b156f430f",
@@ -20449,12 +20485,12 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "kyobo_id": "S000211596949",
+      "yes24_id": "124008121",
       "aladin_id": "329907710",
       "tags": [
         "컴퓨터공학"
       ],
-      "sub_tag": "개발 문화 · 커리어",
-      "yes24_id": "124008121"
+      "sub_tag": "개발 문화 · 커리어"
     },
     {
       "id": "0c53f4ef9e41",
@@ -20485,12 +20521,12 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "kyobo_id": "S000211606476",
+      "yes24_id": "124061160",
       "aladin_id": "330134851",
       "tags": [
         "기타 · 교양"
       ],
-      "sub_tag": "IT 비즈니스 · 교양",
-      "yes24_id": "124061160"
+      "sub_tag": "IT 비즈니스 · 교양"
     },
     {
       "id": "841d399e032d",
@@ -20647,12 +20683,12 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "kyobo_id": "S000211545480",
+      "yes24_id": "123878910",
       "aladin_id": "329576773",
       "tags": [
         "인프라 · 보안"
       ],
-      "sub_tag": "리눅스 · 서버",
-      "yes24_id": "123878910"
+      "sub_tag": "리눅스 · 서버"
     },
     {
       "id": "ee5f8734b296",
@@ -20701,12 +20737,12 @@
       "year": 2023,
       "discovered_at": "2026-12-22",
       "kyobo_id": "S000211513166",
+      "yes24_id": "123802975",
       "aladin_id": "329349411",
       "tags": [
         "인공지능"
       ],
-      "sub_tag": "머신러닝 · MLOps",
-      "yes24_id": "123802975"
+      "sub_tag": "머신러닝 · MLOps"
     },
     {
       "id": "2040664218e5",
