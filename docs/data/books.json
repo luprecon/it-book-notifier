@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-30T05:41:54+09:00",
-  "total": 1859,
+  "updated_at": "2027-01-01T05:28:41+09:00",
+  "total": 1862,
   "publishers": [
     "제이펍",
     "인사이트",
@@ -86,6 +86,42 @@
   },
   "books": [
     {
+      "id": "8e86b6e26276",
+      "title": "Do it! LLM을 활용한 AI 에이전트 개발 입문",
+      "publisher": "이지스퍼블리싱",
+      "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=411477484",
+      "cover_url": "https://image.aladin.co.kr/product/41147/74/cover500/k952132290_1.jpg",
+      "published": "2027.01",
+      "sort_date": "2027-01-15",
+      "year": 2027,
+      "discovered_at": "2026-12-22",
+      "aladin_id": "411477484",
+      "kyobo_id": "S000216406434",
+      "yes24_id": "146036009",
+      "tags": [
+        "인공지능"
+      ],
+      "sub_tag": "AI 에이전트 · RAG"
+    },
+    {
+      "id": "a9b05fd1bab3",
+      "title": "진짜 쓰는 파이널 컷 프로 영상 편집",
+      "publisher": "제이펍",
+      "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=411382645",
+      "cover_url": "https://image.aladin.co.kr/product/41138/26/cover500/k052132097_1.jpg",
+      "published": "2027.01",
+      "sort_date": "2027-01-14",
+      "year": 2027,
+      "discovered_at": "2027-01-01",
+      "aladin_id": "411382645",
+      "kyobo_id": "S000222330365",
+      "yes24_id": "208253265",
+      "tags": [
+        "디자인 · 영상"
+      ],
+      "sub_tag": "영상 · 3D · CAD"
+    },
+    {
       "id": "0735b9e2f831",
       "title": "진짜 쓰는 캡컷 영상 편집",
       "publisher": "제이펍",
@@ -102,6 +138,24 @@
         "디자인 · 영상"
       ],
       "sub_tag": "영상 · 3D · CAD"
+    },
+    {
+      "id": "a5c3587ce3fc",
+      "title": "바이브 워크 with 클로드",
+      "publisher": "한빛미디어",
+      "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=411494333",
+      "cover_url": "https://image.aladin.co.kr/product/41149/43/cover500/k122132293_1.jpg",
+      "published": "2027.01",
+      "sort_date": "2027-01-11",
+      "year": 2027,
+      "discovered_at": "2027-01-01",
+      "aladin_id": "411494333",
+      "kyobo_id": "S000222336003",
+      "yes24_id": "208358599",
+      "tags": [
+        "인공지능"
+      ],
+      "sub_tag": "AI 코딩"
     },
     {
       "id": "4586c0405a6b",
@@ -131,9 +185,9 @@
       "sort_date": "2027-01-10",
       "year": 2027,
       "discovered_at": "2026-12-30",
-      "aladin_id": "411260009",
       "kyobo_id": "S000001834493",
       "yes24_id": "208163548",
+      "aladin_id": "411260009",
       "tags": [
         "인프라 · 보안"
       ],
@@ -167,9 +221,9 @@
       "sort_date": "2027-01-06",
       "year": 2027,
       "discovered_at": "2026-12-30",
-      "aladin_id": "411295433",
       "kyobo_id": "S000222328973",
       "yes24_id": "208180805",
+      "aladin_id": "411295433",
       "tags": [
         "인공지능"
       ],
@@ -210,6 +264,24 @@
         "프로그래밍"
       ],
       "sub_tag": "Python"
+    },
+    {
+      "id": "dc1641ec657d",
+      "title": "혼자 공부하는 AI 수학",
+      "publisher": "한빛미디어",
+      "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=411493326",
+      "cover_url": "https://image.aladin.co.kr/product/41149/33/cover500/k092132293_1.jpg",
+      "published": "2027.01",
+      "sort_date": "2027-01-05",
+      "year": 2027,
+      "discovered_at": "2027-01-01",
+      "aladin_id": "411493326",
+      "kyobo_id": "S000222335825",
+      "yes24_id": "208358269",
+      "tags": [
+        "인공지능"
+      ],
+      "sub_tag": "AI 활용 · 교양"
     },
     {
       "id": "15bf2764d796",
@@ -11351,24 +11423,6 @@
         "데이터 · DB"
       ],
       "sub_tag": "데이터 분석 · 통계"
-    },
-    {
-      "id": "14c4dd9cf927",
-      "title": "Do it! LLM을 활용한 AI 에이전트 개발 입문",
-      "publisher": "이지스퍼블리싱",
-      "url": "https://www.easyspub.co.kr/20_Menu/BookView/PUB/764/PUB",
-      "cover_url": "https://image.aladin.co.kr/product/36335/65/cover500/k562039768_2.jpg",
-      "published": "2025.05",
-      "sort_date": "2025-05-09",
-      "year": 2025,
-      "discovered_at": "2026-12-22",
-      "kyobo_id": "S000216406434",
-      "yes24_id": "146036009",
-      "aladin_id": "363356508",
-      "tags": [
-        "인공지능"
-      ],
-      "sub_tag": "AI 에이전트 · RAG"
     },
     {
       "id": "18a15d6d8026",
